@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="uasa" viewBox="0 0 845 759" width="845" height="759" role="img" aria-labelledby="t d">
+<title id="t">Two patients want the same time</title><desc id="d">The second one waits for the lock, sees the new row, and gets a clear answer.</desc>
+<style>svg.uasa{--bg:#fbfcfe;--dots:#e6eaf1;--card:#ffffff;--line:#dbe1ea;--ink:#16202e;--soft:#5b6878;--edge:#8290a3;--group:#f3f6fa;--shadow:#1b2a4414;--slate:#475569;--slate-t:#eef2f7;--blue:#2563eb;--blue-t:#e8f0fe;--indigo:#4f46e5;--indigo-t:#ecebfe;--violet:#7c3aed;--violet-t:#f2ebfe;--green:#0f8a5f;--green-t:#e3f6ee;--teal:#0d8a8f;--teal-t:#e0f5f5;--amber:#b45309;--amber-t:#fdf1dd;--rose:#d02f55;--rose-t:#fde9ee;--pink:#b5279b;--pink-t:#fbe8f7;--stone:#6b635b;--stone-t:#f3f0ec;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg)}
+@media (prefers-color-scheme:dark){svg.uasa:not([data-theme=light]){--bg:#0f141b;--dots:#1d2530;--card:#171e28;--line:#2c3645;--ink:#e8edf4;--soft:#9aa7b8;--edge:#7d8ba0;--group:#131a23;--shadow:#00000066;--slate:#a3b1c6;--slate-t:#222b38;--blue:#7fb0ff;--blue-t:#16294d;--indigo:#a5a8ff;--indigo-t:#262452;--violet:#c4a5ff;--violet-t:#321f56;--green:#5fd6a8;--green-t:#0f3a2c;--teal:#5ed3d6;--teal-t:#0d383a;--amber:#f6bd60;--amber-t:#43300f;--rose:#ff93ab;--rose-t:#4a1826;--pink:#f59ae3;--pink-t:#45163c;--stone:#c2b8ad;--stone-t:#322d28}}
+svg.uasa[data-theme=dark]{--bg:#0f141b;--dots:#1d2530;--card:#171e28;--line:#2c3645;--ink:#e8edf4;--soft:#9aa7b8;--edge:#7d8ba0;--group:#131a23;--shadow:#00000066;--slate:#a3b1c6;--slate-t:#222b38;--blue:#7fb0ff;--blue-t:#16294d;--indigo:#a5a8ff;--indigo-t:#262452;--violet:#c4a5ff;--violet-t:#321f56;--green:#5fd6a8;--green-t:#0f3a2c;--teal:#5ed3d6;--teal-t:#0d383a;--amber:#f6bd60;--amber-t:#43300f;--rose:#ff93ab;--rose-t:#4a1826;--pink:#f59ae3;--pink-t:#45163c;--stone:#c2b8ad;--stone-t:#322d28}
+.uasa text{fill:var(--ink)}
+.uasa .soft{fill:var(--soft)}
+.uasa .title{font-size:21px;font-weight:680;letter-spacing:-.2px}
+.uasa .subtitle{font-size:13px}
+.uasa .label{font-size:13.5px;font-weight:620}
+.uasa .sub{font-size:11.5px}
+.uasa .card{fill:var(--card);stroke:var(--line);stroke-width:1}
+.uasa .shadow{fill:var(--shadow)}
+.uasa .group{fill:var(--group);stroke:var(--line);stroke-width:1.2;stroke-dasharray:5 4}
+.uasa .group-label{font-size:11.5px;font-weight:650;letter-spacing:.5px;text-transform:uppercase}
+.uasa .edge{fill:none;stroke:var(--edge);stroke-width:1.6}
+.uasa .edge.async{stroke-dasharray:6 5}
+.uasa .edge.danger{stroke:var(--rose)}
+.uasa .edge.success{stroke:var(--green)}
+.uasa .arrow{fill:var(--edge)}
+.uasa .arrow.danger{fill:var(--rose)}
+.uasa .arrow.success{fill:var(--green)}
+.uasa .edge-label{font-size:11.5px;font-weight:500}
+.uasa .pill{fill:var(--bg);stroke:none}
+.uasa .icon{fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.uasa .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.uasa .life{stroke:var(--line);stroke-width:1.3;stroke-dasharray:4 4}
+.uasa .faded{opacity:.14}
+.uasa .node,.uasa .link{transition:opacity .15s}</style>
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" style="fill:var(--dots)"/></pattern></defs>
+<rect width="845" height="759" style="fill:var(--bg)"/><rect width="845" height="759" fill="url(#dots)"/>
+<text class="title" x="32" y="50">Two patients want the same time</text>
+<text class="subtitle soft" x="32" y="73">The second one waits for the lock, sees the new row, and gets a clear answer.</text>
+<g transform="translate(32 100)">
+<path class="life" d="M69.87 58V627"/>
+<path class="life" d="M223.62 58V627"/>
+<path class="life" d="M474.76 58V627"/>
+<path class="life" d="M711.02 58V627"/>
+<rect class="group" x="8" y="407" width="764.02" height="198" rx="10" style="fill:none"/>
+<rect x="8" y="407" width="29.57" height="20" rx="6" style="fill:var(--amber-t)"/><text class="group-label" x="16" y="421" style="fill:var(--amber);text-transform:none;font-size:11px">alt</text>
+<text class="sub soft" x="45.57" y="421.5">[the time is taken]</text>
+<path class="life" d="M8 503H772.02"/>
+<text class="sub soft" x="16" y="517.5">[the time is free]</text>
+<rect x="706.02" y="166" width="10" height="128" rx="4" style="fill:var(--green-t);stroke:var(--green);stroke-width:1.1"/>
+<rect x="469.76" y="86" width="10" height="248" rx="4" style="fill:var(--indigo-t);stroke:var(--indigo);stroke-width:1.1"/>
+<path class="edge normal" d="M74.87 90H462.76"/><path class="arrow normal" d="M469.76 90l-9-4.4v8.8z"/><rect class="pill" x="215.93" y="70" width="112.78" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="middle" x="272.32" y="82">book 9:00 to 9:30</text>
+<path class="edge normal" d="M228.62 130H462.76"/><path class="arrow normal" d="M469.76 130l-9-4.4v8.8z"/><rect class="pill" x="292.8" y="110" width="112.78" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="middle" x="349.19" y="122">book 9:15 to 9:45</text>
+<path class="edge normal" d="M479.76 170H699.02"/><path class="arrow normal" d="M706.02 170l-9-4.4v8.8z"/><rect class="pill" x="521.65" y="150" width="142.48" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="middle" x="592.89" y="162">A: lock the doctor&#39;s row</text>
+<path class="edge normal" d="M479.76 210H699.02"/><path class="arrow normal" d="M706.02 210l-9-4.4v8.8z"/><rect class="pill" x="486.76" y="190" width="212.26" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="middle" x="592.89" y="202">B: lock the doctor&#39;s row, has to wait</text>
+<path class="edge normal" d="M479.76 250H699.02"/><path class="arrow normal" d="M706.02 250l-9-4.4v8.8z"/><rect class="pill" x="509.38" y="230" width="167.02" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="middle" x="592.89" y="242">A: no overlap, store, commit</text>
+<path class="edge normal" style="stroke-dasharray:3 4" d="M706.02 290H486.76"/><path class="arrow normal" d="M479.76 290l9-4.4v8.8z"/><rect class="pill" x="570.85" y="270" width="44.08" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="middle" x="592.89" y="282">stored</text>
+<path class="edge success" style="stroke-dasharray:3 4" d="M469.76 330H81.87"/><path class="arrow success" d="M74.87 330l9-4.4v8.8z"/><rect class="pill" x="233.69" y="310" width="77.26" height="15" rx="4"/><text class="edge-label" style="font-size:12px;fill:var(--green)" text-anchor="middle" x="272.32" y="322">201 booked</text>
+<rect x="429.76" y="364" width="326.26" height="27" rx="7" style="fill:var(--amber-t);stroke:var(--amber);stroke-width:.8"/><text class="sub" text-anchor="middle" x="592.89" y="382">Now B gets the lock and looks for overlaps</text>
+<path class="edge normal" style="stroke-dasharray:3 4" d="M706.02 441H486.76"/><path class="arrow normal" d="M479.76 441l9-4.4v8.8z"/><rect class="pill" x="537.88" y="421" width="110.02" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="middle" x="592.89" y="433">overlap with 9:00</text>
+<path class="edge danger" style="stroke-dasharray:3 4" d="M469.76 481H235.62"/><path class="arrow danger" d="M228.62 481l9-4.4v8.8z"/><rect class="pill" x="235.62" y="461" width="227.14" height="15" rx="4"/><text class="edge-label" style="font-size:12px;fill:var(--rose)" text-anchor="middle" x="349.19" y="473">409 slot_taken, here are the free times</text>
+<path class="edge normal" d="M479.76 535h26q8 0 8 8v8q0 8-8 8h-18"/><path class="arrow normal" d="M480.76 559l9-4.4v8.8z"/><rect class="pill" x="517.76" y="539.5" width="49" height="15" rx="4"/><text class="edge-label" style="font-size:12px" text-anchor="start" x="522.76" y="551.5">store B</text>
+<path class="edge success" style="stroke-dasharray:3 4" d="M469.76 583H235.62"/><path class="arrow success" d="M228.62 583l9-4.4v8.8z"/><rect class="pill" x="310.56" y="563" width="77.26" height="15" rx="4"/><text class="edge-label" style="font-size:12px;fill:var(--green)" text-anchor="middle" x="349.19" y="575">201 booked</text>
+<g class="node" data-id="a"><rect class="shadow" x="11" y="3" width="119.75" height="50" rx="11"/><rect class="card" x="10" y="0" width="119.75" height="50" rx="11"/><rect x="20.000000000000007" y="12" width="26" height="26" rx="7" style="fill:var(--slate-t)"/><g class="icon" style="stroke:var(--slate)" transform="translate(24.94 16.94) scale(1.01)"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 13.6c.5-3 2.6-4.4 5.2-4.4s4.7 1.4 5.2 4.4"/></g><text class="label" x="54" y="29">Patient A</text></g>
+<g class="node" data-id="b"><rect class="shadow" x="164.75" y="3" width="119.75" height="50" rx="11"/><rect class="card" x="163.75" y="0" width="119.75" height="50" rx="11"/><rect x="173.74762500000003" y="12" width="26" height="26" rx="7" style="fill:var(--slate-t)"/><g class="icon" style="stroke:var(--slate)" transform="translate(178.69 16.94) scale(1.01)"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 13.6c.5-3 2.6-4.4 5.2-4.4s4.7 1.4 5.2 4.4"/></g><text class="label" x="207.75" y="29">Patient B</text></g>
+<g class="node" data-id="api"><rect class="shadow" x="416.29" y="3" width="118.94" height="50" rx="11"/><rect class="card" x="415.29" y="0" width="118.94" height="50" rx="11"/><rect x="425.29268750000006" y="12" width="26" height="26" rx="7" style="fill:var(--indigo-t)"/><g class="icon" style="stroke:var(--indigo)" transform="translate(430.23 16.94) scale(1.01)"><rect x="2.2" y="2.2" width="11.6" height="4.9" rx="1.3"/><rect x="2.2" y="8.9" width="11.6" height="4.9" rx="1.3"/><path d="M4.7 4.65h.01M4.7 11.35h.01"/></g><text class="label" x="459.29" y="22">Booking</text><text class="sub soft" x="459.29" y="38">application</text></g>
+<g class="node" data-id="db"><rect class="shadow" x="653.02" y="3" width="118" height="50" rx="11"/><rect class="card" x="652.02" y="0" width="118" height="50" rx="11"/><rect x="662.0214375" y="12" width="26" height="26" rx="7" style="fill:var(--green-t)"/><g class="icon" style="stroke:var(--green)" transform="translate(666.96 16.94) scale(1.01)"><ellipse cx="8" cy="3.7" rx="5.4" ry="2"/><path d="M2.6 3.7v8.6c0 1.1 2.4 2 5.4 2s5.4-.9 5.4-2V3.7M2.6 8c0 1.1 2.4 2 5.4 2s5.4-.9 5.4-2"/></g><text class="label" x="696.02" y="29">MySQL</text></g>
+</g>
+
+</svg>

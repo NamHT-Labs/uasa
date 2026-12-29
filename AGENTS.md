@@ -10,6 +10,7 @@ This file is for people and agents that change this repository. Using UASA begin
 | Check the example blueprint | `npm run check:example` |
 | Create, build and test one starter, and break each of its rules | `node skills/uasa/tools/scaffold.mjs verify <id>` |
 | All starters; needs the tools of every language | `npm run verify` |
+| Draw a changed diagram again | `node skills/uasa/tools/diagram.mjs <file>.json --out <file>.svg` |
 | Prove the example on a real MySQL; needs Docker | `bash examples/clinic-booking/contracts/case-walk.sh` |
 | Try UASA with a real agent; costs money | [tests/evaluation/README.md](tests/evaluation/README.md) |
 
@@ -22,6 +23,7 @@ This file is for people and agents that change this repository. Using UASA begin
 - **A blueprint is the design, a starter is the skeleton.** Do not mix the words.
 - **Each fact has one place.** Link to it from elsewhere. The narrow skills say *when* and *what comes out*; *how* is in `skills/uasa/workflows`.
 - **A new skill** needs a task that people name in their own words and that no other skill covers. Its description says when to use it and, where it is close to another, when not.
+- **The radar has to be right.** A signal needs a reason, and a source that somebody has read themselves, not its summary in a search. Try a new one on real projects, also for what it should *not* say.
 - **Light entry.** `uasa/SKILL.md` under 800 words, the narrow ones under 350, other files under 1,300. No link leaves `skills/`.
 - **Changed a starter?** Verify it. `ts-api` or `ts-web`: verify `ts-fullstack` too, which is composed of them. `_shared` or `_hexagonal`: at least one per language.
 - **No document promises what no machine checks.** Every "must not import" of a starter has a probe.

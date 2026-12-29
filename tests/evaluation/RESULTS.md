@@ -77,5 +77,5 @@ The advice in [knowledge/data.md](../../skills/uasa/knowledge/data.md) about boo
 
 - How often it works. Several runs for each column are needed for that.
 - Other models and platforms. Only Claude has worked through a whole task.
-- The eight narrow skills of version 1.3. The tool behind `uasa-drift` has tests, and the workflow of `uasa-contracts` was gone through by its author on the example, but no fresh agent has used any of them yet.
+- The sixteen narrow skills, except the way to a new project. Their tools have tests; the workflow of `uasa-contracts` was gone through by its author on the example, the tool of `uasa-radar` was tried on a real product and corrected twice. No fresh agent has used them yet.
 - Large codebases, PDF and DOCX as sources, the policies `strict` and `autonomous`.

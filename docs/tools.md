@@ -1,6 +1,6 @@
 # Tools
 
-Two programs for Node.js 22 or later. They need no packages. The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
+Five programs for Node.js 22 or later. They need no packages and no network. What each reads and writes: [SECURITY.md](../SECURITY.md). The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
 
 ## check-blueprint.mjs
 
@@ -47,6 +47,34 @@ node <uasa>/tools/scaffold.mjs verify py-api
 | `--blueprint <folder>` | use the decisions of this blueprint; found by itself in `project-blueprint/` |
 
 `new` never overwrites: if one file is in the way, nothing is written. `verify` creates a project in a temporary folder, installs, checks and builds it, then breaks each architecture rule on purpose and demands that the check notices.
+
+## diagram.mjs
+
+```sh
+node <uasa>/tools/diagram.mjs docs/diagrams/booking.json                 # writes booking.svg and booking.html
+node <uasa>/tools/diagram.mjs docs/diagrams/booking.json --out booking.svg
+node <uasa>/tools/diagram.mjs --kinds                                    # names of icons and line styles
+```
+
+Types: `architecture`, `workflow`, `dataflow`, `states`, `erd`, `sequence`, `timeline`. How to write a description: [diagrams.md](../skills/uasa/workflows/diagrams.md); one of each to copy: [examples](../examples/clinic-booking/README.md). Exit code 1: the description has to be corrected, with a sentence for each problem. 3: drawn, but something overlaps.
+
+In the page: drag to move, wheel to zoom, click a box to see only its lines, `Esc` to end, `0` to fit.
+
+## hotspots.mjs
+
+```sh
+node <uasa>/tools/hotspots.mjs [project folder] [--since "12 months ago"] [--limit 12] [--json]
+```
+
+Files that change often and are complicated, and files in different folders that are always changed together. The number for complexity counts branches and how deeply they are nested; it is rough and works for any language. "A test by name" only looks whether a test file has a similar name.
+
+## radar.mjs
+
+```sh
+node <uasa>/tools/radar.mjs [project folder] [--write docs/radar.md] [--facts] [--json]
+```
+
+Proposes what is worth doing next. `--facts` shows what it saw, and where; check that first when a proposal surprises you. The proposals with their reasons and sources are in [signals.json](../skills/uasa/radar/signals.json). After 90 days without a new look at a source it says so.
 
 ## In CI
 

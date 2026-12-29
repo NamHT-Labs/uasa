@@ -40,8 +40,9 @@ test('the parts that are always read stay small', () => {
   }
 });
 
-test('nine skills, each in the folder of its name, each with its own occasion', () => {
-  assert.equal(skills.length, 9);
+test('every skill is in the folder of its name and has its own occasion', () => {
+  assert.equal(skills.length, 17);
+  assert.equal(new Set(skills.map((name) => frontmatter(`skills/${name}/SKILL.md`, readTop).description)).size, skills.length);
   for (const name of skills) {
     const meta = frontmatter(`skills/${name}/SKILL.md`, readTop);
     assert.equal(meta.name, name);
@@ -74,9 +75,9 @@ const anchors = (text) => [...text.matchAll(/^#+ (.+)$/gm)].map(([, title]) => t
 
 test('every link leads to a file and heading, and none leaves the skills', () => {
   const inSkills = [...documents.map((path) => `skills/uasa/${path}`), 'skills/uasa/starters/README.md', ...narrow.map((name) => `skills/${name}/SKILL.md`)];
-  const around = ['README.md', 'README.vi.md', 'AGENTS.md', 'CHANGELOG.md', ...markdownIn('docs'), ...markdownIn('examples'), 'tests/COMPATIBILITY.md', ...markdownIn('tests/evaluation')];
+  const around = ['README.md', 'README.vi.md', 'AGENTS.md', 'CHANGELOG.md', 'SECURITY.md', ...markdownIn('docs'), ...markdownIn('examples'), 'tests/COMPATIBILITY.md', ...markdownIn('tests/evaluation')];
   for (const path of [...inSkills, ...around]) {
-    const text = readTop(path).replace(/```[\s\S]*?```/g, '').replace(/\{\{[^}]*\}\}/g, 'x');
+    const text = readTop(path).replace(/```[\s\S]*?```|`[^`\n]*\]\([^`\n]*`/g, '').replace(/\{\{[^}]*\}\}/g, 'x');
     for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
       if (/^[a-z]+:/i.test(target)) continue;
       if (path.includes('/templates/') && /^decisions\//.test(target)) continue; // a file of the blueprint
@@ -155,7 +156,7 @@ test('nothing refers to one platform outside the adapters', () => {
   }
 });
 
-test('an agent that searches deeply finds the nine skills and nothing else', () => {
+test('an agent that searches deeply finds the skills and nothing else', () => {
   const found = readdirSync(repository, { recursive: true })
     .map(String)
     .filter((path) => !/^(node_modules|\.git)\//.test(path) && /(^|\/)(SKILL|AGENTS|CLAUDE|GEMINI)\.md$/.test(path));

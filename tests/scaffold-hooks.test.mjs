@@ -121,7 +121,7 @@ test('stop: silent without changes, blocks on red, lets go after three failures,
 });
 
 test('the plugin hook speaks only in a folder without code, and needs no Node.js', () => {
-  const script = join(dirname(fileURLToPath(import.meta.url)), '../hooks/empty-folder.sh');
+  const script = join(dirname(fileURLToPath(import.meta.url)), '../hooks/session-start.sh');
   const start = (cwd) => execFileSync('/bin/sh', [script], { cwd, encoding: 'utf8', env: { PATH: '' } });
   const empty = join(parent, 'empty');
   mkdirSync(join(empty, '.git'), { recursive: true });

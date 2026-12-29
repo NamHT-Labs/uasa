@@ -2,6 +2,15 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.0
+
+- Eight more skills: `uasa-feature`, `uasa-stack`, `uasa-refactor`, `uasa-test`, `uasa-e2e`, `uasa-diagram`, `uasa-ai`, `uasa-radar`. Seventeen in total.
+- `diagram.mjs` draws seven types of diagrams as SVG and as an interactive page, without any library.
+- `hotspots.mjs` finds where change hurts, from the history of the project.
+- `radar.mjs` proposes what is worth doing next, with the place in the project and a dated source. The plugin for Claude Code reminds once a month, in projects that keep a `docs/radar.md`.
+- Diagrams for the example, one of each type. `SECURITY.md`. A [radar for UASA itself](docs/radar.md).
+- The hint at the start of a session is now `hooks/session-start.sh`.
+
 ## 1.3.1
 
 Security, in the projects that the starters create:
@@ -48,6 +57,6 @@ First release. It contains the planned steps 1.0 and 1.1.
 
 ## Planned
 
-- Runs with real agents for the eight new skills.
+- See [docs/radar.md](docs/radar.md): runs with real agents first.
 - `--code` compares tables and routes as well, not only tests, identifiers and modules.
 - **2.0:** search in the knowledge base, work of several agents at the same time, comparison of architecture over time.

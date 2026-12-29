@@ -3,7 +3,7 @@
 **Install:**
 
 ```sh
-sh install.sh                                       # links all nine skills
+sh install.sh                                       # links all skills
 gemini extensions install <path or repository>      # or as an extension; asks whether you trust it
 ```
 

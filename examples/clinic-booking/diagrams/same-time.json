@@ -1,0 +1,113 @@
+{
+ "type": "sequence",
+ "title": "Two patients want the same time",
+ "subtitle": "The second one waits for the lock, sees the new row, and gets a clear answer.",
+ "participants": [
+  {
+   "id": "a",
+   "label": "Patient A",
+   "kind": "person"
+  },
+  {
+   "id": "b",
+   "label": "Patient B",
+   "kind": "person"
+  },
+  {
+   "id": "api",
+   "label": "Booking",
+   "sub": "application",
+   "kind": "service"
+  },
+  {
+   "id": "db",
+   "label": "MySQL",
+   "kind": "store"
+  }
+ ],
+ "steps": [
+  {
+   "from": "a",
+   "to": "api",
+   "label": "book 9:00 to 9:30"
+  },
+  {
+   "from": "b",
+   "to": "api",
+   "label": "book 9:15 to 9:45"
+  },
+  {
+   "from": "api",
+   "to": "db",
+   "label": "A: lock the doctor's row"
+  },
+  {
+   "from": "api",
+   "to": "db",
+   "label": "B: lock the doctor's row, has to wait"
+  },
+  {
+   "from": "api",
+   "to": "db",
+   "label": "A: no overlap, store, commit"
+  },
+  {
+   "from": "db",
+   "to": "api",
+   "label": "stored",
+   "kind": "return"
+  },
+  {
+   "from": "api",
+   "to": "a",
+   "label": "201 booked",
+   "kind": "return",
+   "tone": "success"
+  },
+  {
+   "note": "Now B gets the lock and looks for overlaps",
+   "over": [
+    "api",
+    "db"
+   ]
+  },
+  {
+   "frame": "alt",
+   "label": "the time is taken",
+   "steps": [
+    {
+     "from": "db",
+     "to": "api",
+     "label": "overlap with 9:00",
+     "kind": "return"
+    },
+    {
+     "from": "api",
+     "to": "b",
+     "label": "409 slot_taken, here are the free times",
+     "kind": "return",
+     "tone": "danger"
+    }
+   ],
+   "else": [
+    {
+     "label": "the time is free",
+     "steps": [
+      {
+       "from": "api",
+       "to": "api",
+       "label": "store B"
+      },
+      {
+       "from": "api",
+       "to": "b",
+       "label": "201 booked",
+       "kind": "return",
+       "tone": "success"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

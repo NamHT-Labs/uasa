@@ -1,6 +1,6 @@
 # The skills
 
-One skill holds the method, eight are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
+One skill holds the method, sixteen are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
 
 Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:uasa-review` with the Claude Code plugin, `$uasa` and a choice from the list in Codex.
 
@@ -15,6 +15,16 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 | code and its design | to know whether they still agree | [uasa-drift](#uasa-drift) |
 | a new wish for something existing | to know what it costs | [uasa-change](#uasa-change) |
 | code nobody can explain | to understand it | [uasa-map](#uasa-map) |
+| an application | a new function in it | [uasa-feature](#uasa-feature) |
+| an application | another database, login, version | [uasa-stack](#uasa-stack) |
+| code everybody avoids | the same behaviour, easier to change | [uasa-refactor](#uasa-refactor) |
+| code without a net | tests that notice something | [uasa-test](#uasa-test) |
+| a running application | to know that the important ways work | [uasa-e2e](#uasa-e2e) |
+| something hard to explain | a picture | [uasa-diagram](#uasa-diagram) |
+| an idea with AI, or an AI that errs | a feature one can trust | [uasa-ai](#uasa-ai) |
+| a project and some time | to know what is worth doing | [uasa-radar](#uasa-radar) |
+
+**Close neighbours.** `uasa-build` follows an approved blueprint, `uasa-feature` works without one. `uasa-decide` answers *whether*, `uasa-stack` does it. `uasa-refactor` keeps the behaviour, `uasa-change` is about a new one. `uasa-review` asks what is wrong, `uasa-drift` whether it is what was promised, `uasa-map` what it is.
 
 ## uasa
 
@@ -90,3 +100,68 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 - Say: "Explain this repository.", "Is the README still right?", "What is dead here?"
 - Leaves behind: `docs/system-map.md` with what runs, where data is, who depends on whom, and a verdict for each claim of the documentation.
 - Facts and opinions are separate. No proposals to rewrite everything.
+
+## uasa-feature
+
+**Adds a function to existing code so that it looks as if it had always been there.** The most similar existing feature is the pattern.
+
+- Say: "Add an export to CSV.", "Users should be able to change their address.", "Implement this ticket."
+- Leaves behind: the feature with tests, at least one of them a refusal, and a list of other things it saw and left alone.
+- If it turns out to be large, it says so and proposes a blueprint for that part.
+
+## uasa-stack
+
+**Adds, replaces or upgrades a technology**: database, login, payment, queue, cache, search, observability, containers, CI, framework versions.
+
+- Say: "Add Postgres.", "Replace our mail provider.", "Upgrade to Spring Boot 4."
+- Reads the current documentation instead of relying on memory, puts an interface of your own around the product, switches the new part off to see what happens, and tries the way back.
+- Production data and switching over need your yes each time.
+
+## uasa-refactor
+
+**Makes the next change cheaper without changing what the software does.** Begins with numbers: which files change often *and* are complicated?
+
+- Say: "Clean up the order module.", "Where would refactoring pay off?", "This legacy code has no tests."
+- First a net of tests around the present behaviour, then steps of minutes to hours, green after each.
+- Behaviour that looks wrong becomes a question to you, not a silent correction.
+- Without a clear order it only audits and plans. If you have your own refactoring standard, that one comes first.
+
+## uasa-test
+
+**Writes tests that would notice a fault**, on the lowest level that can see it: rules, database, requests, contracts, generated input.
+
+- Say: "Write tests for the billing.", "Our tests are flaky.", "What should we test at all?"
+- Every new test was red once, because the rule was broken on purpose.
+- Leaves behind: a table of what is protected now, what is not, and the faults it found.
+
+## uasa-e2e
+
+**Uses the application like a person** and turns the three to ten most important journeys into tests that stay quiet when nothing is wrong.
+
+- Say: "Test the checkout in the browser.", "Does it work on a phone?", "The Playwright tests fail at random."
+- Goes through the journey by hand first. Never against production.
+
+## uasa-diagram
+
+**Draws one picture for one question**: architecture, workflow, data flow, sequence, states, tables, timeline.
+
+- Say: "Draw the architecture for the README.", "Show what happens when a payment fails.", "Turn this Mermaid into something readable."
+- Leaves behind: a short description in JSON, an SVG that adapts to light and dark, and an HTML page with zoom, focus and export.
+- The tool places everything itself, refuses what nobody could read, and reports overlaps. If the skill `archify` is installed, it is used for animation, video and more types.
+
+## uasa-ai
+
+**Builds, measures and secures features with a language model.** Real examples come before prompts, one call before an agent.
+
+- Say: "A chatbot for our manuals.", "The summaries are sometimes wrong.", "Is our agent safe against prompt injection?", "Build an MCP server."
+- Leaves behind: the examples with results, cost and time for one answer, what the model may do and what stops it.
+- Looks up models and prices, never quotes them from memory. Legal duties are a question for somebody qualified.
+
+## uasa-radar
+
+**Looks at a project and at what has changed outside, and proposes at most seven things**, each with the place that led to it.
+
+- Say: "What should we improve next?", "Is our project ready for coding agents?", "What is new in AI that concerns us?"
+- Leaves behind: `docs/radar.md` with proposals, first steps, sources with dates, and what was looked at and turned down.
+- By itself: with the Claude Code plugin, projects that have this file get a one-line reminder after 30 days. Nothing runs or is installed without you.
+- The one for UASA: [radar.md](radar.md).

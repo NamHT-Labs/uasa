@@ -1,0 +1,144 @@
+{
+  "type": "workflow",
+  "title": "From a brief to software that stays right",
+  "subtitle": "The agent works through the boxes. You decide at the gate, and before anything that is hard to undo.",
+  "groups": [
+    {
+      "id": "think",
+      "label": "Design"
+    },
+    {
+      "id": "build",
+      "label": "Build"
+    },
+    {
+      "id": "live",
+      "label": "Keep it right"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "brief",
+      "label": "Brief, notes, PDF, existing code",
+      "kind": "document"
+    },
+    {
+      "id": "design",
+      "label": "uasa",
+      "sub": "requirements with evidence, architecture, data, plan",
+      "kind": "ai",
+      "group": "think"
+    },
+    {
+      "id": "decide",
+      "label": "uasa-decide",
+      "sub": "one question, one record",
+      "kind": "decision",
+      "group": "think"
+    },
+    {
+      "id": "gate",
+      "label": "You approve",
+      "sub": "or send it back",
+      "kind": "person",
+      "focus": true
+    },
+    {
+      "id": "new",
+      "label": "uasa-new-project",
+      "sub": "a tested skeleton",
+      "kind": "step",
+      "group": "build"
+    },
+    {
+      "id": "contracts",
+      "label": "uasa-contracts",
+      "sub": "schema and API, tried on a real database",
+      "kind": "store",
+      "group": "build"
+    },
+    {
+      "id": "code",
+      "label": "uasa-build, uasa-feature",
+      "sub": "test, code, checks",
+      "kind": "service",
+      "group": "build"
+    },
+    {
+      "id": "check",
+      "label": "uasa-review, uasa-drift",
+      "sub": "faults, and differences from the design",
+      "kind": "security",
+      "group": "live"
+    },
+    {
+      "id": "next",
+      "label": "uasa-radar, uasa-change",
+      "sub": "what next, and what it touches",
+      "kind": "worker",
+      "group": "live"
+    }
+  ],
+  "edges": [
+    {
+      "from": "brief",
+      "to": "design"
+    },
+    {
+      "from": "design",
+      "to": "decide",
+      "label": "expensive choices"
+    },
+    {
+      "from": "decide",
+      "to": "gate"
+    },
+    {
+      "from": "design",
+      "to": "gate",
+      "label": "blueprint"
+    },
+    {
+      "from": "gate",
+      "to": "design",
+      "label": "not yet",
+      "tone": "danger"
+    },
+    {
+      "from": "gate",
+      "to": "new",
+      "label": "approved",
+      "tone": "success"
+    },
+    {
+      "from": "new",
+      "to": "contracts"
+    },
+    {
+      "from": "contracts",
+      "to": "code"
+    },
+    {
+      "from": "code",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "code",
+      "label": "findings",
+      "tone": "danger"
+    },
+    {
+      "from": "check",
+      "to": "next",
+      "tone": "success"
+    },
+    {
+      "from": "next",
+      "to": "design",
+      "label": "a change",
+      "tone": "async"
+    }
+  ],
+  "legend": false
+}

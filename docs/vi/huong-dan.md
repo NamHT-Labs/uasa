@@ -83,6 +83,13 @@ Stack khác (.NET, Laravel, Flutter...): UASA chỉ tới công cụ chính th�
 | Nói | Skill | Kết quả |
 |---|---|---|
 | "Repo này thật ra chạy thế nào?" | `uasa-map` | `docs/system-map.md`, có bảng README nói gì và đúng hay sai |
+| "Thêm chức năng xuất CSV" | `uasa-feature` | tính năng mới, theo đúng kiểu của tính năng giống nó nhất trong repo |
+| "Thay SQLite bằng Postgres" | `uasa-stack` | chạy thật, đã thử tắt đi xem hỏng gì, có đường lùi |
+| "Chỗ nào nên refactor trước?" | `uasa-refactor` | điểm nóng theo lịch sử Git, rồi từng bước nhỏ, hành vi giữ nguyên |
+| "Viết test cho module này" | `uasa-test` | bảng: lời hứa nào, test nào, đã thấy đỏ ra sao |
+| "Test luồng đặt hàng trên trình duyệt" | `uasa-e2e` | vài luồng quan trọng nhất, chạy ổn định |
+| "Vẽ kiến trúc cho README" | `uasa-diagram` | hình SVG và trang HTML tương tác |
+| "Nên làm gì tiếp?" | `uasa-radar` | `docs/radar.md`: tối đa bảy đề xuất, có bằng chứng |
 | "Review giúp mình trước khi phát hành" | `uasa-review` | lỗi xếp theo mức nặng, mỗi lỗi có tình huống cụ thể |
 | "Giờ khách muốn huỷ qua SMS thì đụng tới đâu?" | `uasa-change` | phần bị ảnh hưởng, các bước nhỏ |
 | "Có nên đổi sang Postgres không?" | `uasa-decide` | so sánh, đề xuất, bản ghi quyết định |
@@ -102,8 +109,25 @@ Bình thường không cần chọn, AI tự chọn. Muốn gọi đích danh: `
 | `uasa-drift` | so code với blueprint |
 | `uasa-change` | xem một thay đổi đụng tới đâu |
 | `uasa-map` | hiểu một hệ thống có sẵn |
+| `uasa-feature` | thêm tính năng vào code có sẵn, không cần blueprint |
+| `uasa-stack` | thêm, thay hoặc nâng cấp công nghệ |
+| `uasa-refactor` | làm code dễ sửa hơn mà không đổi hành vi |
+| `uasa-test` | viết test phát hiện được lỗi thật |
+| `uasa-e2e` | test như người dùng, trên ứng dụng đang chạy |
+| `uasa-diagram` | vẽ sơ đồ |
+| `uasa-ai` | làm tính năng AI có đo lường và giới hạn |
+| `uasa-radar` | xem project và bên ngoài, đề xuất việc đáng làm |
 
-Phân biệt ba skill gần nhau: **review** hỏi "có gì sai không?", **drift** hỏi "có đúng như đã hứa không?", **map** hỏi "nó là cái gì?".
+**Phân biệt các skill gần nhau**
+
+| Phân vân giữa | Khác ở chỗ |
+|---|---|
+| `uasa-build` và `uasa-feature` | build đi theo blueprint đã duyệt, feature thì không cần |
+| `uasa-decide` và `uasa-stack` | decide trả lời "có nên không", stack thì làm |
+| `uasa-refactor` và `uasa-change` | refactor giữ nguyên hành vi, change là khi hành vi phải đổi |
+| `uasa-review`, `uasa-drift`, `uasa-map` | "có gì sai không", "có đúng như đã hứa không", "nó là cái gì" |
+
+**Về phần tự động đề xuất.** `uasa-radar` quét project (có test chưa, có gọi model AI không, file nào hay sửa nhất...), tra tin mới từ nguồn gốc, rồi đề xuất tối đa bảy việc. Nếu project có file `docs/radar.md`, plugin Claude Code sẽ nhắc một dòng khi file cũ hơn 30 ngày. Nó chỉ nhắc: không tự chạy, không tự cài gì.
 
 Mô tả đầy đủ: [docs/skills.md](../skills.md).
 
@@ -163,6 +187,15 @@ node skills/uasa/tools/check-blueprint.mjs <thư mục project> --code
 # Xem và tạo project
 node skills/uasa/tools/scaffold.mjs list
 node skills/uasa/tools/scaffold.mjs new py-api ../kho-hang --description "API quản lý kho hàng"
+
+# Vẽ sơ đồ từ file mô tả, ra SVG và HTML
+node skills/uasa/tools/diagram.mjs docs/diagrams/dat-lich.json
+
+# File nào hay sửa và phức tạp nhất
+node skills/uasa/tools/hotspots.mjs <thư mục project>
+
+# Nên làm gì tiếp; thêm --facts để xem nó đã nhìn thấy gì
+node skills/uasa/tools/radar.mjs <thư mục project>
 ```
 
 `new` không bao giờ ghi đè: vướng một file thì không ghi gì cả. Đầy đủ: [docs/tools.md](../tools.md).
@@ -172,8 +205,10 @@ node skills/uasa/tools/scaffold.mjs new py-api ../kho-hang --description "API qu
 | Hiện tượng | Cách xử lý |
 |---|---|
 | AI không dùng UASA | mở phiên mới sau khi cài; gọi đích danh skill; với Codex nên luôn gọi đích danh |
-| Báo thiếu skill `uasa` bên cạnh | cài đủ cả 9 skill bằng `install.sh`, đừng chép lẻ |
+| Báo thiếu skill `uasa` bên cạnh | cài đủ các skill bằng `install.sh`, đừng chép lẻ |
 | Claude Code hỏi quyền đọc file của skill | cho phép một lần, hoặc cho phép hẳn theo [hướng dẫn](../../skills/uasa/adapters/claude.md) |
+| Radar đề xuất thứ đã có rồi | nói cho AI biết; `radar.mjs --facts` cho thấy nó đã nhìn thấy gì |
+| Quá nhiều skill | chỉ cài riêng thư mục `uasa` cũng đủ, vì skill này bao trùm tất cả |
 | Tài liệu quá dài | nói "làm bản nhỏ, một trang thôi" |
 | Hỏi quá nhiều hoặc quá ít | đổi `policy` trong `uasa.yaml` |
 | Project mới báo đỏ ngay | đọc thông báo: thường là thiếu công cụ. Với Rails, "Ruby có lỗ hổng" là cảnh báo thật, hãy nâng Ruby |

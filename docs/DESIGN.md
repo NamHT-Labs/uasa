@@ -12,7 +12,7 @@ An agent that starts a project should first understand it, then decide, then bui
 
 | Decision | Reason | Price |
 |---|---|---|
-| One skill holds the method, eight short ones are entries for one kind of task | six platforms read this format; a narrow skill is found by its task and can be called by name; the method is not written twice | all nine have to be installed side by side, about 650 tokens in every session |
+| One skill holds the method, sixteen short ones are entries for one kind of task | six platforms read this format; a narrow skill is found by its task and can be called by name; the method is not written twice | all nine have to be installed side by side, about 1,700 tokens in every session of Claude Code, the nine roles included |
 | `skills/<name>/` and links between neighbours | the one layout that plugins and skill folders of all platforms understand | - |
 | Core in Markdown, tools optional | the method works in any agent, also without Node.js | without the tools, checks depend on diligence |
 | Guidance only where an agent failed without it | what a model does anyway costs context and gives nothing | every change needs a run to prove it |
@@ -24,6 +24,8 @@ An agent that starts a project should first understand it, then decide, then bui
 | Every rule is broken on purpose once | a check that was never red may not work | `verify` takes longer |
 | Projects stand on their own | they keep working when UASA is removed, and for colleagues without it | shared parts are copied into each project |
 | One place for decisions | with a blueprint, the project uses its records | - |
+| An own small tool for diagrams, and archify if it is there | every platform gets good pictures without installing anything; for video and more types there is something better | an own layout to maintain; 400 random graphs in a test keep it honest |
+| The radar needs a place in the code for each proposal, and names its sources with dates | advice without evidence is a list of trends | it can miss things or be wrong, so the skill checks every fact |
 | "Blueprint" is the design, "starter" the skeleton | the two words were one, and were confused | - |
 | Hooks in projects use Node.js, for every language | one version to maintain | without Node.js the hooks do nothing; CI still checks |
 | The hook that runs before a stop lets go after three failures | no endless loop | then only a warning remains |

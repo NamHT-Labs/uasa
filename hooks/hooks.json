@@ -1,5 +1,5 @@
 {
-  "description": "Points to UASA when a session starts in a folder that has no code yet",
+  "description": "Points to UASA in a folder without code, and reminds of an old docs/radar.md",
   "hooks": {
     "SessionStart": [
       {
@@ -8,7 +8,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/empty-folder.sh"],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh"],
             "timeout": 5
           }
         ]

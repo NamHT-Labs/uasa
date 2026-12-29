@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="uasa" viewBox="0 0 1086 594" width="1086" height="594" role="img" aria-labelledby="t d">
+<title id="t">Ten weeks to the first clinic</title><desc id="d">Each milestone ends with something people can try.</desc>
+<style>svg.uasa{--bg:#fbfcfe;--dots:#e6eaf1;--card:#ffffff;--line:#dbe1ea;--ink:#16202e;--soft:#5b6878;--edge:#8290a3;--group:#f3f6fa;--shadow:#1b2a4414;--slate:#475569;--slate-t:#eef2f7;--blue:#2563eb;--blue-t:#e8f0fe;--indigo:#4f46e5;--indigo-t:#ecebfe;--violet:#7c3aed;--violet-t:#f2ebfe;--green:#0f8a5f;--green-t:#e3f6ee;--teal:#0d8a8f;--teal-t:#e0f5f5;--amber:#b45309;--amber-t:#fdf1dd;--rose:#d02f55;--rose-t:#fde9ee;--pink:#b5279b;--pink-t:#fbe8f7;--stone:#6b635b;--stone-t:#f3f0ec;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg)}
+@media (prefers-color-scheme:dark){svg.uasa:not([data-theme=light]){--bg:#0f141b;--dots:#1d2530;--card:#171e28;--line:#2c3645;--ink:#e8edf4;--soft:#9aa7b8;--edge:#7d8ba0;--group:#131a23;--shadow:#00000066;--slate:#a3b1c6;--slate-t:#222b38;--blue:#7fb0ff;--blue-t:#16294d;--indigo:#a5a8ff;--indigo-t:#262452;--violet:#c4a5ff;--violet-t:#321f56;--green:#5fd6a8;--green-t:#0f3a2c;--teal:#5ed3d6;--teal-t:#0d383a;--amber:#f6bd60;--amber-t:#43300f;--rose:#ff93ab;--rose-t:#4a1826;--pink:#f59ae3;--pink-t:#45163c;--stone:#c2b8ad;--stone-t:#322d28}}
+svg.uasa[data-theme=dark]{--bg:#0f141b;--dots:#1d2530;--card:#171e28;--line:#2c3645;--ink:#e8edf4;--soft:#9aa7b8;--edge:#7d8ba0;--group:#131a23;--shadow:#00000066;--slate:#a3b1c6;--slate-t:#222b38;--blue:#7fb0ff;--blue-t:#16294d;--indigo:#a5a8ff;--indigo-t:#262452;--violet:#c4a5ff;--violet-t:#321f56;--green:#5fd6a8;--green-t:#0f3a2c;--teal:#5ed3d6;--teal-t:#0d383a;--amber:#f6bd60;--amber-t:#43300f;--rose:#ff93ab;--rose-t:#4a1826;--pink:#f59ae3;--pink-t:#45163c;--stone:#c2b8ad;--stone-t:#322d28}
+.uasa text{fill:var(--ink)}
+.uasa .soft{fill:var(--soft)}
+.uasa .title{font-size:21px;font-weight:680;letter-spacing:-.2px}
+.uasa .subtitle{font-size:13px}
+.uasa .label{font-size:13.5px;font-weight:620}
+.uasa .sub{font-size:11.5px}
+.uasa .card{fill:var(--card);stroke:var(--line);stroke-width:1}
+.uasa .shadow{fill:var(--shadow)}
+.uasa .group{fill:var(--group);stroke:var(--line);stroke-width:1.2;stroke-dasharray:5 4}
+.uasa .group-label{font-size:11.5px;font-weight:650;letter-spacing:.5px;text-transform:uppercase}
+.uasa .edge{fill:none;stroke:var(--edge);stroke-width:1.6}
+.uasa .edge.async{stroke-dasharray:6 5}
+.uasa .edge.danger{stroke:var(--rose)}
+.uasa .edge.success{stroke:var(--green)}
+.uasa .arrow{fill:var(--edge)}
+.uasa .arrow.danger{fill:var(--rose)}
+.uasa .arrow.success{fill:var(--green)}
+.uasa .edge-label{font-size:11.5px;font-weight:500}
+.uasa .pill{fill:var(--bg);stroke:none}
+.uasa .icon{fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.uasa .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.uasa .life{stroke:var(--line);stroke-width:1.3;stroke-dasharray:4 4}
+.uasa .faded{opacity:.14}
+.uasa .node,.uasa .link{transition:opacity .15s}</style>
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" style="fill:var(--dots)"/></pattern></defs>
+<rect width="1086" height="594" style="fill:var(--bg)"/><rect width="1086" height="594" fill="url(#dots)"/>
+<text class="title" x="32" y="50">Ten weeks to the first clinic</text>
+<text class="subtitle soft" x="32" y="73">Each milestone ends with something people can try.</text>
+<g transform="translate(32 100)">
+<rect x="0" y="34" width="1021.09" height="118" rx="10" style="fill:var(--group)"/>
+<rect x="0" y="248" width="1021.09" height="118" rx="10" style="fill:var(--group)"/>
+<path class="life" d="M157.72 24V462"/><text class="sub soft" text-anchor="middle" x="157.72" y="14">week 0</text>
+<path class="life" d="M235.72 24V462"/><text class="sub soft" text-anchor="middle" x="235.72" y="14">week 1</text>
+<path class="life" d="M313.72 24V462"/><text class="sub soft" text-anchor="middle" x="313.72" y="14">week 2</text>
+<path class="life" d="M391.72 24V462"/><text class="sub soft" text-anchor="middle" x="391.72" y="14">week 3</text>
+<path class="life" d="M469.72 24V462"/><text class="sub soft" text-anchor="middle" x="469.72" y="14">week 4</text>
+<path class="life" d="M547.72 24V462"/><text class="sub soft" text-anchor="middle" x="547.72" y="14">week 5</text>
+<path class="life" d="M625.72 24V462"/><text class="sub soft" text-anchor="middle" x="625.72" y="14">week 6</text>
+<path class="life" d="M703.72 24V462"/><text class="sub soft" text-anchor="middle" x="703.72" y="14">week 7</text>
+<path class="life" d="M781.72 24V462"/><text class="sub soft" text-anchor="middle" x="781.72" y="14">week 8</text>
+<path class="life" d="M859.72 24V462"/><text class="sub soft" text-anchor="middle" x="859.72" y="14">week 9</text>
+<path class="life" d="M937.72 24V462"/><text class="sub soft" text-anchor="middle" x="937.72" y="14">week 10</text>
+<rect x="10" y="80" width="26" height="26" rx="7" style="fill:var(--indigo-t)"/><g class="icon" style="stroke:var(--indigo)" transform="translate(14.94 84.94) scale(1.01)"><rect x="2.2" y="2.2" width="11.6" height="4.9" rx="1.3"/><rect x="2.2" y="8.9" width="11.6" height="4.9" rx="1.3"/><path d="M4.7 4.65h.01M4.7 11.35h.01"/></g>
+<text class="label" style="font-size:13px" x="46" y="97.5">M1 Front desk</text>
+<rect x="10" y="187" width="26" height="26" rx="7" style="fill:var(--blue-t)"/><g class="icon" style="stroke:var(--blue)" transform="translate(14.94 191.94) scale(1.01)"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.8"/><path d="M1.8 6h12.4M4 4.45h.01M6 4.45h.01"/></g>
+<text class="label" style="font-size:13px" x="46" y="204.5">M2 Patients</text>
+<rect x="10" y="294" width="26" height="26" rx="7" style="fill:var(--violet-t)"/><g class="icon" style="stroke:var(--violet)" transform="translate(14.94 298.94) scale(1.01)"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.7v2M8 12.3v2M1.7 8h2M12.3 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4"/></g>
+<text class="label" style="font-size:13px" x="46" y="311.5">M3 Reports, trial</text>
+<rect x="10" y="401" width="26" height="26" rx="7" style="fill:var(--amber-t)"/><g class="icon" style="stroke:var(--amber)" transform="translate(14.94 405.94) scale(1.01)"><path d="M8 1.7 14.3 8 8 14.3 1.7 8zM8 5v3.2M8 10.7h.01"/></g>
+<text class="label" style="font-size:13px" x="46" y="418.5">Decisions</text>
+<g class="node"><rect x="157.72" y="46" width="152" height="26" rx="8" style="fill:var(--indigo-t);stroke:var(--indigo);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="166.72" y="63">Clinics, doctors, hours</text></g>
+<g class="node"><rect x="235.72" y="80" width="74" height="26" rx="8" style="fill:var(--indigo-t);stroke:var(--indigo);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="316.72" y="97">Login and roles</text></g>
+<g class="node"><rect x="313.72" y="114" width="74" height="26" rx="8" style="fill:var(--indigo-t);stroke:var(--indigo);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="394.72" y="131">Booking without overlaps</text></g>
+<g class="node"><rect x="391.72" y="170" width="113" height="26" rx="8" style="fill:var(--blue-t);stroke:var(--blue);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="400.72" y="187">Search and book</text></g>
+<g class="node"><rect x="508.72" y="204" width="58.4" height="26" rx="8" style="fill:var(--blue-t);stroke:var(--blue);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="574.12" y="221">Cancel and move</text></g>
+<g class="node"><rect x="547.72" y="170" width="74" height="26" rx="8" style="fill:var(--blue-t);stroke:var(--blue);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="628.72" y="187">Reminders</text></g>
+<g class="node"><rect x="625.72" y="260" width="74" height="26" rx="8" style="fill:var(--violet-t);stroke:var(--violet);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="706.72" y="277">No-shows, weekly report</text></g>
+<g class="node"><rect x="703.72" y="294" width="74" height="26" rx="8" style="fill:var(--violet-t);stroke:var(--violet);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="784.72" y="311">Hardening, restore a backup</text></g>
+<g class="node"><rect x="781.72" y="328" width="74" height="26" rx="8" style="fill:var(--violet-t);stroke:var(--violet);stroke-width:1.2"/><text class="sub" style="font-weight:560" x="862.72" y="345">Trial in one clinic</text></g>
+<g class="node"><path d="M157.72 388l9 9-9 9-9-9z" style="fill:var(--amber)"/><text class="sub" style="font-weight:600" x="172.72" y="401">Architecture</text></g>
+<g class="node"><path d="M508.72 388l9 9-9 9-9-9z" style="fill:var(--amber)"/><text class="sub" style="font-weight:600" x="523.72" y="401">24 or 2 hours?</text></g>
+<g class="node"><path d="M547.72 422l9 9-9 9-9-9z" style="fill:var(--amber)"/><text class="sub" style="font-weight:600" x="562.72" y="435">Text messages: provider</text></g>
+<g class="node"><path d="M937.72 388l9 9-9 9-9-9z" style="fill:var(--green)"/><text class="sub" style="font-weight:600" x="952.72" y="401">Go live</text></g>
+</g>
+
+</svg>

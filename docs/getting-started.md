@@ -49,7 +49,16 @@ It chooses a starter, creates the project, installs it, runs the checks and show
 
 > How does this repository really work?
 
-You get `docs/system-map.md`, including a table of what the README claims and whether it is true. From there: `uasa-decide` for a single question, `uasa-change` for a new requirement, `uasa-review` for faults.
+You get `docs/system-map.md`, including a table of what the README claims and whether it is true. From there:
+
+| You want | Say |
+|---|---|
+| a new function | "Add an export to CSV." |
+| another technology | "Replace SQLite by Postgres." |
+| cleaner code | "Where would refactoring pay off?" |
+| a safety net | "Write tests for the billing." |
+| a picture | "Draw what happens when somebody books." |
+| ideas | "What should we improve next?" |
 
 ## Habits that help
 

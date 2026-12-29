@@ -1,0 +1,88 @@
+{
+ "type": "dataflow",
+ "title": "Where a patient's data goes",
+ "subtitle": "Name, phone, date of birth and reason enter once, stay in two tables, and never reach logs or addresses.",
+ "groups": [
+  {
+   "id": "app",
+   "label": "Booking application"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "patient",
+   "label": "Patient",
+   "kind": "person"
+  },
+  {
+   "id": "form",
+   "label": "Booking form",
+   "sub": "in the body, never in the address",
+   "kind": "client",
+   "group": "app"
+  },
+  {
+   "id": "rules",
+   "label": "Booking",
+   "kind": "service",
+   "group": "app"
+  },
+  {
+   "id": "tables",
+   "label": "patients, appointments",
+   "sub": "anonymised after 24 months, to be confirmed",
+   "kind": "store"
+  },
+  {
+   "id": "logs",
+   "label": "Logs",
+   "sub": "identifiers only",
+   "kind": "document"
+  },
+  {
+   "id": "staff",
+   "label": "Staff of the clinic",
+   "sub": "only their own clinic",
+   "kind": "person"
+  },
+  {
+   "id": "sms",
+   "label": "SMS gateway",
+   "sub": "phone and time, no reason",
+   "kind": "external"
+  }
+ ],
+ "edges": [
+  {
+   "from": "patient",
+   "to": "form",
+   "label": "four fields"
+  },
+  {
+   "from": "form",
+   "to": "rules"
+  },
+  {
+   "from": "rules",
+   "to": "tables",
+   "label": "stored once"
+  },
+  {
+   "from": "rules",
+   "to": "logs",
+   "label": "no personal data",
+   "tone": "success"
+  },
+  {
+   "from": "tables",
+   "to": "staff",
+   "label": "role and clinic checked"
+  },
+  {
+   "from": "tables",
+   "to": "sms",
+   "label": "the day before",
+   "tone": "async"
+  }
+ ]
+}

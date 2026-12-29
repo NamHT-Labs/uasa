@@ -49,6 +49,6 @@ For each: its responsibility in one sentence, the requirements it serves, the da
 
 The starters in [starters/](../starters/README.md) show a tested structure for common stacks. If one fits the decision, use its folders; it saves the first week. It is no argument *for* a decision.
 
-Draw the context and the containers with Mermaid; draw components when there are more than five. Every box in a picture also exists in the text, under the same name.
+Draw the context and the containers, as Mermaid in the document or with [diagrams.md](diagrams.md); draw components when there are more than five. Every box in a picture also exists in the text, under the same name.
 
 **Done when** each driver is answered by the decision, and somebody who wanted a rejected candidate finds their best argument in the record. Under `strict`, stop at G2.

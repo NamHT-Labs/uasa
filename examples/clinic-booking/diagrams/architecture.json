@@ -1,0 +1,130 @@
+{
+ "type": "architecture",
+ "title": "Linden Clinics: appointment booking",
+ "subtitle": "One application with six modules on the server that already exists. The lock on the doctor keeps two patients apart.",
+ "groups": [
+  {
+   "id": "people",
+   "label": "People"
+  },
+  {
+   "id": "app",
+   "label": "Application, PHP"
+  },
+  {
+   "id": "infra",
+   "label": "Paid for already"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "patient",
+   "label": "Patient",
+   "sub": "no account, a booking reference",
+   "kind": "person",
+   "group": "people"
+  },
+  {
+   "id": "desk",
+   "label": "Front desk",
+   "sub": "books for callers, at any time",
+   "kind": "person",
+   "group": "people"
+  },
+  {
+   "id": "doctor",
+   "label": "Doctor",
+   "sub": "sees only the own day",
+   "kind": "person",
+   "group": "people"
+  },
+  {
+   "id": "access",
+   "label": "Identity & Access",
+   "sub": "role and clinic from the session",
+   "kind": "security",
+   "group": "app"
+  },
+  {
+   "id": "booking",
+   "label": "Scheduling & Booking",
+   "sub": "locks the doctor, then looks for overlaps",
+   "kind": "service",
+   "group": "app",
+   "focus": true
+  },
+  {
+   "id": "clinics",
+   "label": "Clinics & Doctors",
+   "sub": "working hours, cutoff",
+   "kind": "module",
+   "group": "app"
+  },
+  {
+   "id": "reminder",
+   "label": "Reminder job",
+   "sub": "once a day",
+   "kind": "worker",
+   "group": "app"
+  },
+  {
+   "id": "db",
+   "label": "MySQL",
+   "sub": "unique key for booked times only",
+   "kind": "store",
+   "group": "infra"
+  },
+  {
+   "id": "sms",
+   "label": "SMS gateway",
+   "sub": "switched off until Q-03",
+   "kind": "external"
+  }
+ ],
+ "edges": [
+  {
+   "from": "patient",
+   "to": "booking",
+   "label": "book, move, cancel"
+  },
+  {
+   "from": "desk",
+   "to": "access",
+   "label": "log in"
+  },
+  {
+   "from": "doctor",
+   "to": "access"
+  },
+  {
+   "from": "access",
+   "to": "booking",
+   "label": "role, clinic"
+  },
+  {
+   "from": "booking",
+   "to": "clinics",
+   "label": "free times"
+  },
+  {
+   "from": "booking",
+   "to": "db",
+   "label": "one transaction"
+  },
+  {
+   "from": "clinics",
+   "to": "db"
+  },
+  {
+   "from": "reminder",
+   "to": "db",
+   "label": "tomorrow's bookings"
+  },
+  {
+   "from": "reminder",
+   "to": "sms",
+   "label": "text message",
+   "tone": "async"
+  }
+ ]
+}

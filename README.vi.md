@@ -1,6 +1,8 @@
 # UASA: kiến trúc sư phần mềm cho AI viết code
 
-**Chín skill giúp AI làm việc như một kiến trúc sư phần mềm: từ bản yêu cầu đến kiến trúc có lý do, thiết kế đã được thử phá trước khi xây, bộ khung project được máy canh giữ, và các bước soát xét.**
+**17 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, và tìm ra việc đáng làm tiếp theo.**
+
+<p align="center"><img src="docs/diagrams/method.svg" width="480" alt="Từ bản yêu cầu, uasa thiết kế, bạn duyệt, rồi dựng project, tạo hợp đồng dữ liệu, viết code, soát lỗi và quay lại khi có thay đổi."></p>
 
 [English](README.md) · [Hướng dẫn chi tiết](docs/vi/huong-dan.md) · [Ví dụ hoàn chỉnh](examples/clinic-booking/README.md)
 
@@ -37,17 +39,37 @@ Mở phiên mới sau khi cài. Gỡ bằng `sh install.sh --remove`.
 
 Cứ nói điều bạn cần, AI tự chọn skill:
 
+**Thiết kế**
+
 | Bạn nói | Skill | Nhận được |
 |---|---|---|
 | "Đọc brief.pdf rồi viết blueprint cho team" | `uasa` | bộ thiết kế trong `project-blueprint/`, chờ bạn duyệt |
-| "Dựng project API Python quản lý kho" | `uasa-new-project` | project chạy được, kiểm tra xanh ngay lần đầu |
 | "Sếp muốn microservices, có hợp không?" | `uasa-decide` | so sánh theo số liệu của bạn, kèm bản ghi quyết định |
 | "Chuyển thiết kế thành migration và OpenAPI" | `uasa-contracts` | file thật, đã chứng minh trên database thật |
-| "Làm mốc 1" | `uasa-build` | code có test, từng việc một |
+| "Vẽ sơ đồ luồng đặt lịch" | `uasa-diagram` | hình cho README và trang tương tác |
+
+**Xây dựng**
+
+| Bạn nói | Skill | Nhận được |
+|---|---|---|
+| "Dựng project API Python quản lý kho" | `uasa-new-project` | project chạy được, kiểm tra xanh ngay lần đầu |
+| "Làm mốc 1" | `uasa-build` | code theo blueprint, có test, từng việc một |
+| "Thêm chức năng xuất CSV" | `uasa-feature` | tính năng mới, viết đúng kiểu của code có sẵn |
+| "Thêm Postgres", "nâng lên Next.js 16" | `uasa-stack` | công nghệ mới chạy thật, có đường lùi đã thử |
+| "Làm trợ lý trả lời từ tài liệu nội bộ" | `uasa-ai` | bản nhỏ nhất đạt yêu cầu trên ví dụ thật, có giới hạn an toàn |
+
+**Chăm sóc**
+
+| Bạn nói | Skill | Nhận được |
+|---|---|---|
+| "Repo cũ này thật ra chạy thế nào?" | `uasa-map` | bản đồ hệ thống, dòng nào cũng chỉ tới file |
+| "File này không ai dám đụng vào" | `uasa-refactor` | từng bước nhỏ an toàn, hành vi giữ nguyên, có chứng minh |
+| "Viết test cho phần thanh toán" | `uasa-test` | test nào cũng đã từng thấy đỏ một lần |
+| "Test như người dùng thật" | `uasa-e2e` | vài luồng quan trọng nhất, chạy trên trình duyệt |
 | "Review service này" | `uasa-review` | lỗi kèm tình huống cụ thể và cách sửa |
 | "Code còn khớp thiết kế không?" | `uasa-drift` | danh sách chỗ lệch, và bên nào đúng |
 | "Nếu cho khách huỷ qua tin nhắn thì sao?" | `uasa-change` | những gì bị ảnh hưởng, cách làm nhỏ nhất |
-| "Repo cũ này thật ra chạy thế nào?" | `uasa-map` | bản đồ hệ thống, dòng nào cũng chỉ tới file |
+| "Nên cải tiến gì tiếp? Có gì mới?" | `uasa-radar` | vài đề xuất có bằng chứng và nguồn |
 
 ## Bốn nguyên tắc
 
@@ -64,12 +86,22 @@ Cứ nói điều bạn cần, AI tự chọn skill:
 ## Đọc tiếp
 
 - [Hướng dẫn chi tiết bằng tiếng Việt](docs/vi/huong-dan.md): từng bước, từng skill, cấu hình, xử lý sự cố.
+- [Đề xuất tiếp theo cho chính UASA](docs/radar.md), và [chương trình của UASA đọc, ghi, chạy những gì](SECURITY.md).
 - Tài liệu tiếng Anh: [bắt đầu](docs/getting-started.md), [các skill](docs/skills.md), [phương pháp](docs/workflow.md), [cấu hình](docs/configuration.md), [công cụ](docs/tools.md), [hỏi đáp](docs/faq.md).
+
+## Hình vẽ trông thế nào
+
+Vẽ bằng công cụ có sẵn từ một đoạn mô tả ngắn, tự đổi theo chế độ sáng và tối:
+
+<img src="examples/clinic-booking/diagrams/booking-workflow.svg" width="460" alt="Luồng đặt lịch: chọn giờ, điền thông tin, kiểm tra, khoá bác sĩ, kiểm tra còn trống, lưu lịch hẹn.">
+
+Các loại khác: [kiến trúc](examples/clinic-booking/diagrams/architecture.svg), [trình tự](examples/clinic-booking/diagrams/same-time.svg), [trạng thái](examples/clinic-booking/diagrams/appointment-states.svg), [bảng dữ liệu](examples/clinic-booking/diagrams/data.svg), [luồng dữ liệu cá nhân](examples/clinic-booking/diagrams/personal-data.svg), [kế hoạch](examples/clinic-booking/diagrams/plan.svg).
 
 ## Giới hạn
 
 - UASA hướng dẫn AI chứ không ép được AI. Bộ kiểm tra tìm phần còn thiếu, không tìm được ý tưởng dở. Hãy tự đọc các quyết định.
-- Mới có Claude làm trọn vẹn các bài thử. Tám skill nhỏ ra đời sau đợt đo.
+- Mới có Claude làm trọn vẹn các bài thử, và chỉ với `uasa` cùng phần dựng project. Các skill còn lại ra đời sau: công cụ của chúng đã có test, phần hướng dẫn thì chưa được đo.
+- Radar có thể nhìn sót hoặc nhìn nhầm, nên skill luôn kiểm tra lại từng dữ kiện.
 - Không thay được tư vấn pháp lý, kiểm thử xâm nhập, hay việc nói chuyện với người dùng.
 
 Giấy phép: [MIT](LICENSE)

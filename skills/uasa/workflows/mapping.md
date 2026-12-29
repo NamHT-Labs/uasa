@@ -13,7 +13,7 @@ The documentation says what somebody intended, the code what runs. Where they di
 4. **What depends on what?** Real imports between modules, and what they pass each other. Use a tool of the language if there is one.
 5. **What is alive?** Modules nobody registers or imports. Say "no caller found", not "unused": something outside may call it.
 6. **What is protected?** Run the tests and checks, and quote the result.
-7. **What does the history say?** `git log` for files that change most, and together. Two modules that always change together are one module, or a hidden contract.
+7. **What does the history say?** `node <UASA home>/tools/hotspots.mjs` or `git log` for files that change most, and together. Two modules that always change together are one module, or a hidden contract.
 
 For a large system, map the deployables first, then only the part the question is about. Say what you left out.
 
@@ -27,7 +27,7 @@ First the facts, without adjectives. Then a section of its own with at most seve
 
 ## 4. Draw
 
-One diagram of deployables and stores with Mermaid, one of modules with their real dependencies. Mark dependencies that go around a border. If the picture has more than about twelve boxes, draw two.
+Follow [diagrams.md](diagrams.md). One diagram of deployables and stores, one of modules with their real dependencies. Mark dependencies that go around a border. If the picture has more than about twelve boxes, draw two.
 
 **Done when** somebody who knows the system would find nothing invented, and somebody who does not could find the code for any box.
 

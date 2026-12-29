@@ -1,0 +1,170 @@
+{
+ "type": "erd",
+ "title": "Appointment data",
+ "subtitle": "The key active_slot_key is empty for everything that is not booked, so a cancelled time can be booked again.",
+ "nodes": [
+  {
+   "id": "clinics",
+   "label": "clinics",
+   "columns": [
+    {
+     "name": "id",
+     "key": "PK",
+     "type": "bigint"
+    },
+    {
+     "name": "name",
+     "type": "varchar"
+    },
+    {
+     "name": "time_zone",
+     "type": "varchar"
+    },
+    {
+     "name": "cutoff_minutes",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "id": "doctors",
+   "label": "doctors",
+   "columns": [
+    {
+     "name": "id",
+     "key": "PK",
+     "type": "bigint"
+    },
+    {
+     "name": "clinic_id",
+     "key": "FK",
+     "type": "bigint"
+    },
+    {
+     "name": "name",
+     "type": "varchar"
+    },
+    {
+     "name": "slot_minutes",
+     "type": "smallint"
+    }
+   ]
+  },
+  {
+   "id": "hours",
+   "label": "doctor_working_hours",
+   "columns": [
+    {
+     "name": "id",
+     "key": "PK",
+     "type": "bigint"
+    },
+    {
+     "name": "doctor_id",
+     "key": "FK",
+     "type": "bigint"
+    },
+    {
+     "name": "weekday",
+     "type": "tinyint"
+    },
+    {
+     "name": "start_time",
+     "type": "time"
+    },
+    {
+     "name": "end_time",
+     "type": "time"
+    }
+   ]
+  },
+  {
+   "id": "patients",
+   "label": "patients",
+   "columns": [
+    {
+     "name": "id",
+     "key": "PK",
+     "type": "bigint"
+    },
+    {
+     "name": "name",
+     "type": "varchar"
+    },
+    {
+     "name": "phone",
+     "type": "varchar"
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date"
+    }
+   ]
+  },
+  {
+   "id": "appointments",
+   "label": "appointments",
+   "focus": true,
+   "columns": [
+    {
+     "name": "id",
+     "key": "PK",
+     "type": "bigint"
+    },
+    {
+     "name": "doctor_id",
+     "key": "FK",
+     "type": "bigint"
+    },
+    {
+     "name": "patient_id",
+     "key": "FK",
+     "type": "bigint"
+    },
+    {
+     "name": "slot_start",
+     "type": "datetime"
+    },
+    {
+     "name": "slot_end",
+     "type": "datetime"
+    },
+    {
+     "name": "status",
+     "type": "enum"
+    },
+    {
+     "name": "active_slot_key",
+     "key": "UQ",
+     "type": "generated"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "clinics",
+   "to": "doctors",
+   "fromMany": "1",
+   "toMany": "n"
+  },
+  {
+   "from": "doctors",
+   "to": "hours",
+   "fromMany": "1",
+   "toMany": "n"
+  },
+  {
+   "from": "doctors",
+   "to": "appointments",
+   "fromMany": "1",
+   "toMany": "n"
+  },
+  {
+   "from": "patients",
+   "to": "appointments",
+   "fromMany": "1",
+   "toMany": "n"
+  }
+ ]
+}

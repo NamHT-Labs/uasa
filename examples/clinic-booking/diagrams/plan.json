@@ -1,0 +1,94 @@
+{
+ "type": "timeline",
+ "title": "Ten weeks to the first clinic",
+ "subtitle": "Each milestone ends with something people can try.",
+ "unit": "week",
+ "lanes": [
+  {
+   "label": "M1 Front desk",
+   "kind": "service",
+   "items": [
+    {
+     "label": "Clinics, doctors, hours",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "label": "Login and roles",
+     "from": 1,
+     "to": 2
+    },
+    {
+     "label": "Booking without overlaps",
+     "from": 2,
+     "to": 3
+    }
+   ]
+  },
+  {
+   "label": "M2 Patients",
+   "kind": "client",
+   "items": [
+    {
+     "label": "Search and book",
+     "from": 3,
+     "to": 4.5
+    },
+    {
+     "label": "Cancel and move",
+     "from": 4.5,
+     "to": 5.3
+    },
+    {
+     "label": "Reminders",
+     "from": 5,
+     "to": 6
+    }
+   ]
+  },
+  {
+   "label": "M3 Reports, trial",
+   "kind": "worker",
+   "items": [
+    {
+     "label": "No-shows, weekly report",
+     "from": 6,
+     "to": 7
+    },
+    {
+     "label": "Hardening, restore a backup",
+     "from": 7,
+     "to": 8
+    },
+    {
+     "label": "Trial in one clinic",
+     "from": 8,
+     "to": 9
+    }
+   ]
+  },
+  {
+   "label": "Decisions",
+   "kind": "decision",
+   "items": [
+    {
+     "label": "Architecture",
+     "at": 0
+    },
+    {
+     "label": "24 or 2 hours?",
+     "at": 4.5
+    },
+    {
+     "label": "Text messages: provider",
+     "at": 5
+    },
+    {
+     "label": "Go live",
+     "at": 10,
+     "kind": "done"
+    }
+   ]
+  }
+ ]
+}

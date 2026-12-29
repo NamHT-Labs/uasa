@@ -1,6 +1,6 @@
 # UASA: Universal AI Software Architect
 
-**Nine skills that give a coding agent the working method of a principal software architect: from a brief to requirements, a justified architecture, a design that was tested before it was built, a project skeleton whose structure is enforced, and reviews.**
+**Seventeen skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, and find out what is worth doing next.**
 
 [Tiếng Việt](README.vi.md) · [Getting started](docs/getting-started.md) · [All skills](docs/skills.md) · [Example](examples/clinic-booking/README.md) · [Changelog](CHANGELOG.md)
 
@@ -21,17 +21,7 @@ These are single runs, and UASA missed things too. All of it, failures included:
 
 ## How it works
 
-```mermaid
-flowchart LR
-  brief([Brief, PDF, notes,<br/>existing code]) --> design[uasa<br/>requirements → architecture<br/>→ design → plan]
-  design --> gate{You<br/>approve}
-  gate --> skeleton[uasa-new-project<br/>tested skeleton]
-  skeleton --> contracts[uasa-contracts<br/>schema, OpenAPI,<br/>proven on a database]
-  contracts --> build[uasa-build<br/>one milestone<br/>at a time]
-  build --> check[uasa-review<br/>uasa-drift]
-  check --> build
-  change[uasa-change] --> design
-```
+<p align="center"><img src="docs/diagrams/method.svg" width="480" alt="A brief goes into the design by uasa and uasa-decide. You approve or send it back. Then come uasa-new-project, uasa-contracts and uasa-build, checked by uasa-review and uasa-drift. uasa-radar and uasa-change lead back to the design."></p>
 
 Four rules run through everything:
 
@@ -59,17 +49,37 @@ Start a new session afterwards. `install.sh` links the skills, never replaces an
 
 Say what you need. The agent picks the skill, or you name it.
 
+**Design**
+
 | You say | Skill | You get |
 |---|---|---|
 | "Read brief.pdf and write a blueprint my team can build from." | [`uasa`](docs/skills.md#uasa) | `project-blueprint/`, waiting for your approval |
-| "Start a Python API for our warehouse here." | [`uasa-new-project`](docs/skills.md#uasa-new-project) | a project whose first check is green |
 | "The CTO wants microservices. Is that right for us?" | [`uasa-decide`](docs/skills.md#uasa-decide) | a comparison with your numbers, and a decision record |
 | "Turn the design into migrations and OpenAPI." | [`uasa-contracts`](docs/skills.md#uasa-contracts) | files, and the proof on a real database |
-| "Build milestone 1." | [`uasa-build`](docs/skills.md#uasa-build) | tested code, one task at a time |
+| "Draw me how a booking works." | [`uasa-diagram`](docs/skills.md#uasa-diagram) | a picture for the README and a page to explore |
+
+**Build**
+
+| You say | Skill | You get |
+|---|---|---|
+| "Start a Python API for our warehouse here." | [`uasa-new-project`](docs/skills.md#uasa-new-project) | a project whose first check is green |
+| "Build milestone 1." | [`uasa-build`](docs/skills.md#uasa-build) | tested code from the blueprint, one task at a time |
+| "Users should be able to export to CSV." | [`uasa-feature`](docs/skills.md#uasa-feature) | the feature, built like the ones that exist |
+| "Add Postgres." "Upgrade to Next.js 16." | [`uasa-stack`](docs/skills.md#uasa-stack) | the technology in use, with a way back that was tried |
+| "An assistant that answers from our manuals." | [`uasa-ai`](docs/skills.md#uasa-ai) | the smallest version that passes real examples, with limits |
+
+**Care**
+
+| You say | Skill | You get |
+|---|---|---|
+| "How does this old codebase really work?" | [`uasa-map`](docs/skills.md#uasa-map) | a map in which every line leads to a file |
+| "Nobody dares to touch this file." | [`uasa-refactor`](docs/skills.md#uasa-refactor) | small safe steps, same behaviour, proven |
+| "Write tests for the billing." | [`uasa-test`](docs/skills.md#uasa-test) | tests that were each seen failing once |
+| "Test it like a user." | [`uasa-e2e`](docs/skills.md#uasa-e2e) | the few journeys that must never break |
 | "Review this service." | [`uasa-review`](docs/skills.md#uasa-review) | findings with a concrete case and a fix |
 | "Does the code still match the blueprint?" | [`uasa-drift`](docs/skills.md#uasa-drift) | differences, and who is right |
 | "What if customers may also cancel by text message?" | [`uasa-change`](docs/skills.md#uasa-change) | what it touches, and the smallest way |
-| "How does this old codebase really work?" | [`uasa-map`](docs/skills.md#uasa-map) | a map in which every line leads to a file |
+| "What should we improve next? What is new?" | [`uasa-radar`](docs/skills.md#uasa-radar) | a few proposals with evidence and sources |
 
 ## What a design looks like
 
@@ -87,6 +97,14 @@ Small projects get one page, larger ones a folder `project-blueprint/`:
 | `traceability.yaml`, `status.yaml` | Requirement → component → task → test, and where the work stands |
 
 A complete one, with its review and its contracts: [examples/clinic-booking](examples/clinic-booking/README.md).
+
+## What the pictures look like
+
+Drawn by `diagram.mjs` from a short description, without any library, in light and dark:
+
+<img src="examples/clinic-booking/diagrams/architecture.svg" alt="Architecture of the example: patients and staff use an application with four modules, which stores appointments in MySQL.">
+
+More: [who may book the same time](examples/clinic-booking/diagrams/same-time.svg), [the way of a booking](examples/clinic-booking/diagrams/booking-workflow.svg), [the states of an appointment](examples/clinic-booking/diagrams/appointment-states.svg), [tables](examples/clinic-booking/diagrams/data.svg), [personal data](examples/clinic-booking/diagrams/personal-data.svg), [the plan](examples/clinic-booking/diagrams/plan.svg).
 
 ## What a new project looks like
 
@@ -122,28 +140,30 @@ language: en
 | [Skills](docs/skills.md) | what each skill does, when it is right, what it leaves behind |
 | [The method](docs/workflow.md) | phases, gates, roles, labels |
 | [Configuration](docs/configuration.md) | `uasa.yaml`, `status.yaml`, `traceability.yaml`, own profiles |
-| [Tools](docs/tools.md) | the checker and the scaffolder on the command line and in CI |
+| [Tools](docs/tools.md) | checker, scaffolder, diagrams, hotspots and radar on the command line and in CI |
 | [Questions and problems](docs/faq.md) | when something does not work as expected |
 | [Design](docs/DESIGN.md) | why UASA is built this way |
+| [Radar](docs/radar.md) | what is proposed for UASA next, and what was turned down |
+| [Security](SECURITY.md) | what the programs read, write and start |
 | [AGENTS.md](AGENTS.md) | contributing |
 
 ## Repository
 
 ```text
 skills/uasa/        the core: principles, workflows, knowledge, templates, starters, tools
-skills/uasa-*/      eight short entries into it, one for each kind of task
+skills/uasa-*/      sixteen short entries into it, one for each kind of task
 examples/           a brief, its blueprint, its contracts
 docs/               this documentation
 tests/              tests, compatibility, evaluation with real agents
 src/checker/        source of the blueprint checker
-hooks/              a hint for Claude Code in folders without code
+hooks/              a hint for Claude Code in folders without code, and a monthly reminder of the radar
 install.sh          installer for all agents
 ```
 
 ## Limits
 
 - It guides an agent; it cannot force one. The checker finds missing parts, not bad ideas. Read the decisions yourself.
-- Only Claude has worked through whole tasks so far. The eight narrow skills are newer than the measurements.
+- Only Claude has worked through whole tasks so far, and only with `uasa` and new projects. The other skills are newer than the measurements; their tools have tests, their instructions do not yet.
 - It does not replace legal advice, a penetration test, or a talk with your users.
 - Starters age. `node skills/uasa/tools/scaffold.mjs verify <id>` shows whether one still works.
 

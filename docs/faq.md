@@ -8,7 +8,7 @@
 
 ## "The skill uasa has to be installed next to this one"
 
-The eight narrow skills use the files of `uasa`. Install all nine, not a single folder.
+The narrow skills use the files of `uasa`. Install all of them, not a single folder.
 
 ## Claude Code asks for permission to read files
 
@@ -50,7 +50,15 @@ The checks of the project are red. After three failures in a row it lets go with
 
 ## Can I use it for an existing project?
 
-Yes: `uasa-map` first, then `uasa-decide`, `uasa-change` or `uasa-review`. Starters are for new folders only.
+Yes. To understand it: `uasa-map`. To work on it: `uasa-feature`, `uasa-stack`, `uasa-refactor`, `uasa-test`. To decide: `uasa-decide`, `uasa-change`. To judge: `uasa-review`, `uasa-radar`. Starters are for new folders only.
+
+## The radar proposes something we already have
+
+It looks for names and may have missed yours. `radar.mjs --facts` shows what it saw. Tell the agent; the skill removes what is not true. If the pattern is common, please open an issue.
+
+## Too many skills for my agent
+
+Together, descriptions and roles cost about 1,700 tokens in every session of Claude Code. `uasa` alone covers everything: install only that folder, and name what you want.
 
 ## Does it send my documents anywhere?
 

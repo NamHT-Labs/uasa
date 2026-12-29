@@ -3,7 +3,7 @@ name: uasa-review
 description: Use when a design, blueprint, architecture, pull request, module or whole codebase has to be reviewed for architecture, security, performance or correctness against its requirements, before a release or milestone, or when a second opinion is wanted.
 license: MIT
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
   requires: uasa
 ---
 

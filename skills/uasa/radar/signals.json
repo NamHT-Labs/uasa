@@ -1,0 +1,351 @@
+{
+  "comment": "What the radar proposes, when, and why. `when` and `unless` name facts from tools/radar.mjs. After 90 days without a new look at the source, the radar asks for one.",
+  "signals": [
+    {
+      "id": "secrets-in-git",
+      "title": "Take secrets out of Git, and exchange them",
+      "when": [
+        "env_committed"
+      ],
+      "value": 5,
+      "effort": "S",
+      "skill": "uasa-review",
+      "why": "A file with settings for the environment is under version control. Whoever has the repository has the keys, also from the history.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "no-tests",
+      "title": "Protect what must not break with first tests",
+      "when": [
+        "code"
+      ],
+      "unless": [
+        "tests"
+      ],
+      "value": 5,
+      "effort": "M",
+      "skill": "uasa-test",
+      "why": "Without tests, neither a person nor an agent notices what a change has broken. Agents change much more, much faster.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "foreign-skills",
+      "title": "Read the skills and servers from outside that agents run here",
+      "when": [
+        "foreign_skills"
+      ],
+      "value": 4,
+      "effort": "S",
+      "skill": "uasa-review",
+      "why": "Skills and MCP servers in the project run with your rights. A study of 31,132 skills found at least one vulnerability in 26 % of them, more often in those with scripts. Read what is installed, fix the versions, remove what nobody uses.",
+      "source": {
+        "title": "Agent Skills in the Wild: security vulnerabilities at scale",
+        "url": "https://arxiv.org/abs/2601.10338"
+      },
+      "checked": "2026-12-29",
+      "watch": "security of agent skills and MCP servers, malicious packages, scanners"
+    },
+    {
+      "id": "proof-with-changes",
+      "title": "Let every change bring its proof",
+      "when": [
+        "agents_used",
+        "ci"
+      ],
+      "unless": [
+        "pr_template"
+      ],
+      "value": 3,
+      "effort": "S",
+      "skill": "uasa-review",
+      "why": "Agents work here, and checking their code is the new bottleneck: in a survey of over 1,100 developers, only 48 % always verify AI code before committing. A template for pull requests that asks for the risk, the test that was red before, and what was not run, saves the reviewer the search. (The survey is by a maker of checking tools.)",
+      "source": {
+        "title": "State of Code developer survey (Sonar)",
+        "url": "https://www.sonarsource.com/blog/state-of-code-developer-survey-report-the-current-reality-of-ai-coding/"
+      },
+      "checked": "2026-12-29",
+      "watch": "verification of AI-written code, review load, what teams do about it"
+    },
+    {
+      "id": "one-command",
+      "title": "One command that checks everything",
+      "when": [
+        "code"
+      ],
+      "unless": [
+        "check_command"
+      ],
+      "value": 4,
+      "effort": "S",
+      "skill": "uasa-stack",
+      "why": "An agent can only correct itself if it can find out alone whether it is right. That is worth more than any instruction text.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "no-ci",
+      "title": "Run the checks on every change",
+      "when": [
+        "code"
+      ],
+      "unless": [
+        "ci"
+      ],
+      "value": 4,
+      "effort": "S",
+      "skill": "uasa-stack",
+      "why": "Checks that somebody has to remember are forgotten in the week in which they matter.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "ai-evals",
+      "title": "Measure the AI feature with real examples, and stop on regressions",
+      "when": [
+        "llm"
+      ],
+      "unless": [
+        "evals"
+      ],
+      "value": 5,
+      "effort": "M",
+      "skill": "uasa-ai",
+      "why": "A language model is called, but nothing that looks like a measurement of its answers was found. A new model or prompt can make them worse without anybody noticing. The usual pieces: real cases with expected results, automatic scoring, a step in CI that stops regressions, samples from real use.",
+      "source": {
+        "title": "Continuous LLM evaluation (MLflow)",
+        "url": "https://mlflow.org/articles/continuous-llm-evaluation/"
+      },
+      "checked": "2026-12-29",
+      "watch": "LLM evals in CI, regression gates, judges calibrated against people"
+    },
+    {
+      "id": "ai-agency",
+      "title": "Give the agent in your product only the rights it needs",
+      "when": [
+        "llm",
+        "llm_tools"
+      ],
+      "value": 5,
+      "effort": "M",
+      "skill": "uasa-ai",
+      "why": "The model can call functions. Text from users, documents and web pages can redirect it (goal hijack, tool misuse). OWASP asks for the least agency that does the job.",
+      "source": {
+        "title": "OWASP Top 10 for Agentic Applications 2026",
+        "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/"
+      },
+      "checked": "2026-12-29",
+      "watch": "OWASP Top 10 for Agentic Applications, new edition or changes"
+    },
+    {
+      "id": "ai-traces",
+      "title": "Record what the model was asked, what it did and what it cost",
+      "when": [
+        "llm"
+      ],
+      "unless": [
+        "tracing"
+      ],
+      "value": 3,
+      "effort": "M",
+      "skill": "uasa-ai",
+      "why": "Without traces, a wrong answer from yesterday cannot be explained, and real cases for the evals are missing.",
+      "checked": "2026-12-29",
+      "watch": "OpenTelemetry semantic conventions for generative AI"
+    },
+    {
+      "id": "ai-disclosure",
+      "title": "Clarify whether people have to be told that they deal with AI",
+      "when": [
+        "llm",
+        "ui"
+      ],
+      "value": 3,
+      "effort": "S",
+      "skill": "uasa-decide",
+      "why": "In the EU, the transparency duties of Article 50 of the AI Act apply since 2 August 2026, for generated content since 2 December 2026; most duties for high-risk systems were moved to 2 December 2027. Whether and how they concern you is a question for somebody qualified.",
+      "source": {
+        "title": "The AI Act implementation timeline (Future of Privacy Forum)",
+        "url": "https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under"
+      },
+      "checked": "2026-12-29",
+      "watch": "EU AI Act Article 50 transparency, dates and guidelines"
+    },
+    {
+      "id": "mcp-update",
+      "title": "Bring the MCP server to the stateless protocol",
+      "when": [
+        "mcp_server"
+      ],
+      "value": 4,
+      "effort": "M",
+      "skill": "uasa-stack",
+      "why": "The version of 28 July 2026 removed the handshake and made the protocol stateless. Roots, sampling, logging and the HTTP+SSE transport are deprecated: they still work, but new servers should not use them. Check which version yours speaks.",
+      "source": {
+        "title": "MCP specification 2026-07-28, changelog",
+        "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+      },
+      "checked": "2026-12-29",
+      "watch": "Model Context Protocol specification, next version"
+    },
+    {
+      "id": "mcp-offer",
+      "title": "Idea: let agents use your API through an MCP server",
+      "when": [
+        "openapi"
+      ],
+      "unless": [
+        "mcp_server"
+      ],
+      "value": 2,
+      "effort": "M",
+      "skill": "uasa-decide",
+      "why": "There is a described API. If your customers work with AI assistants, an MCP server with a few well-chosen operations makes it usable there. Only if somebody would use it: ask first.",
+      "source": {
+        "title": "MCP specification",
+        "url": "https://modelcontextprotocol.io/specification/latest"
+      },
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "agents-file",
+      "title": "A few lines for agents: only what the code does not show",
+      "when": [
+        "code",
+        "check_command"
+      ],
+      "unless": [
+        "agents_file"
+      ],
+      "value": 2,
+      "effort": "S",
+      "skill": "uasa-map",
+      "why": "There is no instruction file for agents. That is no fault: in a study, such files did not generally raise the rate of solved tasks and cost over 20 % more, and overviews of the repository did not help. Instructions for unusual practices were followed, though. So write down the one or two things agents get wrong here, and the command that checks everything. Nothing else.",
+      "source": {
+        "title": "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?",
+        "url": "https://arxiv.org/abs/2602.11988"
+      },
+      "checked": "2026-12-29",
+      "watch": "studies on AGENTS.md and context files for coding agents"
+    },
+    {
+      "id": "agents-file-long",
+      "title": "Shorten the instruction file for agents",
+      "when": [
+        "agents_file_long"
+      ],
+      "value": 3,
+      "effort": "S",
+      "skill": "uasa-refactor",
+      "why": "It is long, and every session pays for it. In a study, such files cost over 20 % more without generally solving more tasks; overviews of the repository did not help. Keep what is unusual here and the commands; turn rules into checks.",
+      "source": {
+        "title": "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?",
+        "url": "https://arxiv.org/abs/2602.11988"
+      },
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "agents-file-twice",
+      "title": "One instruction file instead of several that disagree",
+      "when": [
+        "agents_file_twice"
+      ],
+      "value": 2,
+      "effort": "S",
+      "skill": "uasa-refactor",
+      "why": "Several agents have their own long file here. Keep one, and let the others point to it.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "e2e",
+      "title": "Test the ways that must never break in a real browser",
+      "when": [
+        "ui",
+        "tests"
+      ],
+      "unless": [
+        "e2e"
+      ],
+      "value": 3,
+      "effort": "M",
+      "skill": "uasa-e2e",
+      "why": "There is a user interface, but nothing uses it like a person. Three to ten journeys are enough.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "hotspots",
+      "title": "Clean up where change hurts most",
+      "when": [
+        "hot_files"
+      ],
+      "value": 4,
+      "effort": "L",
+      "skill": "uasa-refactor",
+      "why": "Few files take most of the changes and are complicated at the same time. Work there pays back with every further change.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dependencies",
+      "title": "Let a robot propose dependency updates",
+      "when": [
+        "code",
+        "ci",
+        "tests"
+      ],
+      "unless": [
+        "dependency_updates"
+      ],
+      "value": 2,
+      "effort": "S",
+      "skill": "uasa-stack",
+      "why": "Known faults in packages are the easiest way in. With tests and CI, small updates cost minutes.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "decisions",
+      "title": "Write down the decisions that are questioned again and again",
+      "when": [
+        "code",
+        "mature"
+      ],
+      "unless": [
+        "decisions"
+      ],
+      "value": 2,
+      "effort": "S",
+      "skill": "uasa-decide",
+      "why": "The reasons are in the heads of people, and an agent cannot ask them. Begin with the three that were discussed most.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "system-map",
+      "title": "A map and a picture of the system",
+      "when": [
+        "code",
+        "mature"
+      ],
+      "unless": [
+        "system_map"
+      ],
+      "value": 2,
+      "effort": "S",
+      "skill": "uasa-map",
+      "why": "Newcomers, people and agents alike, first have to find out what there is. Once is enough.",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "project-skill",
+      "title": "Turn your scripts into a skill of the project",
+      "when": [
+        "scripts_unknown"
+      ],
+      "value": 3,
+      "effort": "S",
+      "skill": "uasa-radar",
+      "why": "The project has scripts that no instruction for agents mentions. A skill says when to use which, and what to look at afterwards.",
+      "source": {
+        "title": "Agent Skills specification",
+        "url": "https://agentskills.io/specification"
+      },
+      "checked": "2026-12-29",
+      "watch": "Agent Skills specification and how agents find skills"
+    }
+  ]
+}

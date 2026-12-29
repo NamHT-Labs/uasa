@@ -1,0 +1,67 @@
+{
+ "type": "states",
+ "title": "Life of an appointment",
+ "subtitle": "Only a booked appointment occupies a time. Everything else frees it, or has already passed.",
+ "nodes": [
+  {
+   "id": "new",
+   "label": "Requested",
+   "sub": "nothing is stored yet",
+   "kind": "step"
+  },
+  {
+   "id": "booked",
+   "label": "Booked",
+   "sub": "occupies the time",
+   "kind": "state",
+   "focus": true
+  },
+  {
+   "id": "cancelled",
+   "label": "Cancelled",
+   "sub": "the time is free again",
+   "kind": "failed"
+  },
+  {
+   "id": "completed",
+   "label": "Completed",
+   "kind": "done"
+  },
+  {
+   "id": "missed",
+   "label": "No-show",
+   "sub": "counts in the weekly report",
+   "kind": "failed"
+  }
+ ],
+ "edges": [
+  {
+   "from": "new",
+   "to": "booked",
+   "label": "the time is free",
+   "tone": "success"
+  },
+  {
+   "from": "booked",
+   "to": "booked",
+   "label": "move"
+  },
+  {
+   "from": "booked",
+   "to": "cancelled",
+   "label": "patient until the cutoff, staff any time"
+  },
+  {
+   "from": "booked",
+   "to": "completed",
+   "label": "the visit took place",
+   "tone": "success"
+  },
+  {
+   "from": "booked",
+   "to": "missed",
+   "label": "staff marks it",
+   "tone": "danger"
+  }
+ ]
+}

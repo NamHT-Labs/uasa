@@ -4,7 +4,7 @@ description: Use when software is to be designed or planned from a brief, PDF, D
 license: MIT
 compatibility: Works with any agent that supports Agent Skills. Needs no runtime. With Node.js 22 or later it can also check blueprints and create project skeletons.
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
 ---
 
 # Universal AI Software Architect
@@ -36,6 +36,13 @@ Paths here are relative to the folder of this file, called **UASA home**. Read f
 | Code, and there is no blueprint | the fast lane in [core/execution-policies.md](core/execution-policies.md) |
 | One decision ("should we use Kafka?") | phase 4 for that question, with one ADR |
 | A review | [workflows/08-verification.md](workflows/08-verification.md), only the parts asked for |
+| A feature in existing code | [workflows/feature.md](workflows/feature.md) |
+| Cleaner structure, same behaviour | [workflows/refactoring.md](workflows/refactoring.md) |
+| To add, replace or upgrade a technology | [workflows/stack-change.md](workflows/stack-change.md) |
+| Tests, or tests like a user | [workflows/test-writing.md](workflows/test-writing.md), [workflows/e2e.md](workflows/e2e.md) |
+| A picture | [workflows/diagrams.md](workflows/diagrams.md) |
+| A feature with a language model | [workflows/ai-features.md](workflows/ai-features.md) |
+| "What next?", "what is new?" | [workflows/radar.md](workflows/radar.md) |
 | To understand an existing system | [workflows/mapping.md](workflows/mapping.md) |
 | Schema, migrations, OpenAPI from the design | [workflows/contracts.md](workflows/contracts.md) |
 | "Does the code still match?" | [workflows/drift.md](workflows/drift.md) |

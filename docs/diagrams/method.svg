@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="uasa" viewBox="0 0 469 1444" width="469" height="1444" role="img" aria-labelledby="t d">
+<title id="t">From a brief to software that stays right</title><desc id="d">The agent works through the boxes. You decide at the gate, and before anything that is hard to undo.</desc>
+<style>svg.uasa{--bg:#fbfcfe;--dots:#e6eaf1;--card:#ffffff;--line:#dbe1ea;--ink:#16202e;--soft:#5b6878;--edge:#8290a3;--group:#f3f6fa;--shadow:#1b2a4414;--slate:#475569;--slate-t:#eef2f7;--blue:#2563eb;--blue-t:#e8f0fe;--indigo:#4f46e5;--indigo-t:#ecebfe;--violet:#7c3aed;--violet-t:#f2ebfe;--green:#0f8a5f;--green-t:#e3f6ee;--teal:#0d8a8f;--teal-t:#e0f5f5;--amber:#b45309;--amber-t:#fdf1dd;--rose:#d02f55;--rose-t:#fde9ee;--pink:#b5279b;--pink-t:#fbe8f7;--stone:#6b635b;--stone-t:#f3f0ec;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg)}
+@media (prefers-color-scheme:dark){svg.uasa:not([data-theme=light]){--bg:#0f141b;--dots:#1d2530;--card:#171e28;--line:#2c3645;--ink:#e8edf4;--soft:#9aa7b8;--edge:#7d8ba0;--group:#131a23;--shadow:#00000066;--slate:#a3b1c6;--slate-t:#222b38;--blue:#7fb0ff;--blue-t:#16294d;--indigo:#a5a8ff;--indigo-t:#262452;--violet:#c4a5ff;--violet-t:#321f56;--green:#5fd6a8;--green-t:#0f3a2c;--teal:#5ed3d6;--teal-t:#0d383a;--amber:#f6bd60;--amber-t:#43300f;--rose:#ff93ab;--rose-t:#4a1826;--pink:#f59ae3;--pink-t:#45163c;--stone:#c2b8ad;--stone-t:#322d28}}
+svg.uasa[data-theme=dark]{--bg:#0f141b;--dots:#1d2530;--card:#171e28;--line:#2c3645;--ink:#e8edf4;--soft:#9aa7b8;--edge:#7d8ba0;--group:#131a23;--shadow:#00000066;--slate:#a3b1c6;--slate-t:#222b38;--blue:#7fb0ff;--blue-t:#16294d;--indigo:#a5a8ff;--indigo-t:#262452;--violet:#c4a5ff;--violet-t:#321f56;--green:#5fd6a8;--green-t:#0f3a2c;--teal:#5ed3d6;--teal-t:#0d383a;--amber:#f6bd60;--amber-t:#43300f;--rose:#ff93ab;--rose-t:#4a1826;--pink:#f59ae3;--pink-t:#45163c;--stone:#c2b8ad;--stone-t:#322d28}
+.uasa text{fill:var(--ink)}
+.uasa .soft{fill:var(--soft)}
+.uasa .title{font-size:21px;font-weight:680;letter-spacing:-.2px}
+.uasa .subtitle{font-size:13px}
+.uasa .label{font-size:13.5px;font-weight:620}
+.uasa .sub{font-size:11.5px}
+.uasa .card{fill:var(--card);stroke:var(--line);stroke-width:1}
+.uasa .shadow{fill:var(--shadow)}
+.uasa .group{fill:var(--group);stroke:var(--line);stroke-width:1.2;stroke-dasharray:5 4}
+.uasa .group-label{font-size:11.5px;font-weight:650;letter-spacing:.5px;text-transform:uppercase}
+.uasa .edge{fill:none;stroke:var(--edge);stroke-width:1.6}
+.uasa .edge.async{stroke-dasharray:6 5}
+.uasa .edge.danger{stroke:var(--rose)}
+.uasa .edge.success{stroke:var(--green)}
+.uasa .arrow{fill:var(--edge)}
+.uasa .arrow.danger{fill:var(--rose)}
+.uasa .arrow.success{fill:var(--green)}
+.uasa .edge-label{font-size:11.5px;font-weight:500}
+.uasa .pill{fill:var(--bg);stroke:none}
+.uasa .icon{fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.uasa .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.uasa .life{stroke:var(--line);stroke-width:1.3;stroke-dasharray:4 4}
+.uasa .faded{opacity:.14}
+.uasa .node,.uasa .link{transition:opacity .15s}</style>
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" style="fill:var(--dots)"/></pattern></defs>
+<rect width="469" height="1444" style="fill:var(--bg)"/><rect width="469" height="1444" fill="url(#dots)"/>
+<text class="title" x="32" y="50">From a brief to software that stays right</text>
+<text class="subtitle soft" x="32" y="73">The agent works through the boxes. You decide at the gate, and</text><text class="subtitle soft" x="32" y="91">before anything that is hard to undo.</text>
+<g transform="translate(54.99 118)">
+<rect class="group" x="0" y="120.8" width="358.41" height="265.4" rx="16"/>
+<rect class="group" x="19.68" y="575" width="282.73" height="393" rx="16"/>
+<rect class="group" x="13.06" y="1028.8" width="341.88" height="265" rx="16"/>
+<g class="link" data-from="brief" data-to="design"><path class="edge normal" d="M229.72 56C229.72 111.4 229.72 107.4 229.72 159.8"/><path class="arrow normal" transform="translate(229.72 166.8) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="design" data-to="decide"><path class="edge normal" d="M196.72 235.8C196.72 273 118.32 269 118.32 303.2"/><path class="arrow normal" transform="translate(118.32 310.2) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="decide" data-to="gate"><path class="edge normal" d="M118.32 364.2C118.32 410 180.58 406 180.58 448.8"/><path class="arrow normal" transform="translate(180.58 455.8) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="design" data-to="gate"><path class="edge normal" d="M218.72 235.8C218.72 273 237.84 273 237.84 310.2C237.84 328.2 237.84 346.2 237.84 364.2C237.84 410 202.58 406 202.58 448.8"/><path class="arrow normal" transform="translate(202.58 455.8) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="gate" data-to="design"><path class="edge danger" d="M224.58 455.8C224.58 410 266.04 410 266.04 364.2C266.04 346.2 266.04 328.2 266.04 310.2C266.04 273 240.72 277 240.72 242.8"/><path class="arrow danger" transform="translate(240.72 235.8) rotate(-90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="gate" data-to="new"><path class="edge success" d="M202.58 509.8C202.58 565.4 184.5 561.4 184.5 614"/><path class="arrow success" transform="translate(184.5 621) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="new" data-to="contracts"><path class="edge normal" d="M184.5 675C184.5 712 165.83 708 165.83 742"/><path class="arrow normal" transform="translate(165.83 749) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="contracts" data-to="code"><path class="edge normal" d="M165.83 818C165.83 855 154.93 851 154.93 885"/><path class="arrow normal" transform="translate(154.93 892) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="code" data-to="check"><path class="edge normal" d="M143.93 946C143.93 1010.4 137.86 1006.4 137.86 1067.8"/><path class="arrow normal" transform="translate(137.86 1074.8) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="check" data-to="code"><path class="edge danger" d="M159.86 1074.8C159.86 1010.4 165.93 1014.4 165.93 953"/><path class="arrow danger" transform="translate(165.93 946) rotate(-90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="check" data-to="next"><path class="edge success" d="M148.86 1143.8C148.86 1180.8 207.41 1176.8 207.41 1210.8"/><path class="arrow success" transform="translate(207.41 1217.8) rotate(90)" d="M0 0l-9-4.4v8.8z"/></g>
+<g class="link" data-from="next" data-to="design"><path class="edge async" d="M229.41 1217.8C229.41 1180.8 285.86 1180.8 285.86 1143.8C285.86 1120.8 285.86 1097.8 285.86 1074.8C285.86 1010.4 295.35 1010.4 295.35 946C295.35 928 295.35 910 295.35 892C295.35 855 303.61 855 303.61 818C303.61 795 303.61 772 303.61 749C303.61 712 301.68 712 301.68 675C301.68 657 301.68 639 301.68 621C301.68 565.4 298.56 565.4 298.56 509.8C298.56 491.8 298.56 473.8 298.56 455.8C298.56 410 294.24 410 294.24 364.2C294.24 346.2 294.24 328.2 294.24 310.2C294.24 273 262.72 277 262.72 242.8"/><path class="arrow async" transform="translate(262.72 235.8) rotate(-90)" d="M0 0l-9-4.4v8.8z"/></g>
+<rect x="10" y="127.8" width="58.32" height="19" rx="5" style="fill:var(--group)"/><text class="group-label soft" x="16" y="141.8">Design</text>
+<rect x="29.68" y="582" width="49.86" height="19" rx="5" style="fill:var(--group)"/><text class="group-label soft" x="35.68" y="596">Build</text>
+<rect x="23.06" y="1035.8" width="104.19" height="19" rx="5" style="fill:var(--group)"/><text class="group-label soft" x="29.06" y="1049.8">Keep it right</text>
+<g class="node" data-id="brief"><rect class="shadow" x="141.7" y="3" width="178.02" height="56" rx="11"/><rect class="card" x="140.7" y="0" width="178.02" height="56" rx="11"/><rect x="152.70442978491278" y="15" width="26" height="26" rx="7" style="fill:var(--stone-t)"/><g class="icon" style="stroke:var(--stone)" transform="translate(157.64 19.94) scale(1.01)"><path d="M4 1.9h5.2L12.5 5v9.1H4zM9 1.9V5.2h3.4M6.2 8.3h4M6.2 11h4"/></g><text class="label" x="188.7" y="24">Brief, notes, PDF,</text><text class="label" x="188.7" y="41">existing code</text></g>
+<g class="node" data-id="design"><rect class="shadow" x="124.02" y="169.8" width="213.4" height="69" rx="11"/><rect class="card" x="123.02" y="166.8" width="213.4" height="69" rx="11"/><rect x="135.0168672849128" y="188.3" width="26" height="26" rx="7" style="fill:var(--pink-t)"/><g class="icon" style="stroke:var(--pink)" transform="translate(139.96 193.24) scale(1.01)"><path d="M7 2.2 8.3 6 12 7.3 8.3 8.6 7 12.4 5.7 8.6 2 7.3 5.7 6zM12.4 10.4l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></g><text class="label" x="171.02" y="190.8">uasa</text><text class="sub soft" x="171.02" y="206.8">requirements with evidence,</text><text class="sub soft" x="171.02" y="221.8">architecture, data, plan</text></g>
+<g class="node" data-id="decide"><rect class="shadow" x="23" y="313.2" width="192.64" height="54" rx="11"/><rect class="card" x="22" y="310.2" width="192.64" height="54" rx="11"/><rect x="34" y="324.20000000000005" width="26" height="26" rx="7" style="fill:var(--amber-t)"/><g class="icon" style="stroke:var(--amber)" transform="translate(38.94 329.14) scale(1.01)"><path d="M8 1.7 14.3 8 8 14.3 1.7 8zM8 5v3.2M8 10.7h.01"/></g><text class="label" x="70" y="334.2">uasa-decide</text><text class="sub soft" x="70" y="350.2">one question, one record</text></g>
+<g class="node" data-id="gate"><rect class="shadow" x="132.07" y="458.8" width="143.01" height="54" rx="11"/><rect class="card" x="131.07" y="455.8" width="143.01" height="54" rx="11" style="stroke:var(--slate);stroke-width:2"/><rect x="143.0706448211447" y="469.80000000000007" width="26" height="26" rx="7" style="fill:var(--slate-t)"/><g class="icon" style="stroke:var(--slate)" transform="translate(148.01 474.74) scale(1.01)"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 13.6c.5-3 2.6-4.4 5.2-4.4s4.7 1.4 5.2 4.4"/></g><text class="label" x="179.07" y="479.8">You approve</text><text class="sub soft" x="179.07" y="495.8">or send it back</text></g>
+<g class="node" data-id="new"><rect class="shadow" x="94.54" y="624" width="181.92" height="54" rx="11"/><rect class="card" x="93.54" y="621" width="181.92" height="54" rx="11"/><rect x="105.54272773887828" y="635.0000000000001" width="26" height="26" rx="7" style="fill:var(--blue-t)"/><g class="icon" style="stroke:var(--blue)" transform="translate(110.48 639.94) scale(1.01)"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.7v2M8 12.3v2M1.7 8h2M12.3 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4"/></g><text class="label" x="141.54" y="645">uasa-new-project</text><text class="sub soft" x="141.54" y="661">a tested skeleton</text></g>
+<g class="node" data-id="contracts"><rect class="shadow" x="52.25" y="752" width="229.15" height="69" rx="11"/><rect class="card" x="51.25" y="749" width="229.15" height="69" rx="11"/><rect x="63.25330299229586" y="770.5000000000001" width="26" height="26" rx="7" style="fill:var(--green-t)"/><g class="icon" style="stroke:var(--green)" transform="translate(68.19 775.44) scale(1.01)"><ellipse cx="8" cy="3.7" rx="5.4" ry="2"/><path d="M2.6 3.7v8.6c0 1.1 2.4 2 5.4 2s5.4-.9 5.4-2V3.7M2.6 8c0 1.1 2.4 2 5.4 2s5.4-.9 5.4-2"/></g><text class="label" x="99.25" y="773">uasa-contracts</text><text class="sub soft" x="99.25" y="789">schema and API, tried on a real</text><text class="sub soft" x="99.25" y="804">database</text></g>
+<g class="node" data-id="code"><rect class="shadow" x="42.68" y="895" width="226.5" height="54" rx="11"/><rect class="card" x="41.68" y="892" width="226.5" height="54" rx="11"/><rect x="53.67501951852887" y="906.0000000000001" width="26" height="26" rx="7" style="fill:var(--indigo-t)"/><g class="icon" style="stroke:var(--indigo)" transform="translate(58.62 910.94) scale(1.01)"><rect x="2.2" y="2.2" width="11.6" height="4.9" rx="1.3"/><rect x="2.2" y="8.9" width="11.6" height="4.9" rx="1.3"/><path d="M4.7 4.65h.01M4.7 11.35h.01"/></g><text class="label" x="89.68" y="916">uasa-build, uasa-feature</text><text class="sub soft" x="89.68" y="932">test, code, checks</text></g>
+<g class="node" data-id="check"><rect class="shadow" x="36.06" y="1077.8" width="227.6" height="69" rx="11"/><rect class="card" x="35.06" y="1074.8" width="227.6" height="69" rx="11"/><rect x="47.05607075169519" y="1096.3000000000002" width="26" height="26" rx="7" style="fill:var(--rose-t)"/><g class="icon" style="stroke:var(--rose)" transform="translate(52 1101.24) scale(1.01)"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2M8 9.8v1.6"/></g><text class="label" x="83.06" y="1098.8">uasa-review, uasa-drift</text><text class="sub soft" x="83.06" y="1114.8">faults, and differences from the</text><text class="sub soft" x="83.06" y="1129.8">design</text></g>
+<g class="node" data-id="next"><rect class="shadow" x="104.89" y="1220.8" width="229.05" height="54" rx="11"/><rect class="card" x="103.89" y="1217.8" width="229.05" height="54" rx="11"/><rect x="115.8869646119096" y="1231.8000000000002" width="26" height="26" rx="7" style="fill:var(--violet-t)"/><g class="icon" style="stroke:var(--violet)" transform="translate(120.83 1236.74) scale(1.01)"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.7v2M8 12.3v2M1.7 8h2M12.3 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M12.5 3.5l-1.4 1.4M4.9 11.1l-1.4 1.4"/></g><text class="label" x="151.89" y="1241.8">uasa-radar, uasa-change</text><text class="sub soft" x="151.89" y="1257.8">what next, and what it touches</text></g>
+
+<g class="link" data-from="design" data-to="decide"><rect class="pill" x="100.49" y="263.5" width="114.05" height="19" rx="6"/><text class="edge-label soft" text-anchor="middle" x="157.52" y="276.5">expensive choices</text></g>
+
+<g class="link" data-from="design" data-to="gate"><rect class="pill" x="190.12" y="387" width="60.17" height="19" rx="6"/><text class="edge-label soft" text-anchor="middle" x="220.21" y="400">blueprint</text></g>
+<g class="link" data-from="gate" data-to="design"><rect class="pill" x="240.93" y="327.7" width="50.23" height="19" rx="6"/><text class="edge-label soft" text-anchor="middle" x="266.04" y="340.7" style="fill:var(--rose)">not yet</text></g>
+<g class="link" data-from="gate" data-to="new"><rect class="pill" x="164.57" y="549.17" width="62.24" height="19" rx="6"/><text class="edge-label soft" text-anchor="middle" x="195.69" y="562.17" style="fill:var(--green)">approved</text></g>
+
+
+
+<g class="link" data-from="check" data-to="code"><rect class="pill" x="167.89" y="1000.9" width="56.61" height="19" rx="6"/><text class="edge-label soft" text-anchor="middle" x="196.19" y="1013.9" style="fill:var(--rose)">findings</text></g>
+
+<g class="link" data-from="next" data-to="design"><rect class="pill" x="226.51" y="1171.3" width="62.24" height="19" rx="6"/><text class="edge-label soft" text-anchor="middle" x="257.63" y="1184.3">a change</text></g>
+</g>
+
+</svg>

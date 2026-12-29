@@ -1,0 +1,99 @@
+{
+ "type": "workflow",
+ "title": "From a wish to an appointment",
+ "subtitle": "Two checks stand between a click and a booked time. Whoever fails one is told why and can go on.",
+ "nodes": [
+  {
+   "id": "choose",
+   "label": "Choose clinic, doctor, time",
+   "kind": "client"
+  },
+  {
+   "id": "details",
+   "label": "Name, phone, birth date, reason",
+   "kind": "client"
+  },
+  {
+   "id": "valid",
+   "label": "Complete and within working hours?",
+   "kind": "decision"
+  },
+  {
+   "id": "lock",
+   "label": "Lock the doctor",
+   "sub": "others wait here",
+   "kind": "security",
+   "focus": true
+  },
+  {
+   "id": "free",
+   "label": "Still free?",
+   "sub": "looks for any overlap",
+   "kind": "decision"
+  },
+  {
+   "id": "store",
+   "label": "Store the appointment",
+   "kind": "store"
+  },
+  {
+   "id": "done",
+   "label": "Booked",
+   "sub": "with a reference to change it",
+   "kind": "done"
+  },
+  {
+   "id": "again",
+   "label": "Say why, offer free times",
+   "kind": "failed"
+  }
+ ],
+ "edges": [
+  {
+   "from": "choose",
+   "to": "details"
+  },
+  {
+   "from": "details",
+   "to": "valid"
+  },
+  {
+   "from": "valid",
+   "to": "lock",
+   "label": "yes",
+   "tone": "success"
+  },
+  {
+   "from": "valid",
+   "to": "again",
+   "label": "no",
+   "tone": "danger"
+  },
+  {
+   "from": "lock",
+   "to": "free"
+  },
+  {
+   "from": "free",
+   "to": "store",
+   "label": "yes",
+   "tone": "success"
+  },
+  {
+   "from": "free",
+   "to": "again",
+   "label": "no, 409 slot_taken",
+   "tone": "danger"
+  },
+  {
+   "from": "store",
+   "to": "done",
+   "tone": "success"
+  },
+  {
+   "from": "again",
+   "to": "choose",
+   "label": "try another time"
+  }
+ ]
+}

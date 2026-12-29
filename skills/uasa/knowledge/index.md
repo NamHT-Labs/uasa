@@ -7,6 +7,7 @@ Read only what the question needs. These files hold what helps to decide: when s
 | Which language, which starter, or none at all? | [stack-selection.md](stack-selection.md) |
 | One deployable or many? What inside? Events, CQRS, serverless? | [architecture-styles.md](architecture-styles.md) |
 | Is this principle being applied or only quoted? | [principles.md](principles.md) |
+| How to build with a language model? | [workflows/ai-features.md](../workflows/ai-features.md) |
 | Which design pattern solves this problem in the code? | [design-patterns.md](design-patterns.md) |
 | Repository, unit of work, saga, outbox, specification? | [enterprise-patterns.md](enterprise-patterns.md) |
 | Where are the borders? Entity, aggregate, domain event? | [ddd.md](ddd.md) |

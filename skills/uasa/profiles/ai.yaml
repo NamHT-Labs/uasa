@@ -7,6 +7,7 @@ ask:
   - Which data may leave the house, and to whom?
   - What may one answer cost, and how long may it take?
 start_with:
+  - the workflow for AI features (workflows/ai-features.md)
   - one call to a model, with a clear task and a checked form of the answer
   - a collection of real examples with expected results, before tuning anything
   - a person in between, wherever an answer has consequences
