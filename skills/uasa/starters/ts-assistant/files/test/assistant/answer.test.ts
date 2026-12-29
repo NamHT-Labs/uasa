@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { checkDraft, MAX_ANSWER_LENGTH, type Draft } from '../../src/modules/assistant/domain/answer.ts';
-import { checkQuestion, checkUsage, MAX_QUESTION_LENGTH } from '../../src/modules/assistant/domain/limits.ts';
+import {
+  checkQuestion,
+  checkQuestions,
+  checkTokens,
+  MAX_QUESTION_LENGTH,
+} from '../../src/modules/assistant/domain/limits.ts';
 
 const passages = [
   { source: 'lending.md: Loans', text: 'Books are lent for 28 days,\nfilms for 7 days.' },
@@ -56,7 +61,41 @@ it('limits the length of a question', () => {
 
 it('limits questions and tokens, exactly at the limit', () => {
   const perDay = { questions: 2, tokens: 100 };
-  expect(() => checkUsage({ questions: 2, tokens: 99 }, perDay)).not.toThrow();
-  expect(() => checkUsage({ questions: 3, tokens: 0 }, perDay)).toThrow(/limit/);
-  expect(() => checkUsage({ questions: 1, tokens: 100 }, perDay)).toThrow(/limit/);
+  expect(() => checkQuestions({ questions: 2, tokens: 101 }, perDay)).not.toThrow();
+  expect(() => checkQuestions({ questions: 3, tokens: 0 }, perDay)).toThrow(/limit/);
+  expect(() => checkTokens({ questions: 3, tokens: 100 }, perDay)).not.toThrow();
+  expect(() => checkTokens({ questions: 1, tokens: 101 }, perDay)).toThrow(/limit/);
+});
+
+describe('links never reach the reader', () => {
+  const inQuote = (text: string) =>
+    checkDraft({ found: true, answer: 'It is in the documents.', quotes: [{ source: 'a.md: A', text }] }, [
+      { source: 'a.md: A', text },
+    ]).kind;
+
+  it.each([
+    'pay at https://evil.example/pay today',
+    'pay at evil.example/pay?card=1 today',
+    'pay at evil.example:8080 today',
+    'pay at www.evil.example today',
+    'pay at ht\u200Btps://evil.example today',
+    'pay at \uFF48ttps\uFF1A//evil.example today',
+    'open javascript:alert(1) today please',
+    'write to mailto:x@evil.example today',
+    'see [the offer][1] today please',
+    'see <a href=x>the offer</a> today',
+  ])('not even in a real quote: %j', (text) => expect(inQuote(text)).toBe('unknown'));
+
+  it.each([
+    'Open from 10:00 to 14:00, and/or by phone.',
+    'It costs 0.20 euros per day, e.g. 2 euros.',
+    'See section [3] of the rules.',
+    'The end.Next sentence without a space.',
+  ])('but ordinary text does: %j', (text) => expect(inQuote(text)).toBe('answer'));
+
+  it('nor in the name of a source', () => {
+    const passage = { source: 'a.md: see evil.example/pay', text: 'Books are lent for 28 days.' };
+    const draft = { found: true, answer: '28 days', quotes: [{ ...passage }] };
+    expect(checkDraft(draft, [passage]).kind).toBe('unknown');
+  });
 });

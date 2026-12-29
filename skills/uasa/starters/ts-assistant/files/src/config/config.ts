@@ -23,7 +23,8 @@ const configSchema = z.object({
   ACCESS_TOKENS: accessTokens,
   MODEL: z.string().min(1).default('search-only'),
   QUESTIONS_PER_DAY: z.coerce.number().int().min(1).default(50),
-  TOKENS_PER_DAY: z.coerce.number().int().min(1).default(300_000),
+  /** One question reserves up to 25,000 before it is asked, and gives back what it did not use. */
+  TOKENS_PER_DAY: z.coerce.number().int().min(25_000).default(300_000),
 });
 
 export type Config = z.infer<typeof configSchema>;

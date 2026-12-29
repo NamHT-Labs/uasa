@@ -9,6 +9,10 @@ import { wordsOf } from './words.ts';
 export class SearchOnlyModel implements LanguageModel {
   readonly name = 'search-only';
 
+  mostTokens(): number {
+    return 0;
+  }
+
   draft(question: string, passages: readonly Passage[]): Promise<Reply> {
     const wanted = new Set(wordsOf(question));
     const sentences = passages.flatMap(({ source, text }) =>

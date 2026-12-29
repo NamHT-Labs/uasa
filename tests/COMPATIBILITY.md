@@ -4,9 +4,9 @@ Documentation says what should work. This table says what did, on 29 December 20
 
 | Platform | Installing and finding | A whole task | How |
 |---|---|---|---|
-| Claude Code 2.1.232 (1.4), 2.1.358 (1.5.0) | ✔ as plugin, also straight from GitHub: 17 skills in 1.4, 9 roles, 1 hook | ✔ blueprint, fast lane, new project, and five single questions, see [evaluation/RESULTS.md](evaluation/RESULTS.md) | `claude -p ... --plugin-dir`, `claude plugin eval` |
-| Codex CLI 0.180.0 (1.4) | ✔ with `install.sh` and as a plugin: 17 skills each, shown as `uasa:uasa` and so on | not tried, needs an account | `codex debug prompt-input` |
-| Gemini CLI 0.74.1 (1.4) | ✔ with `install.sh` and as an extension: 17 skills each | not tried, needs an account | `gemini skills list` |
+| Claude Code 2.1.232 (1.4), 2.1.358 (1.5.0) | ✔ as plugin, also straight from GitHub: 19 skills, 9 roles, 1 hook | ✔ blueprint, fast lane, new project, and five single questions, see [evaluation/RESULTS.md](evaluation/RESULTS.md) | `claude -p ... --plugin-dir`, `claude plugin eval` |
+| Codex CLI 0.180.0 | ✔ with `install.sh`: 19 skills; as a plugin tried with 1.4: 17, shown as `uasa:uasa` and so on | not tried, needs an account | `codex debug prompt-input` |
+| Gemini CLI 0.74.1 | ✔ with `install.sh`: 19 skills; as an extension tried with 1.4: 17 | not tried, needs an account | `gemini skills list` |
 | Cursor | not tried; paths from its documentation | not tried | - |
 | Windsurf (Devin Desktop) | not tried; paths from its documentation | not tried | - |
 | Antigravity | not tried; paths from its documentation | not tried | - |

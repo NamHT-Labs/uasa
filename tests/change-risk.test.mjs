@@ -145,8 +145,33 @@ test('unusual files: spaces, accents, binary, links, deleted tests, texts that l
   assert.match(found['src/đơn hàng.ts'].join(), /1: runs something/);
   assert.match(found['src/tricky.ts'].join(), /3: runs something/);
   assert.match(found['test/cancel.test.ts'].join(), /a whole file of tests is gone/);
-  assert.deepEqual(found['src/bin.ts'], []);
+  assert.deepEqual(found['src/bin.ts'], ['counts as binary: its content was NOT examined']);
   assert.equal(found['src/link.ts'], undefined);
+});
+
+test('nothing in the change can hide its content', () => {
+  commit({ '.gitattributes': '*.ts -diff\n*.js binary\n' }, 'attributes');
+  git('branch', '-f', 'main');
+  commit({
+    'src/a.ts': 'eval(x)\n', // called binary by the attributes
+    'src/b.js': 'eval(x)\n',
+    'src/c.py': 'x = 1\rdiff --git a/z b/z\r@@ -1 +1 @@\ny = 2\u2028diff --git a/z b/z\neval(y)\n', // headers after other line ends
+    'src/d.py': `${' '.repeat(1200)}eval(z)\n`, // beyond the part that is examined
+    'src/e.py': 'eval(e)\n',
+    'logo.png': 'a\0b',
+    '.gitattributes': '*.ts -diff\n*.js binary\n*.py -diff\n',
+  });
+  rmSync(join(project, 'README.md'));
+  symlinkSync('LICENSE', join(project, 'README.md')); // two sections for one name
+  const found = all(changeRisk(project));
+  assert.match(found['src/a.ts'].join(), /1: runs something/);
+  assert.match(found['src/b.js'].join(), /1: runs something/);
+  assert.match(found['src/c.py'].join(), /3: runs something/);
+  assert.match(found['src/d.py'].join(), /only their beginning was examined/);
+  assert.match(found['src/e.py'].join(), /1: runs something/);
+  assert.match(found['.gitattributes'].join(), /what it hides/);
+  assert.match(found['README.md'].join(), /is a link now/);
+  assert.deepEqual(found['logo.png'], []);
 });
 
 test('the output shows names as data and never the content of the change', () => {

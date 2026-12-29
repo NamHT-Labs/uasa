@@ -6,12 +6,14 @@ export interface Library {
   search(user: string, question: string): Promise<Passage[]>;
 }
 
-/** `draft` is null if the model refused or its reply had no usable form. */
+/** `draft` is null if the model refused or its reply had no usable form. The tokens were used all the same. */
 export type Reply = Readonly<{ draft: Draft | null; tokens: number }>;
 
 export interface LanguageModel {
   readonly name: string;
-  /** Throws an AppError of the kind `unavailable` if the provider does not answer. */
+  /** The most this question can use. It is reserved before the call. */
+  mostTokens(question: string, passages: readonly Passage[]): number;
+  /** Throws an AppError of the kind `unavailable` if the provider refused the call, so that nothing was used. */
   draft(question: string, passages: readonly Passage[]): Promise<Reply>;
 }
 

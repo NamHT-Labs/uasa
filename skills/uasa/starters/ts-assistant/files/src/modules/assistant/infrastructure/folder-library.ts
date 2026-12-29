@@ -5,6 +5,7 @@ import type { Passage } from '../domain/answer.ts';
 import { wordsOf } from './words.ts';
 
 const MAX_PASSAGES = 5;
+const MAX_PASSAGE_LENGTH = 4000; // what a question can cost depends on it
 type Entry = { passage: Passage; words: Set<string> };
 
 /**
@@ -52,7 +53,10 @@ function read(folder: string, part: string): Entry[] {
         .filter((text) => text.includes('\n'))
         .map((text) => {
           const heading = text.slice(0, text.indexOf('\n')).replace(/^#+\s*/, '');
-          return { passage: { source: `${file}: ${heading}`, text }, words: new Set(wordsOf(text)) };
+          return {
+            passage: { source: `${file}: ${heading}`, text: text.slice(0, MAX_PASSAGE_LENGTH) },
+            words: new Set(wordsOf(text.slice(0, MAX_PASSAGE_LENGTH))),
+          };
         }),
     );
 }

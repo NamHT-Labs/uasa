@@ -10,6 +10,10 @@ export class FakeModel implements LanguageModel {
     this.#reply = reply;
   }
 
+  mostTokens(): number {
+    return 200;
+  }
+
   draft(question: string, passages: readonly Passage[]) {
     this.seen.push([...passages]);
     return Promise.resolve({ draft: this.#reply(question, passages), tokens: 100 });

@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.5.1
+
+Security, found by a review of 1.5.0. If you started a project from `ts-assistant` 1.5.0, take over the first two points.
+
+- Starter `ts-assistant`: an address in a *quote* reached the reader, although one in the answer did not. Links are now refused in both, also without `https://`, with other schemes, and with invisible signs in between.
+- Starter `ts-assistant`: replies that were cut off or timed out were not counted, and many questions at the same moment could pass the limit for tokens together. The most a question can use is now reserved before the call.
+- `change-risk.mjs`: a change could hide its content with `.gitattributes`, unusual line ends, very long lines, or by turning a file into a link. Now the content decides, and what was not examined is named.
+
 ## 1.5.0
 
 The proposals of the [radar](docs/radar.md), done.

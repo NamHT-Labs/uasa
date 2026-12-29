@@ -3,7 +3,7 @@ name: uasa-refactor
 description: Use when existing code has to be cleaned up, restructured, modularised or modernised without changing what it does - technical debt, a file or module nobody dares to touch, duplicated or dead code, unclear borders, legacy code without tests - or when somebody asks where refactoring would pay off. Not for new behaviour or a new framework.
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
   requires: uasa
 ---
 

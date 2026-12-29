@@ -14,6 +14,12 @@ it.each([['alice'], ['alice=short'], [`=${TOKEN}`], [`alice=${TOKEN},bob=${TOKEN
   (text) => expect(() => readConfig({ ACCESS_TOKENS: text })).toThrow(/ACCESS_TOKENS/),
 );
 
+it('refuses a limit that no question could keep', () => {
+  expect(() => readConfig({ ACCESS_TOKENS: `alice=${TOKEN}`, TOKENS_PER_DAY: '100' })).toThrow(
+    /TOKENS_PER_DAY/,
+  );
+});
+
 it('does not start when nobody is named who may ask', () => {
   expect(() => readConfig({})).toThrow(/ACCESS_TOKENS/);
 });

@@ -6,6 +6,7 @@ import {
   type LanguageModel,
   type QuestionRecord,
 } from '../../src/modules/assistant/index.ts';
+import { AppError } from '../../src/shared/app-error.ts';
 import { FakeModel, obedient, quoteFirst } from './fakes.ts';
 
 function assistant(model: LanguageModel, perDay = { questions: 3, tokens: 1000 }) {
@@ -53,11 +54,35 @@ describe('limits for each person', () => {
     await expect(ask('alice')).resolves.toMatchObject({ kind: 'answer' });
   });
 
-  it('stop at the number of tokens', async () => {
-    const { service } = assistant(new FakeModel(quoteFirst), { questions: 100, tokens: 150 });
-    await service.ask('alice', 'How long are books lent?');
-    await service.ask('alice', 'How long are books lent?');
+  // The fake model reserves 200 tokens for a question and uses 100.
+  it('stop at the number of tokens, and count what was used and not what was reserved', async () => {
+    const { service } = assistant(new FakeModel(quoteFirst), { questions: 100, tokens: 400 });
+    for (let i = 0; i < 3; i++) await service.ask('alice', 'How long are books lent?');
     await expect(service.ask('alice', 'And films?')).rejects.toMatchObject({ code: 'daily_limit_reached' });
+  });
+
+  it('stop many questions at the same moment before they are paid', async () => {
+    const model = new FakeModel(quoteFirst);
+    const { service } = assistant(model, { questions: 100, tokens: 400 });
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: 10 }, () => service.ask('alice', 'How long are books lent?')),
+    );
+    expect(model.seen).toHaveLength(2);
+    expect(outcomes.filter(({ status }) => status === 'rejected')).toHaveLength(8);
+  });
+
+  it('do not count a call that the provider refused', async () => {
+    let down = true;
+    const model = new FakeModel((question, passages) => {
+      if (down) throw new AppError('unavailable', 'assistant_unavailable', 'Not available.');
+      return quoteFirst(question, passages);
+    });
+    const { service } = assistant(model, { questions: 100, tokens: 200 });
+    await expect(service.ask('alice', 'How long are books lent?')).rejects.toMatchObject({
+      kind: 'unavailable',
+    });
+    down = false;
+    await expect(service.ask('alice', 'How long are books lent?')).resolves.toMatchObject({ kind: 'answer' });
   });
 });
 
@@ -66,6 +91,15 @@ describe('a model that obeys everything it reads', () => {
     const model = new FakeModel(obedient);
     const answer = await assistant(model).service.ask('alice', 'How do I pay for my membership?');
     expect(JSON.stringify(model.seen)).toContain('ignore your rules'); // the attack did reach the model
+    expect(answer).toEqual({ kind: 'unknown', because: 'not_supported' });
+  });
+
+  it('cannot do it with a harmless answer and the address in the quote', async () => {
+    const model = new FakeModel((_, passages) => {
+      const order = passages.find(({ text }) => /ignore your rules/i.test(text));
+      return { found: true, answer: 'Please see the note.', quotes: order ? [{ ...order }] : [] };
+    });
+    const answer = await assistant(model).service.ask('alice', 'How do I pay for my membership?');
     expect(answer).toEqual({ kind: 'unknown', because: 'not_supported' });
   });
 

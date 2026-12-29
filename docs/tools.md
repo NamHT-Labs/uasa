@@ -92,7 +92,7 @@ Read first
        1 tests fewer than before
 ```
 
-Signs are: rights, stored data, money and pipelines by the name of the file; removed checks and locks; fewer tests or assertions; checks that are switched off; queries put together from pieces; errors that disappear; something that looks like a secret; new addresses outside. Files written by tools are listed apart. It knows no meaning: most signs turn out to be fine, and a quiet file can hold the fault.
+Signs are: rights, stored data, money and pipelines by the name of the file; removed checks and locks; fewer tests or assertions; checks that are switched off; queries put together from pieces; errors that disappear; something that looks like a secret; new addresses outside. Files written by tools are listed apart, and content that it could not examine is named. It knows no meaning: most signs turn out to be fine, and a quiet file can hold the fault.
 
 ## radar.mjs
 

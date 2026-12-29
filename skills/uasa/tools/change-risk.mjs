@@ -17,6 +17,7 @@ const DOCS = /\.(md|markdown|txt|rst|adoc)$|(^|\/)(LICENSE|NOTICE)$/i;
 const INSTRUCTIONS = /(^|\/)(AGENTS|CLAUDE|GEMINI|SKILL)\.md$|(^|\/)\.(claude|cursor|codex)\//; // agents obey them, so they count as code
 const WAY_BACK = /[._-]down\.sql$|(^|\/)(down|rollback|undo)\/|(^|\/)U[\d._]+__/i;
 const MANIFEST = /(^|\/)(package\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|go\.mod|Gemfile|pom\.xml|build\.gradle(\.kts)?|Cargo\.toml|composer\.json|[^/]+\.csproj)$/;
+const HARMLESS_BINARY = /\.(png|jpe?g|gif|webp|avif|ico|bmp|woff2?|ttf|otf|eot|mp[34]|m4a|wav|ogg|webm|mov|pdf)$/i;
 const MAX_LINE = 1000;
 const MAX_FILE = 1_000_000;
 
@@ -28,6 +29,7 @@ const PLACES = [
   [4, /\.sql$|(^|\/)(migrations?|migrate|alembic)\//i, 'changes the form of stored data'],
   [4, word('payments?|billing|invoices?|prices?|pricing|refunds?|tax|taxes|checkout|wallet|ledger'), 'handles money'],
   [4, /(^|\/)(\.github\/(workflows|actions)|\.gitlab-ci|\.circleci|deploy|infra|terraform|k8s|helm|\.husky|\.?githooks)(\/|\.|$)|^hooks\/|(^|\/)(Dockerfile|docker-compose|compose|Jenkinsfile|Makefile)[^/]*$|\.tf$/, 'builds or deploys: runs with rights of its own'],
+  [4, /(^|\/)\.gitattributes$/, 'decides what Git shows in a difference, and what it hides'],
   [3, MANIFEST, 'changes what is installed or run'],
 ];
 
@@ -39,6 +41,7 @@ const ADDED = [
   [5, /(?<![.\w])(eval|exec|execSync|execFile|execFileSync|spawn|spawnSync)\s*\(|new Function\(|\bsubprocess\.|\bos\.system\(|shell\s*[:=]\s*true|\bgetRuntime\(\)|\binnerHTML\b|dangerouslySetInnerHTML|\.html_safe\b|\bv-html\b|\bpickle\.loads?\(|\byaml\.load\(|\bMarshal\.load\b/gi, 'runs something, or shows it unescaped'],
   [5, /\b(select\s|insert\s+into\s|update\s|delete\s+from\s)[^\n;]{0,300}?(\$\{|#\{|["']\s*\+|["']\s*%\s)/gi, 'puts a query together from pieces', (path) => !TEST.test(path)],
   [4, /\bcatch ?(\([^)\n]{0,80}\))? ?\{\s{0,40}\}|\bexcept\b[^:\n]{0,80}:\s{0,40}pass\b|\brescue\b[^\n]{0,60}\n?\s{0,40}nil\b|\.catch\(\(\w{0,20}\) ?=> ?(\{\s{0,40}\}|null|undefined)\)/g, 'an error disappears here'],
+  [4, /^Subproject commit [0-9a-f]{40}/gm, 'points to other code in another repository'],
   [2, /https?:\/\/(?!localhost|127\.|0\.0\.0\.0|[^/\s"']*\bexample\b|www\.w3\.org|json-schema\.org|schemas?\.)[\w.-]+/g, 'names an address outside', (path) => !TEST.test(path) && !DOCS.test(path)],
 ];
 
@@ -56,24 +59,34 @@ const CODE = new Set('.c .cc .cpp .cs .dart .ex .go .java .js .jsx .kt .mjs .cjs
 const count = (text, pattern) => text.match(pattern)?.length ?? 0;
 const separated = (path) => path.replace(/([a-z\d])([A-Z])/g, '$1-$2');
 
-/** Splits a patch without context into files with their added and removed blocks. */
-function readPatch(patch, names) {
-  const parts = patch.split(/^diff --git .*$/m).slice(1);
-  return names.map(({ status, path }, index) => {
-    const blocks = [];
-    let block;
-    for (const line of (parts[index] ?? '').split('\n')) {
-      const hunk = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)/);
-      if (hunk) blocks.push((block = { line: Number(hunk[1]), added: [], removed: [] }));
-      else if (block && line.startsWith('+')) block.added.push(line.slice(1, MAX_LINE));
-      else if (block && line.startsWith('-')) block.removed.push(line.slice(1, MAX_LINE));
-    }
-    return { path, status, blocks };
-  });
+/**
+ * Splits a patch without context at its headers. Every line of a file begins with + or -, so a line that begins with
+ * "diff --git" is a header. Only \n ends a line: a file may contain \r or other signs that a pattern takes for an end.
+ */
+function sectionsOf(patch) {
+  const sections = [];
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('diff --git ')) sections.push({ header: line, lines: [] });
+    else sections.at(-1)?.lines.push(line);
+  }
+  return sections;
+}
+
+/** The added and removed blocks of a section, and whether something in it was not looked at. */
+function blocksOf(lines) {
+  const blocks = [];
+  let block;
+  for (const line of lines) {
+    const hunk = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)/);
+    if (hunk) blocks.push((block = { line: Number(hunk[1]), added: [], removed: [] }));
+    else if (block && line.startsWith('+')) block.added.push(line.slice(1));
+    else if (block && line.startsWith('-')) block.removed.push(line.slice(1));
+  }
+  return blocks;
 }
 
 /** Signs in one file: what it is by its name, and what its lines add or take away. */
-function signs({ path, status, blocks }) {
+function signs({ path, status, binary, blocks }) {
   const found = new Map();
   const note = (weight, why, line) => {
     const sign = found.get(why) ?? { weight, why, lines: [] };
@@ -84,8 +97,15 @@ function signs({ path, status, blocks }) {
   const isDocs = DOCS.test(path) && !INSTRUCTIONS.test(path);
   if (!isTest && !isDocs) for (const [weight, pattern, why] of PLACES) if (pattern.test(separated(path))) note(weight, why);
 
+  if (status === 'T') note(3, 'was a file and is a link now, or the other way round');
+  if (binary && !HARMLESS_BINARY.test(path)) note(5, 'counts as binary: its content was NOT examined');
+  const long = blocks.filter(({ added }) => added.some((line) => line.length > MAX_LINE)).map(({ line }) => line);
+  if (long.length > 0 && !isDocs) note(4, `has lines of more than ${MAX_LINE} signs: only their beginning was examined`, long[0]);
+
+  const short = (lines) => lines.map((line) => line.slice(0, MAX_LINE));
   const kept = new Set(blocks.flatMap(({ added }) => added.map((line) => line.trim())));
-  for (const { line, added, removed } of blocks) {
+  for (const { line, added: whole, removed: wholeRemoved } of blocks) {
+    const [added, removed] = [short(whole), short(wholeRemoved)];
     const text = added.join('\n');
     for (const [weight, pattern, why, applies = () => true] of ADDED) {
       if (!applies(path) || (isDocs && weight < 9)) continue;
@@ -97,7 +117,7 @@ function signs({ path, status, blocks }) {
   }
 
   if (isTest) {
-    const [added, removed] = ['added', 'removed'].map((side) => blocks.flatMap((block) => block[side]).join('\n'));
+    const [added, removed] = ['added', 'removed'].map((side) => blocks.flatMap((block) => short(block[side])).join('\n'));
     const fewer = (pattern) => count(removed, pattern) - count(added, pattern);
     if (status === 'D') note(7, 'a whole file of tests is gone');
     else if (fewer(TEST_CASE) > 0) note(7, `${fewer(TEST_CASE)} tests fewer than before`);
@@ -111,6 +131,12 @@ export function changeRisk(folder, { base } = {}) {
     const { status, stdout, stderr } = spawnSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: folder, encoding: 'utf8', maxBuffer: 1 << 28 });
     return { ok: status === 0, out: stdout ?? '', error: stderr ?? '' };
   };
+  /** For answers that must be complete: half a difference would look like a harmless one. */
+  const need = (...args) => {
+    const { ok, out, error } = git(...args);
+    if (!ok) throw new Error(`Git could not show the difference${error ? `: ${asData(error)}` : ', it may be too large'}`);
+    return out;
+  };
   const top = git('rev-parse', '--show-toplevel');
   if (!top.ok) throw new Error('This is no Git repository, so there is nothing to compare with');
   const root = top.out.trim();
@@ -122,14 +148,29 @@ export function changeRisk(folder, { base } = {}) {
   const start = git('merge-base', main, 'HEAD').out.trim() || main;
 
   const options = ['-c', 'diff.noprefix=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--no-relative', start];
-  const list = git(...options, '--name-status', '-z', '--').out.split('\0').filter(Boolean);
+  const list = need(...options, '--name-status', '-z', '--').split('\0').filter(Boolean);
   const names = list.flatMap((status, i) => (i % 2 === 0 ? [{ status: status[0], path: list[i + 1] }] : []));
-  const files = readPatch(git(...options, '-U0', '--').out, names);
-  for (const path of git('ls-files', '-z', '--others', '--exclude-standard', '--full-name', '--', root).out.split('\0').filter(Boolean)) {
+  const one = (path, ...more) => sectionsOf(need(...options, '-U0', ...more, '--', `:(top,literal)${path}`));
+  // One call for all files is quick, but its headers are only a hint which section belongs to which name: a file that
+  // became a link has two. If anything does not fit, each file is asked for by its name.
+  const sections = sectionsOf(need(...options, '-U0', '--'));
+  const fits = sections.length === names.length && names.every(({ path, status }, i) => status !== 'T' && sections[i].header.endsWith(` b/${path}`));
+  const files = names.map(({ path, status }, i) => {
+    let own = fits ? [sections[i]] : one(path);
+    let binary = own.some(({ lines }) => lines.some((line) => /^(Binary files |GIT binary patch)/.test(line)));
+    if (binary && !HARMLESS_BINARY.test(path)) {
+      // Attributes of the repository can call any file binary, and hide its content. The content decides.
+      own = one(path, '--text');
+      binary = own.some(({ lines }) => lines.some((line) => line.includes('\0')));
+    }
+    return { path, status, binary, blocks: binary ? [] : own.flatMap(({ lines }) => blocksOf(lines)) };
+  });
+  for (const path of need('ls-files', '-z', '--others', '--exclude-standard', '--full-name', '--', root).split('\0').filter(Boolean)) {
     const stat = lstatSync(join(root, path), { throwIfNoEntry: false });
     if (!stat?.isFile()) continue; // a link is not followed
-    const text = stat.size > MAX_FILE ? '' : readFileSync(join(root, path), 'utf8');
-    files.push({ path, status: 'A', blocks: [{ line: 1, removed: [], added: text.includes('\0') ? [] : text.split('\n').map((line) => line.slice(0, MAX_LINE)) }] });
+    const text = stat.size > MAX_FILE ? '\0' : readFileSync(join(root, path), 'utf8');
+    const binary = text.includes('\0'); // or too large to look at
+    files.push({ path, status: 'A', binary, blocks: binary ? [] : [{ line: 1, removed: [], added: text.split('\n') }] });
   }
 
   const often = new Set();

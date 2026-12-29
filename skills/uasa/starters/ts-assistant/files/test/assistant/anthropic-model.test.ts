@@ -48,8 +48,28 @@ it.each([
   expect((await ask(200, body)).reply).toEqual({ draft: null, tokens: 35 });
 });
 
-it('does not use a reply that was cut off in the middle', async () => {
-  expect((await ask(200, message('max_tokens', '{"found": tr'))).reply.draft).toBeNull();
+it.each([
+  ['cut off in the middle', message('max_tokens', '{"found": tr')],
+  ['no JSON', message('end_turn', 'Hello!')],
+  ['of another form', message('end_turn', '{"answer": 1}')],
+])('counts a reply that is %s, and does not use it', async (_, body) => {
+  expect((await ask(200, body)).reply).toEqual({ draft: null, tokens: 35 });
+});
+
+it('counts the most it can have been if the time was up', async () => {
+  const client = new Anthropic({
+    apiKey: 'test',
+    maxRetries: 0,
+    timeout: 20,
+    fetch: (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      }),
+  });
+  const model = new AnthropicModel('some-model', client);
+  const reply = await model.draft('How long?', passages);
+  expect(reply).toEqual({ draft: null, tokens: model.mostTokens('How long?', passages) });
+  expect(reply.tokens).toBeGreaterThan(8000);
 });
 
 it.each([401, 429, 500, 529])('says that the assistant is not available after status %i', async (status) => {

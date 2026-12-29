@@ -49,6 +49,7 @@ describe('/questions', () => {
     const cause = new Error('key sk-secret is not valid');
     const down: LanguageModel = {
       name: 'down',
+      mostTokens: () => 100,
       draft: () =>
         Promise.reject(new AppError('unavailable', 'assistant_unavailable', 'Not available.', { cause })),
     };

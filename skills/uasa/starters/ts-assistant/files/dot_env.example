@@ -8,6 +8,6 @@ ACCESS_TOKENS=alice=replace-this-with-a-random-token
 MODEL=search-only
 # With a model, sign in with `ant auth login` or set ANTHROPIC_API_KEY. Each question then costs money.
 # MODEL=claude-opus-5-6
-# Limits for one person and one day.
+# Limits for one person and one day. TOKENS_PER_DAY is at least 25000: the most that one question can use.
 QUESTIONS_PER_DAY=50
 TOKENS_PER_DAY=300000

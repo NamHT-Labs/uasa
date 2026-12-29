@@ -41,10 +41,13 @@ test/                    tests; they use a fake model, cost nothing and need no 
 ## A question, step by step
 
 1. `http` finds out who asks and checks the form.
-2. The question is counted **before** the model is asked, so that many at the same moment cannot pass the limit together.
+2. The question is counted.
 3. The library returns at most five passages this person may read. None? Then the answer is "I do not know", and no call is paid.
+   Otherwise the most tokens this question can use are reserved **before** the model is asked, so that many questions at the
+   same moment cannot pass the limit together. What was not used is given back.
 4. The model gets passages and question as JSON, and has to reply in a fixed form with quotes.
-5. `checkDraft` compares every quote with the passages, word for word. An invented quote, a link or markup: "I do not know".
+5. `checkDraft` compares every quote with the passages, word for word. An invented quote, a link or markup, also inside a
+   real quote: "I do not know". So a passage with an address in it cannot be quoted at that place.
 6. Person, outcome, tokens and time are logged. The question and the answer are not.
 
 ## What stops what
@@ -59,7 +62,8 @@ test/                    tests; they use a fake model, cost nothing and need no 
 | a bill | limits for each person and day; a limit at the provider as well | `answer.test.ts` |
 | the provider is down, refuses, or replies with nonsense | an answer that says so | `anthropic-model.test.ts` |
 
-The token limit is checked before a call, so one call can go beyond it.
+If the SDK repeats a call because the time was up, only the second one is counted. The limit at the provider is the one
+that always holds. Show answers and quotes as plain text: some interfaces turn `example.com` into a link by themselves.
 
 ## Which model?
 

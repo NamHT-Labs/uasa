@@ -16,13 +16,14 @@ export function checkQuestion(text: string): string {
   return question;
 }
 
-/** `used` already counts this question, so that many questions at the same moment cannot slip through together. */
-export function checkUsage(used: Usage, perDay: Usage): void {
-  if (used.questions > perDay.questions || used.tokens >= perDay.tokens) {
-    throw new AppError(
-      'limited',
-      'daily_limit_reached',
-      'The limit for today is reached. Try again tomorrow.',
-    );
-  }
+// `used` already contains what is about to happen, so that many questions at once cannot slip through together.
+export function checkQuestions(used: Usage, perDay: Usage): void {
+  if (used.questions > perDay.questions) throw limitReached();
 }
+
+export function checkTokens(used: Usage, perDay: Usage): void {
+  if (used.tokens > perDay.tokens) throw limitReached();
+}
+
+const limitReached = () =>
+  new AppError('limited', 'daily_limit_reached', 'The limit for today is reached. Try again tomorrow.');
