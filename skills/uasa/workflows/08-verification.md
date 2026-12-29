@@ -16,7 +16,7 @@ If there is a blueprint, begin with [drift.md](drift.md). If there is none, begi
 
 ## Requirements
 
-- Follow each must from `traceability.yaml` to a test that **ran**. Break the rule in the code for a moment: does the test notice?
+- Follow each must from `traceability.yaml` to a test that **ran**. Break the rule for a moment, in a copy of the project or with the user's yes: does the test notice?
 - Repeat the case walk of the critical rules against the code and the real schema.
 
 ## Security
@@ -30,6 +30,12 @@ If there is a blueprint, begin with [drift.md](drift.md). If there is none, begi
 ## Performance
 
 Measure first: the slowest requests, the number of queries for one page, the size of answers, growth with ten times the data. Compare with the numbers in the requirements. Without a measurement it is a suspicion; write it as one.
+
+For load: find where it breaks, in a copy, with a slow rise and a sudden jump, and see that it recovers. For web pages, [the three vitals](https://web.dev/articles/vitals) at the 75th percentile: largest paint under 2.5 s, reaction under 200 ms, layout shift under 0.1.
+
+## Accessibility
+
+For anything people see: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA unless somebody decides otherwise. An automatic check finds part of it; go through the main way with the keyboard alone.
 
 ## Code
 

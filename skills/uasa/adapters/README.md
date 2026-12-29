@@ -1,6 +1,6 @@
 # Adapters
 
-The core is the same everywhere: UASA is twenty-three [Agent Skills](https://agentskills.io) in neighbouring folders, and all six platforms can load them. `uasa` holds the method, the others are entries for one kind of task and need it next to them. An adapter only says how to install, how to call, and what is different.
+The core is the same everywhere: UASA is twenty-three [Agent Skills](https://agentskills.io) in neighbouring folders, and the six platforms are documented to load them; which were tried is in the repository, `tests/COMPATIBILITY.md`. `uasa` holds the method, the others are entries for one kind of task and need it next to them. An adapter only says how to install, how to call, and what is different.
 
 `install.sh` in the repository puts all of them in place. The table shows where they belong; `uasa` stands for each of them.
 

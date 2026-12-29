@@ -20,7 +20,7 @@ export function designedTables(markdown) {
   for (const { heading, lines } of sections(markdown)) {
     const rows = rowsUnder(lines, /^(column|field)s?$/i);
     if (rows.length === 0) continue;
-    const words = heading.replace(/\(.*$/, '').trim().split(/\s+/);
+    const words = heading.replace(/\(.*$/, '').trim().replace(/^\d+(\.\d+)*\.?\s+/, '').replace(/\s+table$/i, '').split(/\s+/);
     const name = codeSpans(heading)[0] ?? words.find((word) => word.includes('_')) ?? words.join('_');
     const columns = new Map();
     for (const [cell, ...others] of rows) {

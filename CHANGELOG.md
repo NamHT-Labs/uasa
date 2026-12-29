@@ -2,6 +2,15 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.9.0
+
+Faults found by four agents that reviewed and researched the package, each one reproduced by a test first.
+
+- Tools that gave wrong results: `check-blueprint --code` took a folder `features/` for tests; `change-risk` skipped `build/` and `vendor/` entirely, missed several kinds of queries, keys and commands, and blamed a branch for others' work in a shallow clone; `delivery-check` had false alarms and misses in workflows, container files and manifests; `slo` could let a ticket fire while the objective was met; a split Git index made a committed `.env` invisible.
+- Skills that contradicted each other: `autonomous` could never reach code, commands did not work from the folder of the project, and several descriptions claimed the same request.
+- The hook at the start of a session is one command string, which Codex needs.
+- New knowledge: personal data (GDPR, Vietnam), checking security against ASVS and the OWASP Top 10, changing a live schema, retiring an API, load and accessibility.
+
 ## 1.8.0
 
 Security, in all versions before this one: a project from somebody else, with its `.git` folder, could make `change-risk.mjs`, `hotspots.mjs`, `radar.mjs` and `check-blueprint.mjs --code` start a program named in its Git configuration, in its hooks or in a submodule. Git now works on a temporary copy of the repository folder with a configuration that UASA writes, so nothing of the project’s configuration or hooks is read, and the project’s index is not touched. A repository that you cloned yourself does not bring such settings; a copied or unpacked folder can.

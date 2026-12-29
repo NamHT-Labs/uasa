@@ -14906,12 +14906,12 @@ import { resolve as resolve3 } from "node:path";
 
 // src/checker/check-code.mjs
 var import_yaml2 = __toESM(require_dist(), 1);
-import { existsSync as existsSync2, readFileSync as readFileSync2, readdirSync, statSync } from "node:fs";
+import { existsSync as existsSync2, readFileSync as readFileSync2, readdirSync as readdirSync2, statSync } from "node:fs";
 import { basename, dirname as dirname2, extname, join as join2, posix as posix2 } from "node:path";
 
 // skills/uasa/tools/shared.mjs
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 function findRepository(folder) {
@@ -14927,7 +14927,7 @@ function findRepository(folder) {
     if (dirname(dir) === dir) return null;
   }
 }
-function gitIn(cwd, args2, options = {}) {
+function gitIn(cwd, args2, { must = false, ...options } = {}) {
   const repository = findRepository(cwd);
   if (!repository) return { status: 128, stdout: "", stderr: "not a git repository" };
   const { work, gitDir, common } = repository;
@@ -14935,6 +14935,8 @@ function gitIn(cwd, args2, options = {}) {
   const storage = setting("extensions.refstorage");
   if (storage && storage !== "files") throw new Error(`This repository stores its references as ${asData(storage)}, which these tools cannot read safely`);
   const format = setting("extensions.objectformat") === "sha256" ? "sha256" : null;
+  const writing = ["autocrlf", "eol", "filemode", "ignorecase", "symlinks", "safecrlf"].map((key) => [key, setting(`core.${key}`)]).filter(([, value]) => /^(true|false|input|lf|crlf|native|warn)$/.test(value)).map(([key, value]) => `	${key} = ${value}
+`).join("");
   const copy = mkdtempSync(join(tmpdir(), "uasa-git-"));
   try {
     writeFileSync(
@@ -14945,7 +14947,7 @@ function gitIn(cwd, args2, options = {}) {
 	fsmonitor = false
 	hooksPath = /dev/null
 	precomposeunicode = true
-[log]
+${writing}[log]
 	showSignature = false
 [diff]
 	autoRefreshIndex = false
@@ -14955,14 +14957,18 @@ ${format ? `[extensions]
 ` : ""}`
     );
     cpSync(join(gitDir, "HEAD"), join(copy, "HEAD"));
-    if (existsSync(join(gitDir, "index"))) cpSync(join(gitDir, "index"), join(copy, "index"), { preserveTimestamps: true });
+    for (const name of readdirSync(gitDir)) {
+      if (name === "index" || name.startsWith("sharedindex.")) cpSync(join(gitDir, name), join(copy, name), { preserveTimestamps: true });
+    }
     mkdirSync(join(copy, "info"));
     for (const name of ["refs", "packed-refs", "shallow", "info/exclude"]) {
       if (existsSync(join(common, name))) symlinkSync(join(common, name), join(copy, name));
     }
     const env = { ...process.env, GIT_DIR: copy, GIT_WORK_TREE: work, GIT_OBJECT_DIRECTORY: join(common, "objects"), GIT_INDEX_FILE: join(copy, "index"), GIT_ALLOW_PROTOCOL: "", GIT_NO_LAZY_FETCH: "1", GIT_OPTIONAL_LOCKS: "0" };
     for (const name of ["GIT_COMMON_DIR", "GIT_NAMESPACE", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG"]) delete env[name];
-    return spawnSync("git", args2, { encoding: "utf8", maxBuffer: 1 << 28, ...options, cwd, env });
+    const result = spawnSync("git", args2, { encoding: "utf8", maxBuffer: 1 << 28, ...options, cwd, env });
+    if (must && result.status !== 0) throw new Error(`Git could not read this repository: ${asData(result.stderr ?? "")}`);
+    return result;
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
@@ -15218,7 +15224,7 @@ function designedTables(markdown) {
   for (const { heading, lines } of sections(markdown)) {
     const rows = rowsUnder(lines, /^(column|field)s?$/i);
     if (rows.length === 0) continue;
-    const words = heading.replace(/\(.*$/, "").trim().split(/\s+/);
+    const words = heading.replace(/\(.*$/, "").trim().replace(/^\d+(\.\d+)*\.?\s+/, "").replace(/\s+table$/i, "").split(/\s+/);
     const name = codeSpans(heading)[0] ?? words.find((word) => word.includes("_")) ?? words.join("_");
     const columns = /* @__PURE__ */ new Map();
     for (const [cell, ...others] of rows) {
@@ -15372,12 +15378,13 @@ function compareCalls(markdown, files) {
 // src/checker/check-code.mjs
 var IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|__pycache__)\//;
 var CODE = new Set(".c .cc .cpp .cs .dart .ex .exs .feature .go .java .js .jsx .kt .kts .mjs .cjs .php .py .rb .rs .scala .sql .swift .ts .tsx .vue .svelte".split(" "));
-var IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features)\/|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+var IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features\/(step_definitions|support))\/|\.feature$|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
 var IS_CONTRACT = /^(openapi|swagger)([._-].*)?\.(ya?ml|json)$|[._-](openapi|swagger)\.(ya?ml|json)$/i;
+var TEST_FOLDER = /^(__tests__|__mocks__|tests?|specs?|fixtures)$/;
 var MAX_BYTES = 1e6;
 function projectFiles(project, blueprint) {
-  const git = gitIn(project, ["ls-files", "-z", "-co", "--exclude-standard"]);
-  const walk = (dir) => readdirSync(join2(project, dir), { withFileTypes: true }).flatMap((entry) => {
+  const git = gitIn(project, ["ls-files", "-z", "-co", "--exclude-standard"], { must: true });
+  const walk = (dir) => readdirSync2(join2(project, dir), { withFileTypes: true }).flatMap((entry) => {
     const path = posix2.join(dir, entry.name);
     if (IGNORED.test(`${path}/`)) return [];
     return entry.isDirectory() ? walk(path) : [path];
@@ -15419,7 +15426,7 @@ function checkCode(project) {
   const tests = code.filter((file) => file.isTest);
   notes.push(`${files.length} code files, ${tests.length} of them tests`);
   if (files.length === 0) return { errors: ["There is no code yet"], warnings, notes };
-  const mentions = (list, id) => list.some(({ path, text }) => new RegExp(`(?<![A-Za-z0-9])${id.replace("-", "[-_]?")}(?![0-9])`, "i").test(`${path}
+  const mentions = (list, id) => list.some(({ path, text }) => new RegExp(`(?:(?<![A-Za-z0-9])|(?<=Test))${id.replace("-", "[-_]?")}(?![0-9])`, "i").test(`${path}
 ${text}`));
   checkTests();
   checkIdentifiers();
@@ -15461,14 +15468,14 @@ ${text}`));
     }
     for (const component of used) if (!trace.places[component]) warnings.push(`${component} has no entry under "places"`);
     for (const parent of new Set(mapped.map((path) => dirname2(path)).filter((path) => path !== "."))) {
-      const siblings = new Set(files.filter((file) => file.startsWith(`${parent}/`) && file.slice(parent.length + 1).includes("/")).map((file) => `${parent}/${file.slice(parent.length + 1).split("/")[0]}`));
+      const siblings = new Set(files.filter((file) => file.startsWith(`${parent}/`) && file.slice(parent.length + 1).includes("/")).map((file) => file.slice(parent.length + 1).split("/")[0]).filter((name) => !TEST_FOLDER.test(name)).map((name) => `${parent}/${name}`));
       for (const sibling of siblings) {
         if (!mapped.some((path) => path === sibling || path.startsWith(`${sibling}/`))) errors.push(`${sibling} is in the code, but no component of the blueprint is there`);
       }
     }
   }
   function checkContracts() {
-    const contracts = found.filter((path) => IS_CONTRACT.test(basename(path)) && !IS_TEST.test(path)).map((path) => ({ path, text: readFileSync2(join2(project, path), "utf8") }));
+    const contracts = found.filter((path) => IS_CONTRACT.test(basename(path)) && !/(^|\/)(tests?|__tests__|fixtures)\//.test(path)).map((path) => ({ path, text: readFileSync2(join2(project, path), "utf8") }));
     const small = read("blueprint.md");
     const schema = code.filter((file) => !file.isTest);
     for (const result of [compareTables(read("data.md") || small, schema), compareCalls(read("api.md") || small, contracts)]) {
@@ -15482,7 +15489,7 @@ ${text}`));
 // src/checker/check.mjs
 var import__ = __toESM(require__(), 1);
 var import_yaml3 = __toESM(require_dist(), 1);
-import { existsSync as existsSync3, readFileSync as readFileSync3, readdirSync as readdirSync2 } from "node:fs";
+import { existsSync as existsSync3, readFileSync as readFileSync3, readdirSync as readdirSync3 } from "node:fs";
 import { dirname as dirname3, extname as extname2, join as join3, relative, resolve as resolve2 } from "node:path";
 
 // skills/uasa/schemas/uasa.schema.json
@@ -15664,7 +15671,7 @@ function containsQuote(source, quote) {
   });
 }
 function markdownFiles(dir) {
-  return readdirSync2(dir, { withFileTypes: true }).flatMap((entry) => {
+  return readdirSync3(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join3(dir, entry.name);
     if (entry.isDirectory()) return markdownFiles(path);
     return entry.name.endsWith(".md") ? [path] : [];
@@ -15780,7 +15787,7 @@ function checkBlueprint(project) {
     const architecture = text("architecture.md").toLowerCase();
     const plan = text("plan.md");
     const testing = text("testing.md");
-    const decisions = existsSync3(join3(output, "decisions")) ? readdirSync2(join3(output, "decisions")) : [];
+    const decisions = existsSync3(join3(output, "decisions")) ? readdirSync3(join3(output, "decisions")) : [];
     const mentions = (document, id) => new RegExp(`\\b${id}\\b`).test(document);
     for (const { id, kind, priority, label, components = [], decisions: records = [], tasks = [], tests = [] } of trace.requirements) {
       for (const component of components) {
@@ -15819,7 +15826,7 @@ function checkBlueprint(project) {
   }
   function checkDecisions() {
     const dir = join3(output, "decisions");
-    const records = existsSync3(dir) ? readdirSync2(dir).filter((file) => /^\d{4}-.+\.md$/.test(file)) : [];
+    const records = existsSync3(dir) ? readdirSync3(dir).filter((file) => /^\d{4}-.+\.md$/.test(file)) : [];
     if (reached("design") && status.size !== "small" && records.length === 0) errors.push("There is no decision record");
     for (const file of records) {
       const content = readFileSync3(join3(dir, file), "utf8");
@@ -15844,7 +15851,8 @@ function checkBlueprint(project) {
   }
   function checkGates() {
     const state = status.gates.G3.state;
-    if (reached("implementation") && !["approved", "waived"].includes(state)) {
+    const open = ["approved", "waived", ...status.policy === "autonomous" ? ["not-required"] : []];
+    if (reached("implementation") && !open.includes(state)) {
       errors.push(`The phase is ${status.phase}, but gate G3 is "${state}". Code needs an approval or a waiver`);
     }
   }

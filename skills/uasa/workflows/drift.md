@@ -11,7 +11,7 @@ node <UASA home>/tools/check-blueprint.mjs <project folder> --code
 
 It finds finished requirements whose tests nobody wrote, identifiers the blueprint does not know, tables, columns, calls and error codes that nobody designed, and modules without a component. Its notes say what it could *not* compare: read that yourself in step 2. For modules, `traceability.yaml` needs `places`: component → folder. If it is missing, write it first, from the code. Without Node.js, search for the identifiers by hand and say so.
 
-A test that *names* `AT-03` need not test it. Open the tests of the critical rules, and break each rule once: does the test notice?
+A test that *names* `AT-03` need not test it. Open the tests of the critical rules, and break each rule once, in a copy of the project or with the user's yes: does the test notice?
 
 ## 2. Read what cannot be counted
 

@@ -16,11 +16,12 @@ export function budget(target, { days = 30, perHour } = {}) {
   if (perHour !== undefined && !(perHour > 0)) throw new Error('--per-hour is the number of requests in an hour');
   const allowed = (100 - target) / 100;
   const alerts = ALERTS.map(({ share, long, ...alert }) => {
-    const burn = (share * days * 24) / long;
+    // Below 1 an alert would fire while the objective is being met: that matters for windows shorter than 30 days.
+    const burn = Math.max(1, (share * days * 24) / long);
     const ratio = burn * allowed;
     return {
       ...alert,
-      share,
+      share: (burn * long) / (days * 24),
       burn,
       ratio,
       emptyAfterDays: days / burn,
@@ -31,7 +32,7 @@ export function budget(target, { days = 30, perHour } = {}) {
     target,
     days,
     minutesDown: allowed * days * 24 * 60,
-    ...(perHour !== undefined && { failedRequests: Math.floor(allowed * perHour * 24 * days) }),
+    ...(perHour !== undefined && { failedRequests: Math.floor(Number((allowed * perHour * 24 * days).toFixed(6))) }),
     alerts,
   };
 }
@@ -46,7 +47,7 @@ export function report({ target, days, minutesDown, failedRequests, alerts }) {
       lines.push(`  ${action.padEnd(6)} cannot fire: more than every request would have to fail in ${span}`);
       continue;
     }
-    lines.push(`  ${action.padEnd(6)} above ${round(ratio * 100)} % over ${span} and ${short}: ${share * 100} % of the budget is gone, all of it after ${round(emptyAfterDays)} days`);
+    lines.push(`  ${action.padEnd(6)} above ${round(ratio * 100)} % over ${span} and ${short}: ${round(share * 100)} % of the budget is gone, all of it after ${round(emptyAfterDays)} days`);
     if (failures !== undefined && failures < 10) lines.push(`         ${failures} failed requests are enough: too little traffic for this alert. Probe the service yourself, or count over longer`);
   }
   return lines.join('\n');

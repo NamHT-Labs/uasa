@@ -17,6 +17,9 @@ const INSTRUCTIONS = /(^|\/)(AGENTS|CLAUDE|GEMINI|SKILL)\.md$|(^|\/)\.(claude|cu
 const WAY_BACK = /[._-]down\.sql$|(^|\/)(down|rollback|undo)\/|(^|\/)U[\d._]+__/i;
 const MANIFEST = /(^|\/)(package\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|go\.mod|Gemfile|pom\.xml|build\.gradle(\.kts)?|Cargo\.toml|composer\.json|[^/]+\.csproj)$/;
 const HARMLESS_BINARY = /\.(png|jpe?g|gif|webp|avif|ico|bmp|woff2?|ttf|otf|eot|mp[34]|m4a|wav|ogg|webm|mov|pdf)$/i;
+/** Written by a tool for certain; folders such as build/ or vendor/ also hold what somebody wrote. */
+const SURELY_MADE = /\.min\.(js|css)$|\.(map|snap)$|_snapshot\.json$|(^|\/)(__snapshots__|node_modules)\/|\.(generated|g|pb)\.[a-z]+$/;
+const WORTH_IT_ANYWHERE = /^(looks like a secret|runs something)/;
 const MAX_LINE = 1000;
 const MAX_FILE = 1_000_000;
 
@@ -33,12 +36,14 @@ const PLACES = [
 ];
 
 const ADDED = [
-  [9, /-----BEGIN [A-Z ]*PRIVATE KEY|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-ant-[\w-]{20,}|\bsk_live_\w{16,}|\bxox[abp]-[\w-]{20,}/g, 'looks like a secret. If it is real, it has to be replaced, not only removed'],
+  [9, /-----BEGIN [A-Z ]*PRIVATE KEY|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{40,}|\bsk-(ant|proj)-[\w-]{20,}|\bsk_live_\w{16,}|\bxox[abp]-[\w-]{20,}/g, 'looks like a secret. If it is real, it has to be replaced, not only removed'],
   [6, /\b(drop\s+(table|column|database|schema|constraint|index)|truncate\s+table|delete\s+from|set\s+not\s+null|remove_column|drop_table|change_column|dropColumn|dropTable)\b/gi, 'deletes or converts stored data', (path) => !TEST.test(path) && !WAY_BACK.test(path)],
   [6, /\b(it|test|describe|context|suite)\.(skip|only|todo)\b|\b(xit|xdescribe|xtest|fit|fdescribe)\s*\(|@(pytest\.mark\.)?(skip|skipif|xfail)\b|@Disabled\b|@Ignore\b|\bt\.Skip(Now|f)?\(/g, 'a test is skipped, or only one of them runs', (path) => TEST.test(path)],
   [5, /eslint-disable|@ts-(ignore|nocheck|expect-error)|#\s*noqa|type:\s*ignore|#\s*nosec|@SuppressWarnings|rubocop:disable|\/\/\s*nolint|--no-verify|continue-on-error:\s*true|verify\s*=\s*False|rejectUnauthorized:\s*false|InsecureSkipVerify:\s*true/g, 'switches a check off'],
-  [5, /(?<![.\w])(eval|exec|execSync|execFile|execFileSync|spawn|spawnSync)\s*\(|new Function\(|\bsubprocess\.|\bos\.system\(|shell\s*[:=]\s*true|\bgetRuntime\(\)|\binnerHTML\b|dangerouslySetInnerHTML|\.html_safe\b|\bv-html\b|\bpickle\.loads?\(|\byaml\.load\(|\bMarshal\.load\b/gi, 'runs something, or shows it unescaped'],
-  [5, /\b(select\s|insert\s+into\s|update\s|delete\s+from\s)[^\n;]{0,300}?(\$\{|#\{|["']\s*\+|["']\s*%\s)/gi, 'puts a query together from pieces', (path) => !TEST.test(path)],
+  [5, /(?<![.\w])(eval|exec|execSync|execFile|execFileSync|spawn|spawnSync)\s*\(|\b(child_process|childProcess|cp)\.(exec|execSync|spawn)\s*\(|new Function\(|\bsubprocess\.|\bos\.system\(|shell\s*[:=]\s*true|\bgetRuntime\(\)|\binnerHTML\b|dangerouslySetInnerHTML|\.html_safe\b|\bv-html\b|\bpickle\.loads?\(|\byaml\.load\(|\bMarshal\.load\b/gi, 'runs something, or shows it unescaped'],
+  // A statement and a value put into it, on one line or in a template over several. A sentence such as "update user" is none.
+  [5, /^(?=[^\n]{0,600}?\b(select\b[^\n;]{0,200}?\bfrom\b|insert\s+into\b|update\s+[\w."`]+\s+set\b|delete\s+from\b))(?=[^\n]{0,600}?(\$\{|#\{|["']\s*\+|["']\s*%[\s(]|\bf["'][^"'\n]{0,200}\{|Sprintf\())[^\n]*/gim, 'puts a query together from pieces', (path) => !TEST.test(path)],
+  [5, /`[^`]{0,300}?\b(select\b[^`]{0,200}?\bfrom|insert\s+into|update\s+[\w."]+\s+set|delete\s+from)\b[^`]{0,300}?\$\{/gi, 'puts a query together from pieces', (path) => !TEST.test(path)],
   [4, /\bcatch ?(\([^)\n]{0,80}\))? ?\{\s{0,40}\}|\bexcept\b[^:\n]{0,80}:\s{0,40}pass\b|\brescue\b[^\n]{0,60}\n?\s{0,40}nil\b|\.catch\(\(\w{0,20}\) ?=> ?(\{\s{0,40}\}|null|undefined)\)/g, 'an error disappears here'],
   [4, /^Subproject commit [0-9a-f]{40}/gm, 'points to other code in another repository'],
   [2, /https?:\/\/(?!localhost|127\.|0\.0\.0\.0|[^/\s"']*\bexample\b|www\.w3\.org|json-schema\.org|schemas?\.)[\w.-]+/g, 'names an address outside', (path) => !TEST.test(path) && !DOCS.test(path)],
@@ -47,6 +52,8 @@ const ADDED = [
 const REMOVED = [
   // Only where something is asked or called: a removed component named AuthCard is no removed check.
   [6, /\b(if|unless|guard|assert|before_action)\b[^\n]{0,200}?(auth(?!or)|authori[sz]|permi(t|ssion)|allowed|forbid|csrf|owner|tenant|role|clinicId|userId|user_id)|\b\w{0,40}(auth(?!or)|authori[sz]|permi(t|ssion)|validat|verif|sanitiz|escape|csrf|rate_?limit|allowed|forbid)\w{0,40}[?!]?\s?\(|@(PreAuthorize|Secured|RolesAllowed|login_required|permission_required)\b/gi, 'a check was here and is gone'],
+  // Calls such as requireOwner or ensure_admin; with capitals, so that require( of a module is none.
+  [6, /\b(require|ensure)([A-Z]\w{0,40}\s{0,3}\(|_(?!relative)\w{1,40})/g, 'a check was here and is gone'],
   [4, /\bfor\s+update\b|\b(transaction|mutex|lock|synchronized|unique)\b/gi, 'a protection against two at the same time was here and is gone'],
   [3, /\b(throw|raise|abort|reject|return\s+(err|error))\b/g, 'a refusal was here and is gone'],
 ];
@@ -85,7 +92,7 @@ function blocksOf(lines) {
 }
 
 /** Signs in one file: what it is by its name, and what its lines add or take away. */
-function signs({ path, status, binary, blocks }) {
+function signs({ path, status, binary, blocks, moved }) {
   const found = new Map();
   const note = (weight, why, line) => {
     const sign = found.get(why) ?? { weight, why, lines: [] };
@@ -115,7 +122,7 @@ function signs({ path, status, binary, blocks }) {
     for (const [weight, pattern, why] of REMOVED) if (count(gone, pattern) > count(text, pattern)) note(weight, why, Math.max(1, line));
   }
 
-  if (isTest) {
+  if (isTest && !moved) {
     const [added, removed] = ['added', 'removed'].map((side) => blocks.flatMap((block) => short(block[side])).join('\n'));
     const fewer = (pattern) => count(removed, pattern) - count(added, pattern);
     if (status === 'D') note(7, 'a whole file of tests is gone');
@@ -144,7 +151,10 @@ export function changeRisk(folder, { base } = {}) {
   if (base && !exists(base)) throw new Error(`There is no branch, tag or commit ${asData(base)}`);
   const main = base ?? ['origin/HEAD', 'origin/main', 'origin/master', 'main', 'master'].find(exists);
   if (!main || !exists('HEAD')) throw new Error('There is no main branch to compare with. Name one with --base');
-  const start = git('merge-base', main, 'HEAD').out.trim() || main;
+  const common = git('merge-base', main, 'HEAD');
+  // Comparing with the tip of the main branch would blame this branch for what others did there.
+  if (!common.ok) throw new Error(`Not enough history to see where this branch began. Fetch more of it: git fetch --unshallow`);
+  const start = common.out.trim();
 
   const options = ['-c', 'diff.noprefix=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--no-relative', '--ignore-submodules=dirty', '--submodule=short', start];
   const list = need(...options, '--name-status', '-z', '--').split('\0').filter(Boolean);
@@ -172,16 +182,22 @@ export function changeRisk(folder, { base } = {}) {
     files.push({ path, status: 'A', binary, blocks: binary ? [] : [{ line: 1, removed: [], added: text.split('\n') }] });
   }
 
+  // A test file that was only moved is not gone: the same lines are new somewhere else.
+  const linesIn = (file, side) => file.blocks.flatMap((block) => block[side]).join('\n').replace(/\n+$/, '');
+  const arrived = new Set(files.filter(({ status }) => status === 'A').map((file) => linesIn(file, 'added')).filter(Boolean));
+  for (const file of files) file.moved = file.status === 'D' && arrived.has(linesIn(file, 'removed'));
+
   const often = new Set();
   try {
     for (const { file, changes } of hotspots(root).files) if (changes >= 5) often.add(file);
   } catch { /* no history is no reason to fail */ }
 
   const size = ({ blocks }) => blocks.reduce((sum, { added, removed }) => [sum[0] + added.length, sum[1] + removed.length], [0, 0]);
-  const isMade = ({ path }) => LOCK.test(path) || MADE_BY_TOOLS.test(path);
+  const isMade = ({ path, signs: found }) => LOCK.test(path) || SURELY_MADE.test(path) || (MADE_BY_TOOLS.test(path) && found.length === 0);
   const described = files.map((file) => {
     const [added, removed] = size(file);
-    const found = isMade(file) ? [] : signs(file);
+    const unread = LOCK.test(file.path) || SURELY_MADE.test(file.path);
+    const found = unread ? [] : signs(file).filter(({ why }) => !MADE_BY_TOOLS.test(file.path) || WORTH_IT_ANYWHERE.test(why));
     if (often.has(file.path)) found.push({ weight: 2, why: 'changes often and is complicated', lines: [] });
     const score = found.reduce((sum, { weight }) => sum + weight, 0) + Math.log2(1 + added + removed) / 2;
     return { path: file.path, status: file.status, added, removed, score: Math.round(score * 10) / 10, signs: found.map(({ why, lines }) => ({ why, lines: lines.slice(0, 5) })) };

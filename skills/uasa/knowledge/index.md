@@ -16,6 +16,7 @@ Read only what the question needs. These files hold what helps to decide: when s
 | How should an API behave? | [api.md](api.md) |
 | What goes wrong between machines? | [distributed-systems.md](distributed-systems.md) |
 | Threats, access, sensitive data | [security.md](security.md) |
+| Personal data: what a design has to answer | [privacy.md](privacy.md) |
 | What to test where? | [testing.md](testing.md) |
 | Delivery, scaling, watching, recovery | [operations.md](operations.md) |
 | Pipelines, containers, infrastructure as code | [workflows/devops.md](../workflows/devops.md) |

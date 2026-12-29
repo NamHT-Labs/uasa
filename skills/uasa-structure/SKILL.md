@@ -1,9 +1,9 @@
 ---
 name: uasa-structure
-description: Use when the folder or package structure of a project is in question - "which folders should we have?", "where do DTOs, entities, validators, constants and utils go?", "set up the enterprise structure", "is our structure right?", for backend, web or mobile, before a new project or when an existing one has grown untidy.
+description: Use when the folder or package structure of a project is in question - "which folders should we have?", "where do DTOs, entities, validators, constants and utils go?", "set up the enterprise structure", "is our structure right?", for backend, web or mobile, before a new project or when an existing one has grown untidy. Not for creating the project (uasa-new-project).
 license: MIT
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
   requires: uasa
 ---
 

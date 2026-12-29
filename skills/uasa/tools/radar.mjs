@@ -33,7 +33,7 @@ const LLM = new RegExp(
 const LLM_TOOLS = /\b(tool_choice|tool_use|toolChoice|input_schema|function_call|betaTool|tool_runner|toolRunner|createAgent|create_agent|ToolCall)\b|@tool\b|\btools\s*[:=]\s*[[{]/;
 
 function listFiles(project) {
-  const git = gitIn(project, ['ls-files', '-z', '-co', '--exclude-standard']);
+  const git = gitIn(project, ['ls-files', '-z', '-co', '--exclude-standard'], { must: true });
   const walk = (dir) => readdirSync(join(project, dir), { withFileTypes: true }).flatMap((entry) => {
     const path = posix.join(dir, entry.name);
     if (IGNORED.test(`${path}/`)) return [];

@@ -42,7 +42,7 @@ Write down what the design does in each case. A case it fails is a fault in the 
 
 ## 6. Every requirement can be followed to a test
 
-Requirement → component → task → test, in `traceability.yaml`. A requirement without a test is a hope. A component without a requirement is a candidate for removal.
+Where a project has a blueprint: requirement → component → task → test, in `traceability.yaml`. A requirement without a test is a hope. A component without a requirement is a candidate for removal.
 
 ## 7. Report what is true
 

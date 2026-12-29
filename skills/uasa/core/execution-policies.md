@@ -34,7 +34,7 @@ For "just build it", with no blueprint. Speed changes the amount of paper, not t
 4. Build the smallest version that works, with tests for the rules. Use the language and tools the team knows, even if they cannot run here: a constraint from the sources outranks your convenience. Find out early what can run, tell the user at once if the tests cannot, and fill in "What ran" afterwards, with copied output. A case that does not hold is repaired before you hand over, or it is the first thing you tell the user.
 5. Name what the full blueprint would still have to settle.
 
-The user has then waived G3 for this piece only. Record it in `project-blueprint/status.yaml` ([template](../templates/status.yaml)): size `small`, G3 `waived`, with their words. The fast lane needs no `traceability.yaml`.
+`project-blueprint/` stands for the folder that `output` in `uasa.yaml` names, if it names one. The user has then waived G3 for this piece only, so name the piece in the note. Record it in `project-blueprint/status.yaml` ([template](../templates/status.yaml)): size `small`, G3 `waived`, with their words. The fast lane needs no `traceability.yaml`.
 
 ## Size
 

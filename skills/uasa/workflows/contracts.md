@@ -1,7 +1,7 @@
 # From the blueprint to schema and contract files
 
 **Goal:** the data and API design as files that machines run and check, with every critical rule tried on the real database.
-**Needs:** `data.md` and `api.md`, G3 `approved` or `waived`.
+**Needs:** `data.md` and `api.md`, and G3 as for code. Only *proving* a schema that already exists needs neither: go to step 4.
 **Write:** migrations and the API contract into the code of the project; the case walk as a script next to the tests.
 **Knowledge:** [data.md](../knowledge/data.md), [api.md](../knowledge/api.md).
 

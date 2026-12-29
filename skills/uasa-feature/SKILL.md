@@ -3,7 +3,7 @@ name: uasa-feature
 description: Use when a new function, screen, endpoint, command, field or behaviour has to be added to an existing codebase, with or without documents - "add export to CSV", "users should be able to ...", "implement this ticket". Not for a whole new product, and not for tasks from an approved blueprint.
 license: MIT
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
   requires: uasa
 ---
 
@@ -15,7 +15,7 @@ First read [operating-principles.md](../uasa/core/operating-principles.md), if y
 
 ## Do
 
-1. If `project-blueprint/` covers it, use the skill `uasa-build`. If it is large (several modules, new data with rules, weeks), say so and offer a blueprint for that part.
+1. If a blueprint (`project-blueprint/`, or what `output` in `uasa.yaml` says) covers it, use the skill `uasa-build`. If it is large (several modules, new data with rules, weeks), say so and offer a blueprint for that part.
 2. Follow [feature.md](../uasa/workflows/feature.md).
 3. The most similar existing feature is the pattern. Name it before you write.
 4. If the project has its own skills, such as `/add-module`, use them.

@@ -24,6 +24,13 @@ Effort follows risk: what is worth stealing or breaking here, who would, and wha
 - **Dependencies.** Locked versions, automatic notice of known faults, few of them.
 - **Open defaults.** Debug mode, sample accounts, public storage, admin pages on the internet.
 
+## Against what to check
+
+- [ASVS 5.0](https://asvs.owasp.org/) is a list of requirements in three levels: choose a level and name it, so that "secure" means something.
+- The [OWASP Top 10](https://top10.owasp.org/) (2025) is what to walk through before a release; new on top are failures of the supply chain and mishandled errors.
+- A threat model has the data flows and the borders of trust, and changes when the design does.
+- Supply chain: lock file in Git, updates proposed by a bot, an audit of dependencies and a scan for secrets in the pipeline. Use existing scanners.
+
 ## Links and codes instead of a login
 
 "Manage your booking" links are passwords. They are long and random, stored as a hash, valid for one purpose and a limited time, and useless after use where possible. They do not appear in logs or analytics. The page behind them shows as little as possible, because text messages are read by others. Codes by text message need a limit on attempts *and* on sending.
@@ -34,7 +41,7 @@ Effort follows risk: what is worth stealing or breaking here, who would, and wha
 - Encrypt in transit always; at rest by default; particularly sensitive fields once more, with keys kept elsewhere.
 - Few people can see it, and it is recorded who did. Test systems get invented data.
 - Every kind of data has a date on which it is deleted, in backups too.
-- Which law applies (health, payment, children, employees, place) is a question for somebody qualified. Put it on the list of open questions early: it can change the design.
+- Which law applies (health, payment, children, employees, place) is a question for somebody qualified. Put it on the list of open questions early: it can change the design. What to design for it: [privacy.md](privacy.md).
 
 ## Language models inside the product
 

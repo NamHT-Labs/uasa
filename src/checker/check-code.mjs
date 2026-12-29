@@ -11,13 +11,14 @@ import { cells } from './markdown.mjs';
 
 const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|__pycache__)\//;
 const CODE = new Set('.c .cc .cpp .cs .dart .ex .exs .feature .go .java .js .jsx .kt .kts .mjs .cjs .php .py .rb .rs .scala .sql .swift .ts .tsx .vue .svelte'.split(' '));
-const IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features)\/|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+const IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features\/(step_definitions|support))\/|\.feature$|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
 const IS_CONTRACT = /^(openapi|swagger)([._-].*)?\.(ya?ml|json)$|[._-](openapi|swagger)\.(ya?ml|json)$/i;
+const TEST_FOLDER = /^(__tests__|__mocks__|tests?|specs?|fixtures)$/;
 const MAX_BYTES = 1_000_000;
 
 /** Code and contracts. Asks Git, so that ignored files do not count; walks the folder where there is no repository. */
 function projectFiles(project, blueprint) {
-  const git = gitIn(project, ['ls-files', '-z', '-co', '--exclude-standard']);
+  const git = gitIn(project, ['ls-files', '-z', '-co', '--exclude-standard'], { must: true });
   const walk = (dir) =>
     readdirSync(join(project, dir), { withFileTypes: true }).flatMap((entry) => {
       const path = posix.join(dir, entry.name);
@@ -66,7 +67,7 @@ export function checkCode(project) {
   notes.push(`${files.length} code files, ${tests.length} of them tests`);
   if (files.length === 0) return { errors: ['There is no code yet'], warnings, notes };
 
-  const mentions = (list, id) => list.some(({ path, text }) => new RegExp(`(?<![A-Za-z0-9])${id.replace('-', '[-_]?')}(?![0-9])`, 'i').test(`${path}\n${text}`));
+  const mentions = (list, id) => list.some(({ path, text }) => new RegExp(`(?:(?<![A-Za-z0-9])|(?<=Test))${id.replace('-', '[-_]?')}(?![0-9])`, 'i').test(`${path}\n${text}`));
 
   checkTests();
   checkIdentifiers();
@@ -113,7 +114,7 @@ export function checkCode(project) {
 
     // A folder next to the known modules is a module too, and somebody should be able to say what for.
     for (const parent of new Set(mapped.map((path) => dirname(path)).filter((path) => path !== '.'))) {
-      const siblings = new Set(files.filter((file) => file.startsWith(`${parent}/`) && file.slice(parent.length + 1).includes('/')).map((file) => `${parent}/${file.slice(parent.length + 1).split('/')[0]}`));
+      const siblings = new Set(files.filter((file) => file.startsWith(`${parent}/`) && file.slice(parent.length + 1).includes('/')).map((file) => file.slice(parent.length + 1).split('/')[0]).filter((name) => !TEST_FOLDER.test(name)).map((name) => `${parent}/${name}`));
       for (const sibling of siblings) {
         if (!mapped.some((path) => path === sibling || path.startsWith(`${sibling}/`))) errors.push(`${sibling} is in the code, but no component of the blueprint is there`);
       }
@@ -121,7 +122,7 @@ export function checkCode(project) {
   }
 
   function checkContracts() {
-    const contracts = found.filter((path) => IS_CONTRACT.test(basename(path)) && !IS_TEST.test(path)).map((path) => ({ path, text: readFileSync(join(project, path), 'utf8') }));
+    const contracts = found.filter((path) => IS_CONTRACT.test(basename(path)) && !/(^|\/)(tests?|__tests__|fixtures)\//.test(path)).map((path) => ({ path, text: readFileSync(join(project, path), 'utf8') }));
     const small = read('blueprint.md'); // a small project has its whole design in one file
     const schema = code.filter((file) => !file.isTest);
     for (const result of [compareTables(read('data.md') || small, schema), compareCalls(read('api.md') || small, contracts)]) {

@@ -3,7 +3,7 @@ name: uasa-change
 description: Use when a requirement, rule or decision of an existing project changes and somebody has to know what it affects - "what happens if we now also ...", a new law, a customer with another wish, replacing a database or provider, or splitting a system that has outgrown its architecture.
 license: MIT
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
   requires: uasa
 ---
 

@@ -1,7 +1,7 @@
 // What several tools need: reading Git and writing without surprises, and showing names from a project as data.
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 
@@ -27,7 +27,7 @@ function findRepository(folder) {
  * Settings of the user (global and system) stay. Submodules have their own configuration: a command that looks into
  * files must be told to ignore them.
  */
-export function gitIn(cwd, args, options = {}) {
+export function gitIn(cwd, args, { must = false, ...options } = {}) {
   const repository = findRepository(cwd);
   if (!repository) return { status: 128, stdout: '', stderr: 'not a git repository' };
   const { work, gitDir, common } = repository;
@@ -36,22 +36,34 @@ export function gitIn(cwd, args, options = {}) {
   const storage = setting('extensions.refstorage');
   if (storage && storage !== 'files') throw new Error(`This repository stores its references as ${asData(storage)}, which these tools cannot read safely`);
   const format = setting('extensions.objectformat') === 'sha256' ? 'sha256' : null;
+  // How files are written changes what counts as a difference. These keys name no program.
+  const writing = ['autocrlf', 'eol', 'filemode', 'ignorecase', 'symlinks', 'safecrlf']
+    .map((key) => [key, setting(`core.${key}`)])
+    .filter(([, value]) => /^(true|false|input|lf|crlf|native|warn)$/.test(value))
+    .map(([key, value]) => `\t${key} = ${value}\n`)
+    .join('');
 
   const copy = mkdtempSync(join(tmpdir(), 'uasa-git-'));
   try {
     writeFileSync(
       join(copy, 'config'),
-      `[core]\n\trepositoryformatversion = ${format ? 1 : 0}\n\tbare = false\n\tfsmonitor = false\n\thooksPath = /dev/null\n\tprecomposeunicode = true\n[log]\n\tshowSignature = false\n[diff]\n\tautoRefreshIndex = false\n\tsubmodule = short\n${format ? `[extensions]\n\tobjectformat = ${format}\n` : ''}`,
+      `[core]\n\trepositoryformatversion = ${format ? 1 : 0}\n\tbare = false\n\tfsmonitor = false\n\thooksPath = /dev/null\n\tprecomposeunicode = true\n${writing}[log]\n\tshowSignature = false\n[diff]\n\tautoRefreshIndex = false\n\tsubmodule = short\n${format ? `[extensions]\n\tobjectformat = ${format}\n` : ''}`,
     );
     cpSync(join(gitDir, 'HEAD'), join(copy, 'HEAD'));
-    if (existsSync(join(gitDir, 'index'))) cpSync(join(gitDir, 'index'), join(copy, 'index'), { preserveTimestamps: true });
+    // A split index keeps most of itself in a file next to it.
+    for (const name of readdirSync(gitDir)) {
+      if (name === 'index' || name.startsWith('sharedindex.')) cpSync(join(gitDir, name), join(copy, name), { preserveTimestamps: true });
+    }
     mkdirSync(join(copy, 'info'));
     for (const name of ['refs', 'packed-refs', 'shallow', 'info/exclude']) {
       if (existsSync(join(common, name))) symlinkSync(join(common, name), join(copy, name));
     }
     const env = { ...process.env, GIT_DIR: copy, GIT_WORK_TREE: work, GIT_OBJECT_DIRECTORY: join(common, 'objects'), GIT_INDEX_FILE: join(copy, 'index'), GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0' };
     for (const name of ['GIT_COMMON_DIR', 'GIT_NAMESPACE', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG']) delete env[name];
-    return spawnSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, ...options, cwd, env });
+    const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, ...options, cwd, env });
+    // Reading the folder instead would take ignored files for part of the project, and miss what only Git knows.
+    if (must && result.status !== 0) throw new Error(`Git could not read this repository: ${asData(result.stderr ?? '')}`);
+    return result;
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }

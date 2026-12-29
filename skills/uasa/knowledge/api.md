@@ -37,3 +37,7 @@ Adding is allowed: optional fields, new endpoints, new values only if readers we
 ## Contract first
 
 Write the contract, let both sides agree, generate or check against it. Test the real answers against the contract in the build; otherwise it is a wish. Outside systems get an adapter, and a test that runs now and then against the real thing.
+
+## Retiring and reporting
+
+Announce with the headers `Deprecation` ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745.html)) and `Sunset` ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594.html)), then watch who still calls. A common form for errors exists, `application/problem+json` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)); where an API already has its own, keep one.

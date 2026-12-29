@@ -40,6 +40,14 @@ Each piece of data has **one** owner. Everything else is a copy that knows how i
 - History: who changed what and when, if somebody will ask. A table is enough.
 - Personal data: as little as possible, in few places, with a date on which it goes.
 
+## Changing a live schema
+
+Expand, move, contract (above). And know what locks:
+
+- **PostgreSQL** ([ALTER TABLE](https://www.postgresql.org/docs/current/sql-altertable.html)): many changes lock the whole table. Add a constraint as `NOT VALID` and validate it later; build indexes `CONCURRENTLY` and check that the build did not leave an invalid one; set a `lock_timeout`, so that a waiting change does not block everybody behind it.
+- **MySQL** ([online DDL](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html)): some changes, such as a new column type, copy the table and block writes. Ask for the cheap way explicitly (`ALGORITHM=INSTANT` or `INPLACE`), so that it fails instead of copying.
+- Fill new columns in small batches, not in the migration.
+
 ## Indexes
 
 For queries that exist: columns with equality first, then the range or order. Foreign keys that are searched. Every index makes writing slower. Look at the plan with a realistic amount of data; with a hundred rows every query is fast.
