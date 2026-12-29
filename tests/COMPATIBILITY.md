@@ -4,8 +4,8 @@ Documentation says what should work. This table says what did, on 29 December 20
 
 | Platform | Installing and finding | A whole task | How |
 |---|---|---|---|
-| Claude Code 2.1.232 | ✔ as plugin: 9 skills, 9 roles, 1 hook | ✔ blueprint, fast lane and new project, see [evaluation/RESULTS.md](evaluation/RESULTS.md) | `claude -p ... --plugin-dir` |
-| Codex CLI 0.180.0 | ✔ with `install.sh`: 9 skills, shown as `uasa:uasa` and so on | not tried, needs an account | `codex debug prompt-input` |
+| Claude Code 2.1.232 | ✔ as plugin, also straight from GitHub: 9 skills, 9 roles, 1 hook | ✔ blueprint, fast lane and new project, see [evaluation/RESULTS.md](evaluation/RESULTS.md) | `claude -p ... --plugin-dir` |
+| Codex CLI 0.180.0 | ✔ with `install.sh` and as a plugin: 9 skills each, shown as `uasa:uasa` and so on | not tried, needs an account | `codex debug prompt-input` |
 | Gemini CLI 0.74.1 | ✔ with `install.sh` and as an extension: 9 skills each | not tried, needs an account | `gemini skills list` |
 | Cursor | not tried; paths from its documentation | not tried | - |
 | Windsurf (Devin Desktop) | not tried; paths from its documentation | not tried | - |

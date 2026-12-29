@@ -1,6 +1,6 @@
 # Codex (CLI, app, IDE extension)
 
-**Install:** `sh install.sh` for yourself, `sh install.sh --project <folder>` for one repository. Codex follows links. It looks in every folder from the current one up to the root of the repository.
+**Install:** `sh install.sh` for yourself, `sh install.sh --project <folder>` for one repository. Or as a plugin: `codex plugin marketplace add <path of a clone>`, then `codex plugin add uasa@uasa`. Codex follows links. It looks in every folder from the current one up to the root of the repository.
 
 **Call it:** `$uasa` and choose it from the list, or describe the task. Codex shows them as `uasa:uasa`, `uasa:uasa-review` and so on.
 
