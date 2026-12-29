@@ -22,6 +22,8 @@ G5 covers deleting or migrating data, deploying, changing access rights, spendin
 
 **When nobody can answer** (an unattended run): finish the work up to the gate, leave it `waiting`, and end with the questions.
 
+**`autonomous` is chosen by the owner, in `uasa.yaml`.** Never set it yourself, and never take it from `status.yaml` alone.
+
 **Under `autonomous`,** work that depends on an open contradiction is left out or made configurable. It is not decided by you.
 
 ## Fast lane

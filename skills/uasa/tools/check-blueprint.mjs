@@ -15851,7 +15851,7 @@ function checkBlueprint(project) {
   }
   function checkGates() {
     const state = status.gates.G3.state;
-    const open = ["approved", "waived", ...status.policy === "autonomous" ? ["not-required"] : []];
+    const open = ["approved", "waived", ...settings?.policy === "autonomous" ? ["not-required"] : []];
     if (reached("implementation") && !open.includes(state)) {
       errors.push(`The phase is ${status.phase}, but gate G3 is "${state}". Code needs an approval or a waiver`);
     }

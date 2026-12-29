@@ -2,11 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { checkCode } from '../src/checker/check-code.mjs';
+import { checkBlueprint } from '../src/checker/check.mjs';
 import { designedTables } from '../src/checker/contracts.mjs';
 import { changeRisk } from '../skills/uasa/tools/change-risk.mjs';
 import { checkDelivery } from '../skills/uasa/tools/delivery-check.mjs';
@@ -175,4 +176,39 @@ for (const [name, [files, expected]] of Object.entries(misses)) {
 test('the budget counts whole requests, and no ticket fires while the objective is met', () => {
   assert.equal(budget(99.9, { perHour: 1000 }).failedRequests, 720);
   for (const days of [7, 28]) assert.ok(budget(99.9, { days }).alerts[2].ratio >= 0.000999999, `${days} days`);
+});
+
+// --- found by the review of 1.9.0 before its release
+
+test('only the settings of the owner can open the gate without an approval', () => {
+  cpSync(join(import.meta.dirname, '..', 'examples', 'clinic-booking'), project, { recursive: true });
+  const path = join(project, 'project-blueprint', 'status.yaml');
+  const status = readFileSync(path, 'utf8').replace(/^phase: .*$/m, 'phase: implementation').replace(/^policy: .*$/m, 'policy: autonomous').replace(/G3:[^\n]*(\n {4}[^\n]*)*/, 'G3: { state: not-required }');
+  writeFileSync(path, status);
+  assert.match(checkBlueprint(project).errors.join('\n'), /gate G3 is "not-required"/, 'the status file is written by the agent');
+  writeFileSync(join(project, 'uasa.yaml'), 'version: 1\npolicy: autonomous\n');
+  assert.doesNotMatch(checkBlueprint(project).errors.join('\n'), /gate G3/);
+});
+
+test('nothing hides behind what only looks like a heredoc', () => {
+  git('init', '-q');
+  for (const line of ['RUN echo "a<<b"', 'RUN cat <<<value', 'RUN echo $((1<<shift))', 'LABEL note=<<EOF', 'RUN <<NEVERENDS']) {
+    assert.match(found({ Dockerfile: `FROM node:24\nUSER node\n${line}\nUSER root\n`, '.dockerignore': '' }), /runs as root/, line);
+  }
+});
+
+test('outside text is seen behind a string with braces', () => {
+  git('init', '-q');
+  assert.match(found({ '.github/workflows/a.yml': `${HEAD}      - run: echo "\${{ format('{0}', github.event.issue.title) }}"\n` }), /text from outside/);
+});
+
+test('a test file that is moved out of the tests is gone', () => {
+  const body = "it('a', () => expect(1).toBe(1));\n";
+  repository({ 'test/one.test.ts': body, 'test/two.test.ts': body });
+  rmSync(join(project, 'test/one.test.ts'));
+  rmSync(join(project, 'test/two.test.ts'));
+  write({ 'notes/one.txt': body, 'tests/two.test.ts': body });
+  const found = signsOf(changeRisk(project));
+  const gone = ['test/one.test.ts', 'test/two.test.ts'].filter((path) => /a whole file of tests is gone/.test(found[path]));
+  assert.equal(gone.length, 1, 'one arrival excuses one deletion, and only among tests');
 });

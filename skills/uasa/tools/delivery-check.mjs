@@ -19,7 +19,8 @@ const MAX_LINE = 2000;
 
 /** Does an expression bring in text that somebody outside controls? Names that the repository owns are fine. */
 function isForeign(line) {
-  return [...line.matchAll(/\$\{\{([^}]*)\}\}/g)].some(([, expression]) => {
+  // An expression ends at "}}", not at a brace inside one of its strings.
+  return [...line.matchAll(/\$\{\{((?:'[^']*'|(?!\}\})[^'])*)\}\}/g)].some(([, expression]) => {
     if (/github\.head_ref\b|toJSON\(\s*github\.event\b/i.test(expression)) return true;
     return (expression.match(/github\.event\.[\w.[\]*]+/g) ?? []).some(
       (path) =>
@@ -88,17 +89,23 @@ function workflow(text, note, isAction = false) {
 function container(text, note) {
   const instructions = [];
   let until = null; // the word that ends the text of a "<<WORD"
-  linesOf(text).forEach((line, i) => {
+  const lines = linesOf(text);
+  const lastAt = new Map(lines.map((line, i) => [line.trim(), i]));
+  lines.forEach((line, i) => {
     const last = instructions.at(-1);
     const code = line.trim();
     if (until) {
       if (code === until) until = null;
       return;
     }
-    until = code.startsWith('#') ? null : (code.match(/<<-?\s*["']?([A-Za-z_]\w*)/)?.[1] ?? null);
     if (code.startsWith('#')) return;
     if (last?.open) Object.assign(last, { text: `${last.text} ${code.replace(/\\$/, '')}`, open: code.endsWith('\\') });
     else if (code) instructions.push({ line: i + 1, text: code.replace(/\\$/, ''), open: code.endsWith('\\') });
+    if (!code || !/^(RUN|COPY|ADD)\b/i.test(instructions.at(-1)?.text ?? '')) return;
+    // A heredoc, not a text in quotes, a "<<<" or a shift; and only if its end is really there.
+    const plain = code.replace(/(?<!<<-?)(["'])(?:(?!\1).)*\1/g, '');
+    const word = plain.match(/(?<![<\w$(])<<-?(["']?)([A-Za-z_]\w*)\1(?=\s|$)/)?.[2];
+    if (word && lastAt.get(word) > i) until = word;
   });
   const stages = new Map(); // name of a stage → its user
   let stage = null;

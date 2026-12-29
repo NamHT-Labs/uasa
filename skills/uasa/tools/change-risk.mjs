@@ -182,10 +182,22 @@ export function changeRisk(folder, { base } = {}) {
     files.push({ path, status: 'A', binary, blocks: binary ? [] : [{ line: 1, removed: [], added: text.split('\n') }] });
   }
 
-  // A test file that was only moved is not gone: the same lines are new somewhere else.
-  const linesIn = (file, side) => file.blocks.flatMap((block) => block[side]).join('\n').replace(/\n+$/, '');
-  const arrived = new Set(files.filter(({ status }) => status === 'A').map((file) => linesIn(file, 'added')).filter(Boolean));
-  for (const file of files) file.moved = file.status === 'D' && arrived.has(linesIn(file, 'removed'));
+  // A test file that was only moved is not gone: the same lines arrive in a test file of the same kind. Each arrival
+  // excuses one deletion.
+  const contentOf = (file, side) => {
+    const lines = file.blocks.flatMap((block) => block[side]).join('\n').replace(/\n+$/, '');
+    return lines && `${extname(file.path)}\n${lines}`;
+  };
+  const arrived = new Map();
+  for (const file of files.filter(({ status, path }) => status === 'A' && TEST.test(path))) {
+    const content = contentOf(file, 'added');
+    arrived.set(content, (arrived.get(content) ?? 0) + 1);
+  }
+  for (const file of files.filter(({ status, path }) => status === 'D' && TEST.test(path))) {
+    const content = contentOf(file, 'removed');
+    file.moved = arrived.get(content) > 0;
+    if (file.moved) arrived.set(content, arrived.get(content) - 1);
+  }
 
   const often = new Set();
   try {

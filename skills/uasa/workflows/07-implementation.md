@@ -1,7 +1,7 @@
 # Phase 7: Implementation
 
 **Goal:** the code that was approved, in steps that can each be checked.
-**Needs:** G3 `approved`, or `waived` by the user for this piece; under `autonomous` also `not-required`.
+**Needs:** G3 `approved`, or `waived` by the user for this piece; with `policy: autonomous` in `uasa.yaml` also `not-required`.
 
 ## Before the first milestone
 

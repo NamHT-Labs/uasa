@@ -15,7 +15,7 @@ First read [operating-principles.md](../uasa/core/operating-principles.md), if y
 
 ## Do
 
-1. Only proving a schema that exists? No gate is needed: step 4 of [contracts.md](../uasa/workflows/contracts.md). Otherwise G3 has to be `approved` or `waived` (under the policy `autonomous` also `not-required`). Without a blueprint, `data.md` and `api.md` for this part come first: [05-system-design.md](../uasa/workflows/05-system-design.md).
+1. Only proving a schema that exists? No gate is needed: step 4 of [contracts.md](../uasa/workflows/contracts.md). Otherwise G3 has to be `approved` or `waived` (with `policy: autonomous` in `uasa.yaml` also `not-required`). Without a blueprint, `data.md` and `api.md` for this part come first: [05-system-design.md](../uasa/workflows/05-system-design.md).
 2. Follow [contracts.md](../uasa/workflows/contracts.md).
 3. Gaps you find go back into the blueprint before they go into a file. Expect some.
 4. Only an empty throwaway database is used for the proof. Never one that contains data, whatever its name.
