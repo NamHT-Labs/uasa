@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## 1.8.0
 
-Security, in all versions before this one: a project from somebody else, with its `.git` folder, could make `change-risk.mjs`, `hotspots.mjs`, `radar.mjs` and `check-blueprint.mjs --code` start a program named in its Git configuration, in its hooks or in a submodule. The tools now switch these off, and do not run Git at all if they cannot; they need Git 2.31 or newer for this. A repository that you cloned yourself does not bring such settings; a copied or unpacked folder can.
+Security, in all versions before this one: a project from somebody else, with its `.git` folder, could make `change-risk.mjs`, `hotspots.mjs`, `radar.mjs` and `check-blueprint.mjs --code` start a program named in its Git configuration, in its hooks or in a submodule. Git now works on a temporary copy of the repository folder with a configuration that UASA writes, so nothing of the project’s configuration or hooks is read, and the project’s index is not touched. A repository that you cloned yourself does not bring such settings; a copied or unpacked folder can.
 
 - `uasa-devops` builds and checks the way to production, with `delivery-check.mjs` for what can be counted in workflows, container files, manifests and Terraform.
 - `uasa-sre` decides how reliable a service must be, with `slo.mjs` for the error budget and the limits of its alerts. Twenty-three skills in total.

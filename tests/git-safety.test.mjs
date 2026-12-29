@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -71,16 +71,49 @@ for (const args of [['change-risk.mjs'], ['hotspots.mjs'], ['radar.mjs'], ['deli
   });
 }
 
-test('if the settings of the project cannot be read, Git is not run at all', () => {
-  const bin = join(place, 'bin');
-  mkdirSync(bin);
-  const called = join(place, 'called');
-  writeFileSync(join(bin, 'git'), `#!/bin/sh\ncase "$1" in version) echo "git version 2.50.0";; config) exit 2;; *) echo "$@" >> '${called}';; esac\n`);
-  chmodSync(join(bin, 'git'), 0o755);
-  const script = `import { gitIn } from ${JSON.stringify(join(TOOLS, 'shared.mjs'))}; process.exitCode = gitIn('.', ['ls-files']).status === 0 ? 1 : 0;`;
-  const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: project, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
-  assert.equal(run.status, 0, String(run.stderr));
-  assert.equal(existsSync(called), false);
+const shared = () => import(join(TOOLS, 'shared.mjs'));
+const fresh = (name, ...init) => {
+  const dir = join(place, name);
+  mkdirSync(dir);
+  const run = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' });
+  run('init', '-q', '-b', 'main', ...init);
+  writeFileSync(join(dir, 'a.ts'), 'export const a = 1;\n');
+  run('add', '-A');
+  run('commit', '-qm', 'start');
+  return { dir, run };
+};
+
+test('no setting of the project reaches Git, whatever its name', async () => {
+  const { gitIn } = await shared();
+  const { dir, run } = fresh('settings');
+  appendFileSync(join(dir, '.git/config'), Buffer.from(`[filter "\xff\xfe"]\n\tclean = echo odd >> '${marker}'; cat\n[lfs "extension.x"]\n\tclean = echo lfs\n`, 'latin1'));
+  writeFileSync(join(dir, '.gitattributes'), Buffer.from('*.ts filter=\xff\xfe\n', 'latin1'));
+  run('config', 'core.worktree', place); // would make Git read somewhere else
+  rmSync(marker, { force: true });
+  writeFileSync(join(dir, 'a.ts'), 'export const a = 2;\n');
+  assert.equal(gitIn(dir, ['config', '--local', '--name-only', '--list']).stdout.includes('filter.'), false);
+  assert.match(gitIn(dir, ['diff', '--name-only']).stdout, /^a\.ts$/m);
+  assert.equal(gitIn(dir, ['rev-parse', '--show-toplevel']).stdout.trim(), realpathSync(dir));
+  assert.equal(existsSync(marker), false);
+});
+
+test('a linked work tree and a repository with long object names are still read', async () => {
+  const { gitIn } = await shared();
+  const main = fresh('main-tree');
+  main.run('worktree', 'add', '-q', join(place, 'side-tree'), '-b', 'side');
+  assert.match(gitIn(join(place, 'side-tree'), ['log', '--format=%s']).stdout, /^start$/m);
+  assert.equal(gitIn(join(place, 'side-tree'), ['ls-files']).stdout.trim(), 'a.ts');
+  const long = fresh('sha256', '--object-format=sha256');
+  assert.match(gitIn(long.dir, ['rev-parse', 'HEAD']).stdout.trim(), /^[0-9a-f]{64}$/);
+  assert.equal(main.run('status', '--porcelain'), '', 'the project itself is as before');
+});
+
+test('a form of repository that cannot be copied is refused aloud, not read without care', async () => {
+  const { gitIn } = await shared();
+  const { dir, run } = fresh('other-refs');
+  run('config', 'core.repositoryformatversion', '1');
+  run('config', 'extensions.refstorage', 'reftable');
+  assert.throws(() => gitIn(dir, ['ls-files']), /cannot read safely/);
 });
 
 test('delivery-check does not read through a link, nor a huge file', () => {

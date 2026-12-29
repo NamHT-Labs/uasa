@@ -1,51 +1,60 @@
 // What several tools need: reading Git and writing without surprises, and showing names from a project as data.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, resolve, sep } from 'node:path';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve, sep } from 'node:path';
 
-/** Environment variables with settings, which Git reads since 2.31 and lets win over those of a repository. */
-let understandsSettings;
-function gitIsNewEnough() {
-  const [, major, minor] = (spawnSync('git', ['version'], { encoding: 'utf8' }).stdout ?? '').match(/(\d+)\.(\d+)/) ?? [];
-  return Number(major) > 2 || (Number(major) === 2 && Number(minor) >= 31);
+/** The repository around a folder, found on disk and without asking Git, whose configuration may say anything. */
+function findRepository(folder) {
+  for (let dir = realpathSync(folder); ; dir = dirname(dir)) {
+    const dot = join(dir, '.git');
+    const stat = lstatSync(dot, { throwIfNoEntry: false });
+    if (stat) {
+      const gitDir = stat.isFile() ? resolve(dir, readFileSync(dot, 'utf8').replace(/^gitdir:\s*/, '').trim()) : dot;
+      if (!existsSync(join(gitDir, 'HEAD'))) return null;
+      const common = existsSync(join(gitDir, 'commondir')) ? resolve(gitDir, readFileSync(join(gitDir, 'commondir'), 'utf8').trim()) : gitDir;
+      return { work: dir, gitDir, common };
+    }
+    if (dirname(dir) === dir) return null;
+  }
 }
 
 /**
- * A project may come from anybody, and its own Git configuration can name programs that Git then starts: a file
- * system monitor, hooks, filters for files, a program that checks signatures, a transport. All of them are switched
- * off here; settings of the user (their own filters) stay. If that cannot be done, Git is not run at all, and the
- * answer is a failure like that of Git.
+ * A project may come from anybody, and its Git configuration and hooks can name programs that Git then starts. So
+ * Git never gets to see them: it works on a copy of the repository folder whose configuration is written here, and
+ * which only points to the history of the project. Its index is a copy too, so the project is not changed at all.
+ * Settings of the user (global and system) stay. Submodules have their own configuration: a command that looks into
+ * files must be told to ignore them.
  */
 export function gitIn(cwd, args, options = {}) {
-  const refused = (why) => ({ status: 128, stdout: '', stderr: why });
-  understandsSettings ??= gitIsNewEnough();
-  if (!understandsSettings) return refused('Git 2.31 or newer is needed to read a project safely');
-  const settings = [
-    ['core.fsmonitor', 'false'],
-    ['core.hooksPath', '/dev/null'],
-    ['diff.autoRefreshIndex', 'false'],
-    ['diff.submodule', 'short'],
-    ['log.showSignature', 'false'],
-  ];
-  const named = spawnSync('git', ['config', '--show-scope', '--name-only', '-z', '--get-regexp', '^filter\\.'], { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
-  // 1 says that there is no filter. Anything else, and the list may be incomplete.
-  if (named.error || (named.status !== 0 && named.status !== 1)) return refused('The settings of the repository could not be read');
-  const fields = named.stdout.split('\0');
-  for (let i = 0; i + 1 < fields.length; i += 2) {
-    const [scope, key] = [fields[i], fields[i + 1]];
-    if (scope !== 'local' && scope !== 'worktree') continue;
-    const filter = key.slice(0, key.lastIndexOf('.'));
-    for (const [part, value] of [['clean', ''], ['smudge', ''], ['process', ''], ['required', 'false']]) settings.push([`${filter}.${part}`, value]);
+  const repository = findRepository(cwd);
+  if (!repository) return { status: 128, stdout: '', stderr: 'not a git repository' };
+  const { work, gitDir, common } = repository;
+  // Reading one file starts nothing.
+  const setting = (key) => (spawnSync('git', ['config', '--file', join(common, 'config'), '--get', key], { encoding: 'utf8' }).stdout ?? '').trim();
+  const storage = setting('extensions.refstorage');
+  if (storage && storage !== 'files') throw new Error(`This repository stores its references as ${asData(storage)}, which these tools cannot read safely`);
+  const format = setting('extensions.objectformat') === 'sha256' ? 'sha256' : null;
+
+  const copy = mkdtempSync(join(tmpdir(), 'uasa-git-'));
+  try {
+    writeFileSync(
+      join(copy, 'config'),
+      `[core]\n\trepositoryformatversion = ${format ? 1 : 0}\n\tbare = false\n\tfsmonitor = false\n\thooksPath = /dev/null\n\tprecomposeunicode = true\n[log]\n\tshowSignature = false\n[diff]\n\tautoRefreshIndex = false\n\tsubmodule = short\n${format ? `[extensions]\n\tobjectformat = ${format}\n` : ''}`,
+    );
+    cpSync(join(gitDir, 'HEAD'), join(copy, 'HEAD'));
+    if (existsSync(join(gitDir, 'index'))) cpSync(join(gitDir, 'index'), join(copy, 'index'), { preserveTimestamps: true });
+    mkdirSync(join(copy, 'info'));
+    for (const name of ['refs', 'packed-refs', 'shallow', 'info/exclude']) {
+      if (existsSync(join(common, name))) symlinkSync(join(common, name), join(copy, name));
+    }
+    const env = { ...process.env, GIT_DIR: copy, GIT_WORK_TREE: work, GIT_OBJECT_DIRECTORY: join(common, 'objects'), GIT_INDEX_FILE: join(copy, 'index'), GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0' };
+    for (const name of ['GIT_COMMON_DIR', 'GIT_NAMESPACE', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG']) delete env[name];
+    return spawnSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, ...options, cwd, env });
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
   }
-  const env = { ...process.env, GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0' };
-  const before = Number(env.GIT_CONFIG_COUNT) || 0;
-  settings.forEach(([key, value], i) => {
-    env[`GIT_CONFIG_KEY_${before + i}`] = key;
-    env[`GIT_CONFIG_VALUE_${before + i}`] = value;
-  });
-  env.GIT_CONFIG_COUNT = String(before + settings.length);
-  return spawnSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, ...options, cwd, env });
 }
 
 /** Is there anything at this path? A link counts, also one that leads nowhere. */
