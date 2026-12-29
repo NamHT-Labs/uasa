@@ -3,7 +3,7 @@ name: uasa-test
 description: Use when tests have to be written, repaired or judged - unit, integration, API, contract, property or load tests, a module without tests, a fault that must not come back, flaky or slow tests, tests that pass although something is broken, or the question what to test at all. For journeys in a browser or app use uasa-e2e.
 license: MIT
 metadata:
-  version: "1.5.2"
+  version: "1.5.3"
   requires: uasa
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "uasa",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "description": "Development tools and tests of UASA. Using UASA needs none of this.",
   "license": "MIT",

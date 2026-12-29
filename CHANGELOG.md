@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.5.3
+
+Security, in the starter `ts-assistant`: the check for links no longer lists the letters a name may have, so that names in every script are found.
+
 ## 1.5.2
 
 Security, in the starter `ts-assistant`:

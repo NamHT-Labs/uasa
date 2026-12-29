@@ -3,7 +3,7 @@ name: uasa-build
 description: Use when code has to be written from an approved blueprint - building the next milestone or task from plan.md, continuing work on a project that has project-blueprint/ with a status, or implementing requirements such as FR-01 or tasks such as T-05.
 license: MIT
 metadata:
-  version: "1.5.2"
+  version: "1.5.3"
   requires: uasa
 ---
 

@@ -19,9 +19,9 @@ const MIN_QUOTE_LENGTH = 12;
  * javascript:, Markdown links, and HTML. A bare name such as example.com passes: show answers as plain text.
  */
 const LINK = [
-  /[a-z][a-z\d+.-]{0,20}:\/\/|\/\/[\p{L}\p{N}[]|\bwww\./iu,
+  /[a-z][a-z\d+.-]{0,20}:\/\/|\/\/[^\s/]|\bwww\./iu,
   /\b(?:javascript|vbscript|data|file|mailto|tel|sms):/iu,
-  /[\p{L}\p{N}-]{1,63}\.\p{L}[\p{L}\p{N}-]{1,62}\.?(?=[/?#]|:\d)/iu,
+  /[^\s.]\.[^\s\d.][^\s/?#]{0,260}(?:[/?#]|:\d)/u, // says what a name is not, so that no script is forgotten
   /\d{1,3}(?:\.\d{1,3}){3}(?=[/?#]|:\d)|\[[\da-f]*:[\da-f:.]*\]/iu,
   /\]\s?[([:]|<[a-z!/]/iu,
 ];
@@ -29,7 +29,7 @@ const LINK = [
 function hasLink(text: string): boolean {
   const bare = text
     .normalize('NFKC')
-    .replace(/\p{Cf}/gu, '')
+    .replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, '')
     .replace(/[\u3002\uFF61]/g, '.')
     .replaceAll('\\', '/');
   return LINK.some((pattern) => pattern.test(bare));
