@@ -146,7 +146,7 @@ export function changeRisk(folder, { base } = {}) {
   if (!main || !exists('HEAD')) throw new Error('There is no main branch to compare with. Name one with --base');
   const start = git('merge-base', main, 'HEAD').out.trim() || main;
 
-  const options = ['-c', 'diff.noprefix=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--no-relative', start];
+  const options = ['-c', 'diff.noprefix=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--no-relative', '--ignore-submodules=dirty', '--submodule=short', start];
   const list = need(...options, '--name-status', '-z', '--').split('\0').filter(Boolean);
   const names = list.flatMap((status, i) => (i % 2 === 0 ? [{ status: status[0], path: list[i + 1] }] : []));
   const one = (path, ...more) => sectionsOf(need(...options, '-U0', ...more, '--', `:(top,literal)${path}`));

@@ -14911,16 +14911,32 @@ import { basename, dirname, extname, join, posix as posix2 } from "node:path";
 
 // skills/uasa/tools/shared.mjs
 import { spawnSync } from "node:child_process";
+var understandsSettings;
+function gitIsNewEnough() {
+  const [, major, minor] = (spawnSync("git", ["version"], { encoding: "utf8" }).stdout ?? "").match(/(\d+)\.(\d+)/) ?? [];
+  return Number(major) > 2 || Number(major) === 2 && Number(minor) >= 31;
+}
 function gitIn(cwd, args2, options = {}) {
-  const settings = [["core.fsmonitor", "false"], ["log.showSignature", "false"]];
-  const named = spawnSync("git", ["config", "--show-scope", "--name-only", "--get-regexp", "^filter\\."], { cwd, encoding: "utf8" }).stdout ?? "";
-  for (const line of named.split("\n")) {
-    const [scope, key] = line.split("	");
-    if (!key || scope !== "local" && scope !== "worktree") continue;
+  const refused = (why) => ({ status: 128, stdout: "", stderr: why });
+  understandsSettings ??= gitIsNewEnough();
+  if (!understandsSettings) return refused("Git 2.31 or newer is needed to read a project safely");
+  const settings = [
+    ["core.fsmonitor", "false"],
+    ["core.hooksPath", "/dev/null"],
+    ["diff.autoRefreshIndex", "false"],
+    ["diff.submodule", "short"],
+    ["log.showSignature", "false"]
+  ];
+  const named = spawnSync("git", ["config", "--show-scope", "--name-only", "-z", "--get-regexp", "^filter\\."], { cwd, encoding: "utf8", maxBuffer: 1 << 28 });
+  if (named.error || named.status !== 0 && named.status !== 1) return refused("The settings of the repository could not be read");
+  const fields = named.stdout.split("\0");
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    const [scope, key] = [fields[i], fields[i + 1]];
+    if (scope !== "local" && scope !== "worktree") continue;
     const filter = key.slice(0, key.lastIndexOf("."));
     for (const [part, value] of [["clean", ""], ["smudge", ""], ["process", ""], ["required", "false"]]) settings.push([`${filter}.${part}`, value]);
   }
-  const env = { ...process.env, GIT_ALLOW_PROTOCOL: "", GIT_NO_LAZY_FETCH: "1" };
+  const env = { ...process.env, GIT_ALLOW_PROTOCOL: "", GIT_NO_LAZY_FETCH: "1", GIT_OPTIONAL_LOCKS: "0" };
   const before = Number(env.GIT_CONFIG_COUNT) || 0;
   settings.forEach(([key, value], i) => {
     env[`GIT_CONFIG_KEY_${before + i}`] = key;
