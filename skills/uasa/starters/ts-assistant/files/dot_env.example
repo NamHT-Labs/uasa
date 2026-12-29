@@ -1,0 +1,13 @@
+# Copy to .env. Never commit .env.
+HOST=127.0.0.1
+PORT=3000
+LOG_LEVEL=info
+# Who may ask: name=token, separated by commas. A token has at least 24 characters: openssl rand -hex 24
+ACCESS_TOKENS=alice=replace-this-with-a-random-token
+# "search-only" answers with a sentence from the documents: no model, no cost, no account.
+MODEL=search-only
+# With a model, sign in with `ant auth login` or set ANTHROPIC_API_KEY. Each question then costs money.
+# MODEL=claude-opus-5-6
+# Limits for one person and one day.
+QUESTIONS_PER_DAY=50
+TOKENS_PER_DAY=300000

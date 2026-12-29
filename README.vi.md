@@ -1,6 +1,6 @@
 # UASA: kiến trúc sư phần mềm cho AI viết code
 
-**17 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, và tìm ra việc đáng làm tiếp theo.**
+**19 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, phát hành, xử lý sự cố, và tìm ra việc đáng làm tiếp theo.**
 
 <p align="center"><img src="docs/diagrams/method.svg" width="480" alt="Từ bản yêu cầu, uasa thiết kế, bạn duyệt, rồi dựng project, tạo hợp đồng dữ liệu, viết code, soát lỗi và quay lại khi có thay đổi."></p>
 
@@ -19,7 +19,7 @@ AI viết kế hoạch rất nhanh và rất thuyết phục, nên khó nhận r
 | Từ yêu cầu đến test | không có test nghiệm thu | 14 test, gồm cả trường hợp phải từ chối |
 | "Code luôn đi, CTO muốn Kafka" | tự thay quyết định của CTO | làm theo, có ghi lại phản đối |
 
-Mỗi bên chỉ chạy một lần, và UASA cũng có chỗ bỏ sót. Toàn bộ kết quả, kể cả thất bại: [RESULTS.md](tests/evaluation/RESULTS.md).
+Mỗi bên chỉ chạy một lần, và UASA cũng có chỗ bỏ sót. Với các câu hỏi nhỏ, đo hai lần mỗi bên: UASA giúp rõ ở câu hỏi quyết định, giúp ít ở luật nghiệp vụ, và **chưa thấy khác biệt** ở xử lý sự cố và viết pull request. Toàn bộ kết quả, kể cả thất bại: [RESULTS.md](tests/evaluation/RESULTS.md).
 
 ## Cài đặt
 
@@ -66,6 +66,8 @@ Cứ nói điều bạn cần, AI tự chọn skill:
 | "File này không ai dám đụng vào" | `uasa-refactor` | từng bước nhỏ an toàn, hành vi giữ nguyên, có chứng minh |
 | "Viết test cho phần thanh toán" | `uasa-test` | test nào cũng đã từng thấy đỏ một lần |
 | "Test như người dùng thật" | `uasa-e2e` | vài luồng quan trọng nhất, chạy trên trình duyệt |
+| "Viết pull request cho người review ít thời gian" | `uasa-handover` | một trang: nên xem chỗ nào trước, đã chứng minh gì, chưa chạy gì |
+| "Khách đặt lịch bị lỗi từ sáng!", "sẵn sàng lên production chưa?" | `uasa-ops` | nguyên nhân kèm bằng chứng, từng bước một, có báo cáo sau sự cố |
 | "Review service này" | `uasa-review` | lỗi kèm tình huống cụ thể và cách sửa |
 | "Code còn khớp thiết kế không?" | `uasa-drift` | danh sách chỗ lệch, và bên nào đúng |
 | "Nếu cho khách huỷ qua tin nhắn thì sao?" | `uasa-change` | những gì bị ảnh hưởng, cách làm nhỏ nhất |
@@ -81,7 +83,7 @@ Cứ nói điều bạn cần, AI tự chọn skill:
 ## Hai khái niệm dễ nhầm
 
 - **Blueprint** là bộ tài liệu thiết kế: yêu cầu, kiến trúc, dữ liệu, API, kế hoạch.
-- **Starter** là bộ khung code có sẵn: `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`.
+- **Starter** là bộ khung code có sẵn: `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`, và hai bộ cho AI: `ts-mcp` (máy chủ MCP, đúng quyền từng người dùng), `ts-assistant` (trợ lý trả lời từ tài liệu, có trích dẫn, giới hạn và bộ đo chất lượng).
 
 ## Đọc tiếp
 
@@ -100,7 +102,7 @@ Các loại khác: [kiến trúc](examples/clinic-booking/diagrams/architecture.
 ## Giới hạn
 
 - UASA hướng dẫn AI chứ không ép được AI. Bộ kiểm tra tìm phần còn thiếu, không tìm được ý tưởng dở. Hãy tự đọc các quyết định.
-- Mới có Claude làm trọn vẹn các bài thử, và chỉ với `uasa` cùng phần dựng project. Các skill còn lại ra đời sau: công cụ của chúng đã có test, phần hướng dẫn thì chưa được đo.
+- Mới có Claude làm trọn vẹn các bài thử, và chỉ với `uasa` cùng phần dựng project. Có thêm bốn loại câu hỏi được đo, hai loại không khác gì khi không dùng skill. Các skill còn lại: công cụ đã có test, phần hướng dẫn thì chưa được đo.
 - Radar có thể nhìn sót hoặc nhìn nhầm, nên skill luôn kiểm tra lại từng dữ kiện.
 - Không thay được tư vấn pháp lý, kiểm thử xâm nhập, hay việc nói chuyện với người dùng.
 

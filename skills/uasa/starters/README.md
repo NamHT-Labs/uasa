@@ -12,6 +12,8 @@ A starter is a tested project skeleton for one type of software and one language
 | `java-api` | API, Java (Spring Boot) | feature modules, ports and adapters | ArchUnit |
 | `rails-api` | API, Ruby (Rails) | Rails conventions with service objects | a test that reads the code |
 | `go-api` | API, Go (standard library) | feature packages, interfaces at the consumer | `go test` |
+| `ts-mcp` | tools for assistants, TypeScript (Model Context Protocol) | feature modules, tools at the edge, the user from the token | ESLint |
+| `ts-assistant` | answers from documents with a language model, TypeScript (Anthropic SDK, Fastify) | feature modules, the model behind a port, evals | ESLint |
 
 How they are used: [workflows/scaffolding.md](../workflows/scaffolding.md). This page is for writing one.
 

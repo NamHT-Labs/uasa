@@ -1,18 +1,22 @@
 // Compares the code of a project with its blueprint: are the promised tests there, does every component
-// have its place, does every module have a reason? It reads names, not behaviour.
+// have its place, does every module have a reason, are tables and calls the ones that were designed?
+// It reads names, not behaviour.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, extname, join, posix } from 'node:path';
+import { basename, dirname, extname, join, posix } from 'node:path';
 import { parse } from 'yaml';
+import { compareCalls, compareTables } from './contracts.mjs';
+import { cells } from './markdown.mjs';
 
 const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|__pycache__)\//;
 const CODE = new Set('.c .cc .cpp .cs .dart .ex .exs .feature .go .java .js .jsx .kt .kts .mjs .cjs .php .py .rb .rs .scala .sql .swift .ts .tsx .vue .svelte'.split(' '));
 const IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features)\/|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+const IS_CONTRACT = /^(openapi|swagger)([._-].*)?\.(ya?ml|json)$|[._-](openapi|swagger)\.(ya?ml|json)$/i;
 const MAX_BYTES = 1_000_000;
 
-/** Asks Git, so that ignored files do not count; walks the folder where there is no repository. */
-function codeFiles(project, blueprint) {
+/** Code and contracts. Asks Git, so that ignored files do not count; walks the folder where there is no repository. */
+function projectFiles(project, blueprint) {
   const git = spawnSync('git', ['ls-files', '-z', '-co', '--exclude-standard'], { cwd: project, encoding: 'utf8', maxBuffer: 1 << 27 });
   const walk = (dir) =>
     readdirSync(join(project, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -22,7 +26,8 @@ function codeFiles(project, blueprint) {
     });
   const all = git.status === 0 ? git.stdout.split('\0').filter(Boolean) : walk('.');
   return all.filter((path) => {
-    if (path.startsWith(`${blueprint}/`) || IGNORED.test(path) || !CODE.has(extname(path).toLowerCase())) return false;
+    if (path.startsWith(`${blueprint}/`) || IGNORED.test(path)) return false;
+    if (!CODE.has(extname(path).toLowerCase()) && !IS_CONTRACT.test(basename(path))) return false;
     const stat = statSync(join(project, path), { throwIfNoEntry: false });
     return stat?.isFile() && stat.size <= MAX_BYTES;
   });
@@ -30,7 +35,6 @@ function codeFiles(project, blueprint) {
 
 /** Tasks with something in the column "Done" of a table in plan.md. */
 export function finishedTasks(plan) {
-  const cells = (row) => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((cell) => cell.trim());
   const found = [];
   let done = -1;
   for (const line of plan.split('\n')) {
@@ -55,7 +59,8 @@ export function checkCode(project) {
   if (!read('traceability.yaml')) return { errors: [`${folder}/traceability.yaml is missing, so there is nothing to compare`], warnings, notes };
 
   const trace = parse(read('traceability.yaml'));
-  const files = codeFiles(project, folder);
+  const found = projectFiles(project, folder);
+  const files = found.filter((path) => CODE.has(extname(path).toLowerCase()));
   const code = files.map((path) => ({ path, isTest: IS_TEST.test(path), text: readFileSync(join(project, path), 'utf8') }));
   const tests = code.filter((file) => file.isTest);
   notes.push(`${files.length} code files, ${tests.length} of them tests`);
@@ -66,6 +71,7 @@ export function checkCode(project) {
   checkTests();
   checkIdentifiers();
   checkComponents();
+  checkContracts();
   return { errors, warnings, notes };
 
   function checkTests() {
@@ -111,6 +117,17 @@ export function checkCode(project) {
       for (const sibling of siblings) {
         if (!mapped.some((path) => path === sibling || path.startsWith(`${sibling}/`))) errors.push(`${sibling} is in the code, but no component of the blueprint is there`);
       }
+    }
+  }
+
+  function checkContracts() {
+    const contracts = found.filter((path) => IS_CONTRACT.test(basename(path)) && !IS_TEST.test(path)).map((path) => ({ path, text: readFileSync(join(project, path), 'utf8') }));
+    const small = read('blueprint.md'); // a small project has its whole design in one file
+    const schema = code.filter((file) => !file.isTest);
+    for (const result of [compareTables(read('data.md') || small, schema), compareCalls(read('api.md') || small, contracts)]) {
+      errors.push(...result.errors);
+      warnings.push(...result.warnings);
+      notes.push(...result.notes);
     }
   }
 }

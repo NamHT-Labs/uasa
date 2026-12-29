@@ -15,6 +15,8 @@ One script, a prototype for a week, a page without data: write the smallest thin
 | Web interface | Feature folders, data loaded on the server | what changes together lies together |
 | Command line tool, automation, data processing | Functional core, imperative shell | decisions are pure, input and output are thin |
 | Web product with its own API and other clients | Contract-first monorepo | one description of the wire, checked on both sides |
+| Tools for assistants such as Claude or ChatGPT (an MCP server) | Feature modules, tools at the edge | the model can be talked into anything, so rights are checked behind the tool |
+| A step with a language model | The model behind a port, its reply checked by rules | the model changes monthly, and what it says is input from a stranger |
 | Library | Small public surface, everything else private | what is public can never change freely again |
 | Phone app | Feature folders with one-way data flow | screens are states, not scripts |
 

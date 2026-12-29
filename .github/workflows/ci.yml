@@ -1,7 +1,7 @@
 name: CI
-# Not on every push: private repositories of the organisation share a monthly allowance of minutes.
-# If this repository becomes public, runs are free: add "push: { branches: [main] }".
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:

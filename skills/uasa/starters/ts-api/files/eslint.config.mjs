@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 const OTHER_MODULE = {
-  regex: String.raw`^(\.\./){2,}[^./][^/]*/(domain|application|infrastructure|http)/`,
+  regex: String.raw`^(\.\./){2,}(?!shared/)[^./][^/]*/(domain|application|infrastructure|http)/`,
   message: 'Use another module only through its index.ts.',
 };
 

@@ -73,6 +73,8 @@ UASA chọn starter, sinh project, cài thư viện, chạy kiểm tra và báo 
 | `java-api` | API bằng Java (Spring Boot) |
 | `rails-api` | API bằng Ruby on Rails |
 | `go-api` | API bằng Go |
+| `ts-mcp` | máy chủ MCP: cho Claude, ChatGPT... dùng dữ liệu của ứng dụng, đúng quyền của từng người |
+| `ts-assistant` | trợ lý trả lời từ tài liệu của bạn, có trích dẫn, giới hạn chi phí và bộ câu hỏi đo chất lượng |
 
 **Sau đó hãy mở phiên mới ngay trong thư mục project.** Skill, vai trò và hook riêng của project chỉ được nạp lúc đó. Lệnh dùng đầu tiên thường là `/add-module`.
 
@@ -90,6 +92,8 @@ Stack khác (.NET, Laravel, Flutter...): UASA chỉ tới công cụ chính th�
 | "Test luồng đặt hàng trên trình duyệt" | `uasa-e2e` | vài luồng quan trọng nhất, chạy ổn định |
 | "Vẽ kiến trúc cho README" | `uasa-diagram` | hình SVG và trang HTML tương tác |
 | "Nên làm gì tiếp?" | `uasa-radar` | `docs/radar.md`: tối đa bảy đề xuất, có bằng chứng |
+| "Viết mô tả pull request cho Marta, bạn ấy ít thời gian" | `uasa-handover` | một trang: xem chỗ nào trước, đã chứng minh gì, chưa chạy gì |
+| "Từ sáng nay khách đặt lịch bị lỗi!" | `uasa-ops` | tìm nguyên nhân có bằng chứng, từng bước một, xong có báo cáo sự cố |
 | "Review giúp mình trước khi phát hành" | `uasa-review` | lỗi xếp theo mức nặng, mỗi lỗi có tình huống cụ thể |
 | "Giờ khách muốn huỷ qua SMS thì đụng tới đâu?" | `uasa-change` | phần bị ảnh hưởng, các bước nhỏ |
 | "Có nên đổi sang Postgres không?" | `uasa-decide` | so sánh, đề xuất, bản ghi quyết định |
@@ -106,6 +110,8 @@ Bình thường không cần chọn, AI tự chọn. Muốn gọi đích danh: `
 | `uasa-contracts` | biến thiết kế thành migration, OpenAPI, và chứng minh |
 | `uasa-build` | viết code theo blueprint đã duyệt |
 | `uasa-review` | tìm lỗi trong thiết kế hoặc code |
+| `uasa-handover` | chuẩn bị thay đổi đã xong cho người review |
+| `uasa-ops` | phát hành, theo dõi, xử lý sự cố |
 | `uasa-drift` | so code với blueprint |
 | `uasa-change` | xem một thay đổi đụng tới đâu |
 | `uasa-map` | hiểu một hệ thống có sẵn |
@@ -125,6 +131,7 @@ Bình thường không cần chọn, AI tự chọn. Muốn gọi đích danh: `
 | `uasa-build` và `uasa-feature` | build đi theo blueprint đã duyệt, feature thì không cần |
 | `uasa-decide` và `uasa-stack` | decide trả lời "có nên không", stack thì làm |
 | `uasa-refactor` và `uasa-change` | refactor giữ nguyên hành vi, change là khi hành vi phải đổi |
+| `uasa-review` và `uasa-handover` | review đi tìm lỗi, handover chỉ cho người review biết nên nhìn vào đâu |
 | `uasa-review`, `uasa-drift`, `uasa-map` | "có gì sai không", "có đúng như đã hứa không", "nó là cái gì" |
 
 **Về phần tự động đề xuất.** `uasa-radar` quét project (có test chưa, có gọi model AI không, file nào hay sửa nhất...), tra tin mới từ nguồn gốc, rồi đề xuất tối đa bảy việc. Nếu project có file `docs/radar.md`, plugin Claude Code sẽ nhắc một dòng khi file cũ hơn 30 ngày. Nó chỉ nhắc: không tự chạy, không tự cài gì.
@@ -181,7 +188,8 @@ Cần Node.js 22 trở lên. AI tự chạy giúp bạn, phần này dành cho n
 # Kiểm tra một blueprint: trích dẫn có thật không, yêu cầu nào chưa có test, link nào hỏng
 node skills/uasa/tools/check-blueprint.mjs <thư mục project>
 
-# Thêm phần so với code: việc nào báo xong mà không có test, module nào không ai yêu cầu
+# Thêm phần so với code: việc nào báo xong mà không có test, module nào không ai yêu cầu,
+# bảng, cột, lời gọi API và mã lỗi nào có trong code mà thiết kế không nhắc tới
 node skills/uasa/tools/check-blueprint.mjs <thư mục project> --code
 
 # Xem và tạo project
@@ -190,6 +198,9 @@ node skills/uasa/tools/scaffold.mjs new py-api ../kho-hang --description "API qu
 
 # Vẽ sơ đồ từ file mô tả, ra SVG và HTML
 node skills/uasa/tools/diagram.mjs docs/diagrams/dat-lich.json
+
+# Thay đổi này nên đọc kỹ chỗ nào trước (so với nhánh main)
+node skills/uasa/tools/change-risk.mjs <thư mục project>
 
 # File nào hay sửa và phức tạp nhất
 node skills/uasa/tools/hotspots.mjs <thư mục project>

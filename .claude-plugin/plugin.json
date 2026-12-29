@@ -1,8 +1,8 @@
 {
   "name": "uasa",
   "displayName": "Universal AI Software Architect",
-  "version": "1.4.1",
-  "description": "Principal-architect workflow for coding agents: design from a brief, new projects, features, refactoring, tests, reviews, diagrams, AI features, and a radar for what is next.",
+  "version": "1.5.0",
+  "description": "Principal-architect workflow for coding agents: design from a brief, new projects, features, refactoring, tests, reviews, handover, operations, diagrams, AI features, and a radar for what is next.",
   "author": {
     "name": "NamHT"
   },

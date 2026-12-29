@@ -1,0 +1,8 @@
+Tuesday 29 December, collected by the front desk and by Ivo (developer)
+
+- 10:44 first call: patient cannot book at the clinic in the north (clinic 2). "It turns and turns."
+- 10:50 the desk of clinic 2 cannot move an appointment either.
+- 10:52 clinic 1 says: everything normal here.
+- 10:58 now clinic 1 and 3 also get errors, not always.
+- 11:05 boss: "We released this morning, take it back!"
+- All our logs are in UTC. We are at UTC+1.

@@ -20,6 +20,8 @@ In this order, going further only when the examples demand it:
 3. several fixed steps
 4. an agent that chooses tools itself, for tasks whose steps cannot be known beforehand
 
+**Something to start from**, with tests, limits and an attack that fails: the starter `ts-assistant` for level 1 and 2, `ts-mcp` if assistants of other people should use your application ([scaffolding.md](scaffolding.md)).
+
 Several agents come after one has demonstrably reached its limit. The provider stays behind an interface of your own; prompts are files with versions, not strings scattered in the code.
 
 ## 4. Limits

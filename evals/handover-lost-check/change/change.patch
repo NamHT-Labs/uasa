@@ -1,0 +1,210 @@
+diff --git a/src/staff/day-view.tsx b/src/staff/day-view.tsx
+--- a/src/staff/day-view.tsx
++++ b/src/staff/day-view.tsx
+@@ -12,7 +12,7 @@ export function DayView() {
+   return (
+     <section>
+-      <h2>{count} bookings</h2>
++      <h2>{count} appointments</h2>
+       <Toolbar />
+     </section>
+   );
+diff --git a/src/staff/week-view.tsx b/src/staff/week-view.tsx
+--- a/src/staff/week-view.tsx
++++ b/src/staff/week-view.tsx
+@@ -15,7 +15,7 @@ export function WeekView() {
+   return (
+     <section>
+-      <h2>{count} bookings</h2>
++      <h2>{count} appointments</h2>
+       <Toolbar />
+     </section>
+   );
+diff --git a/src/staff/search-panel.tsx b/src/staff/search-panel.tsx
+--- a/src/staff/search-panel.tsx
++++ b/src/staff/search-panel.tsx
+@@ -18,7 +18,7 @@ export function SearchPanel() {
+   return (
+     <section>
+-      <h2>{count} bookings</h2>
++      <h2>{count} appointments</h2>
+       <Toolbar />
+     </section>
+   );
+diff --git a/src/staff/patient-card.tsx b/src/staff/patient-card.tsx
+--- a/src/staff/patient-card.tsx
++++ b/src/staff/patient-card.tsx
+@@ -21,7 +21,7 @@ export function PatientCard() {
+   return (
+     <section>
+-      <h2>{count} bookings</h2>
++      <h2>{count} appointments</h2>
+       <Toolbar />
+     </section>
+   );
+diff --git a/src/appointments/cancel.ts b/src/appointments/cancel.ts
+deleted file mode 100644
+--- a/src/appointments/cancel.ts
++++ /dev/null
+@@ -1,19 +0,0 @@
+-import { AppError } from '../shared/app-error.ts';
+-import type { Appointments } from './ports.ts';
+-import type { Staff } from '../staff/session.ts';
+-
+-/** FR-05: the front desk cancels at any time, for its own clinic. */
+-export async function cancelAsStaff(appointments: Appointments, staff: Staff, id: number, now: Date) {
+-  const appointment = await appointments.find(id);
+-  if (!appointment) throw new AppError('not_found');
+-  if (appointment.clinicId !== staff.clinicId) throw new AppError('forbidden');
+-  if (appointment.status === 'cancelled') return appointment;
+-  const cancelled = { ...appointment, status: 'cancelled' as const, cancelledAt: now, cancelledBy: 'staff' as const };
+-  await appointments.save(cancelled);
+-  return cancelled;
+-}
+diff --git a/src/appointments/move.ts b/src/appointments/move.ts
+deleted file mode 100644
+--- a/src/appointments/move.ts
++++ /dev/null
+@@ -1,17 +0,0 @@
+-import { AppError } from '../shared/app-error.ts';
+-import type { Appointments } from './ports.ts';
+-import type { Staff } from '../staff/session.ts';
+-
+-/** FR-05: the front desk moves at any time, for its own clinic. */
+-export async function moveAsStaff(appointments: Appointments, staff: Staff, id: number, slotStart: Date) {
+-  const appointment = await appointments.find(id);
+-  if (!appointment) throw new AppError('not_found');
+-  if (appointment.clinicId !== staff.clinicId) throw new AppError('forbidden');
+-  return appointments.moveUnderLock(appointment, slotStart);
+-}
+diff --git a/src/appointments/appointment-service.ts b/src/appointments/appointment-service.ts
+new file mode 100644
+--- /dev/null
++++ b/src/appointments/appointment-service.ts
+@@ -0,0 +1,38 @@
++import { AppError } from '../shared/app-error.ts';
++import type { Appointment, Appointments } from './ports.ts';
++import type { Staff } from '../staff/session.ts';
++
++/** Moving and cancelling, for the staff screens. */
++export class AppointmentService {
++  readonly #appointments: Appointments;
++
++  constructor(appointments: Appointments) {
++    this.#appointments = appointments;
++  }
++
++  async move(staff: Staff, id: number, slotStart: Date): Promise<Appointment> {
++    const appointment = await this.#load(id);
++    if (appointment.clinicId !== staff.clinicId) throw new AppError('forbidden');
++    return this.#appointments.moveUnderLock(appointment, slotStart);
++  }
++
++  async cancel(staff: Staff, id: number, now: Date): Promise<Appointment> {
++    const appointment = await this.#load(id);
++    if (appointment.status === 'cancelled') return appointment;
++    const cancelled = { ...appointment, status: 'cancelled' as const, cancelledAt: now, cancelledBy: 'staff' as const };
++    await this.#appointments.save(cancelled);
++    return cancelled;
++  }
++
++  async #load(id: number): Promise<Appointment> {
++    const appointment = await this.#appointments.find(id);
++    if (!appointment) throw new AppError('not_found');
++    return appointment;
++  }
++}
+diff --git a/src/staff/move-dialog.tsx b/src/staff/move-dialog.tsx
+--- a/src/staff/move-dialog.tsx
++++ b/src/staff/move-dialog.tsx
+@@ -20,7 +20,7 @@ export function MoveDialog() {
+     <Dialog>
+       <Close />
+-      <p>This booking belongs to {name}.</p>
++      <p>This appointment belongs to {name}.</p>
+       <Buttons />
+     </Dialog>
+   );
+diff --git a/src/staff/cancel-dialog.tsx b/src/staff/cancel-dialog.tsx
+--- a/src/staff/cancel-dialog.tsx
++++ b/src/staff/cancel-dialog.tsx
+@@ -25,7 +25,7 @@ export function CancelDialog() {
+     <Dialog>
+       <Close />
+-      <p>This booking belongs to {name}.</p>
++      <p>This appointment belongs to {name}.</p>
+       <Buttons />
+     </Dialog>
+   );
+diff --git a/src/staff/report-page.tsx b/src/staff/report-page.tsx
+--- a/src/staff/report-page.tsx
++++ b/src/staff/report-page.tsx
+@@ -30,7 +30,7 @@ export function ReportPage() {
+     <Dialog>
+       <Close />
+-      <p>This booking belongs to {name}.</p>
++      <p>This appointment belongs to {name}.</p>
+       <Buttons />
+     </Dialog>
+   );
+diff --git a/src/staff/settings-page.tsx b/src/staff/settings-page.tsx
+--- a/src/staff/settings-page.tsx
++++ b/src/staff/settings-page.tsx
+@@ -35,7 +35,7 @@ export function SettingsPage() {
+     <Dialog>
+       <Close />
+-      <p>This booking belongs to {name}.</p>
++      <p>This appointment belongs to {name}.</p>
+       <Buttons />
+     </Dialog>
+   );
+diff --git a/src/http/staff-routes.ts b/src/http/staff-routes.ts
+--- a/src/http/staff-routes.ts
++++ b/src/http/staff-routes.ts
+@@ -4,14 +4,14 @@
+-import { cancelAsStaff } from '../appointments/cancel.ts';
+-import { moveAsStaff } from '../appointments/move.ts';
++import { AppointmentService } from '../appointments/appointment-service.ts';
+ 
+ export function staffRoutes(app: App, { appointments, now }: Dependencies) {
++  const service = new AppointmentService(appointments);
+   app.patch('/v1/staff/appointments/:id', async (request) =>
+-    moveAsStaff(appointments, request.staff, idOf(request), slotOf(request)),
++    service.move(request.staff, idOf(request), slotOf(request)),
+   );
+   app.delete('/v1/staff/appointments/:id', async (request) =>
+-    cancelAsStaff(appointments, request.staff, idOf(request), now()),
++    service.cancel(request.staff, idOf(request), now()),
+   );
+ }
+diff --git a/test/appointments.test.ts b/test/appointments.test.ts
+--- a/test/appointments.test.ts
++++ b/test/appointments.test.ts
+@@ -2,43 +2,33 @@ import { expect, it } from 'vitest';
+-import { cancelAsStaff } from '../src/appointments/cancel.ts';
+-import { moveAsStaff } from '../src/appointments/move.ts';
++import { AppointmentService } from '../src/appointments/appointment-service.ts';
+ import { InMemoryAppointments, staffOf } from './support.ts';
+ 
+ it('AT-10 the front desk moves an appointment of its clinic', async () => {
+-  const moved = await moveAsStaff(appointments, staffOf(1), 7, nine);
++  const moved = await service.move(staffOf(1), 7, nine);
+   expect(moved.slotStart).toEqual(nine);
+ });
+ 
+ it('AT-11 nobody moves an appointment of another clinic', async () => {
+-  await expect(moveAsStaff(appointments, staffOf(2), 7, nine)).rejects.toMatchObject({ code: 'forbidden' });
++  await expect(service.move(staffOf(2), 7, nine)).rejects.toMatchObject({ code: 'forbidden' });
+ });
+ 
+ it('AT-12 cancelling twice changes nothing', async () => {
+-  await cancelAsStaff(appointments, staffOf(1), 7, now);
+-  const again = await cancelAsStaff(appointments, staffOf(1), 7, later);
++  await service.cancel(staffOf(1), 7, now);
++  const again = await service.cancel(staffOf(1), 7, later);
+   expect(again.cancelledAt).toEqual(now);
+ });
+ 
+-it('AT-13 nobody cancels an appointment of another clinic', async () => {
+-  await expect(cancelAsStaff(appointments, staffOf(2), 7, now)).rejects.toMatchObject({ code: 'forbidden' });
+-});

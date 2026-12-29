@@ -1,6 +1,6 @@
 # The skills
 
-One skill holds the method, sixteen are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
+One skill holds the method, eighteen are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
 
 Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:uasa-review` with the Claude Code plugin, `$uasa` and a choice from the list in Codex.
 
@@ -11,6 +11,7 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 | one technical question | an answer that holds | [uasa-decide](#uasa-decide) |
 | an approved design | schema and API as files | [uasa-contracts](#uasa-contracts) |
 | an approved design | code | [uasa-build](#uasa-build) |
+| a finished change | that somebody can review it well and quickly | [uasa-handover](#uasa-handover) |
 | code or a design | to know what is wrong with it | [uasa-review](#uasa-review) |
 | code and its design | to know whether they still agree | [uasa-drift](#uasa-drift) |
 | a new wish for something existing | to know what it costs | [uasa-change](#uasa-change) |
@@ -20,11 +21,12 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 | code everybody avoids | the same behaviour, easier to change | [uasa-refactor](#uasa-refactor) |
 | code without a net | tests that notice something | [uasa-test](#uasa-test) |
 | a running application | to know that the important ways work | [uasa-e2e](#uasa-e2e) |
+| software that runs, or no longer runs | to release, watch or repair it | [uasa-ops](#uasa-ops) |
 | something hard to explain | a picture | [uasa-diagram](#uasa-diagram) |
 | an idea with AI, or an AI that errs | a feature one can trust | [uasa-ai](#uasa-ai) |
 | a project and some time | to know what is worth doing | [uasa-radar](#uasa-radar) |
 
-**Close neighbours.** `uasa-build` follows an approved blueprint, `uasa-feature` works without one. `uasa-decide` answers *whether*, `uasa-stack` does it. `uasa-refactor` keeps the behaviour, `uasa-change` is about a new one. `uasa-review` asks what is wrong, `uasa-drift` whether it is what was promised, `uasa-map` what it is.
+**Close neighbours.** `uasa-build` follows an approved blueprint, `uasa-feature` works without one. `uasa-decide` answers *whether*, `uasa-stack` does it. `uasa-refactor` keeps the behaviour, `uasa-change` is about a new one. `uasa-review` asks what is wrong, `uasa-drift` whether it is what was promised, `uasa-map` what it is. `uasa-handover` finds no faults for you: it shows the person who reviews where to look.
 
 ## uasa
 
@@ -77,6 +79,15 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 - Each finding has a place, a case in which it goes wrong, and a fix. Taste is left out.
 - Best done by a fresh agent. If you allow subagents, it uses one.
 - Changes nothing unless you ask.
+
+## uasa-handover
+
+**Prepares a finished change for the person who has to answer for it.** Above all for code that an agent wrote.
+
+- Say: "Write the pull request description.", "Prepare this for review.", "What should Marta look at first?"
+- Leaves behind: one page with at most three places to look at first, the behaviour before and now, the proof from this run, what was not run, and how to take it back.
+- A tool ranks the files by signs of risk, see [tools](tools.md#change-riskmjs). The agent opens each place and adds what no tool can see.
+- Never approves its own work, and publishes nothing unless you ask.
 
 ## uasa-drift
 
@@ -140,6 +151,14 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 
 - Say: "Test the checkout in the browser.", "Does it work on a phone?", "The Playwright tests fail at random."
 - Goes through the journey by hand first. Never against production.
+
+## uasa-ops
+
+**Releases, watches and repairs software that runs.** For an outage it starts at once; for a release it asks what happens if it goes wrong.
+
+- Say: "Production is down.", "Why is it slow since Monday?", "Are we ready to go live?", "Write up what happened yesterday."
+- Leaves behind: during an outage short messages with what is seen, what is concluded and who decides; afterwards a report with the cause as a chain, the explanations that were ruled out, and few measures.
+- On the live system it only reads. Every step that changes it needs the exact command, the way back and your yes.
 
 ## uasa-diagram
 

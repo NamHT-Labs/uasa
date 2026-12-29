@@ -3,7 +3,7 @@ name: uasa-stack
 description: Use when a technology has to be added, replaced or upgraded in an existing project - database, ORM, login, payment, queue, cache, search, mail, file storage, observability, Docker, CI, a framework or language version - or when a library is outdated or no longer maintained. Not for the question whether to use it at all.
 license: MIT
 metadata:
-  version: "1.4.1"
+  version: "1.5.0"
   requires: uasa
 ---
 

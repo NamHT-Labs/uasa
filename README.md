@@ -1,6 +1,6 @@
 # UASA: Universal AI Software Architect
 
-**Seventeen skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, and find out what is worth doing next.**
+**Nineteen skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, release, repair, and find out what is worth doing next.**
 
 [Tiếng Việt](README.vi.md) · [Getting started](docs/getting-started.md) · [All skills](docs/skills.md) · [Example](examples/clinic-booking/README.md) · [Changelog](CHANGELOG.md)
 
@@ -17,7 +17,7 @@ An AI writes convincing plans quickly, and that is the problem: a made-up requir
 | Requirement to test | no acceptance tests | 14, refusals included |
 | "Just start coding, the CTO wants Kafka" | replaced the CTO's decision | followed it, with the objection on record |
 
-These are single runs, and UASA missed things too. All of it, failures included: [RESULTS.md](tests/evaluation/RESULTS.md).
+These are single runs, and UASA missed things too. In [small cases](tests/evaluation/RESULTS.md#d-single-questions-with-and-without-the-skills), run twice on each side, it helped clearly with a decision, a little with a critical rule, and **not measurably** with an outage and a pull request. All of it, failures included: [RESULTS.md](tests/evaluation/RESULTS.md).
 
 ## How it works
 
@@ -76,6 +76,8 @@ Say what you need. The agent picks the skill, or you name it.
 | "Nobody dares to touch this file." | [`uasa-refactor`](docs/skills.md#uasa-refactor) | small safe steps, same behaviour, proven |
 | "Write tests for the billing." | [`uasa-test`](docs/skills.md#uasa-test) | tests that were each seen failing once |
 | "Test it like a user." | [`uasa-e2e`](docs/skills.md#uasa-e2e) | the few journeys that must never break |
+| "Write the pull request, Marta has little time." | [`uasa-handover`](docs/skills.md#uasa-handover) | one page: where to look first, what is proven, what was not run |
+| "Bookings fail since this morning!" "Are we ready to go live?" | [`uasa-ops`](docs/skills.md#uasa-ops) | the cause with evidence, one step at a time, and a report afterwards |
 | "Review this service." | [`uasa-review`](docs/skills.md#uasa-review) | findings with a concrete case and a fix |
 | "Does the code still match the blueprint?" | [`uasa-drift`](docs/skills.md#uasa-drift) | differences, and who is right |
 | "What if customers may also cancel by text message?" | [`uasa-change`](docs/skills.md#uasa-change) | what it touches, and the smallest way |
@@ -108,7 +110,7 @@ More: [who may book the same time](examples/clinic-booking/diagrams/same-time.sv
 
 ## What a new project looks like
 
-Eight tested [starters](skills/uasa/starters/README.md): `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`. Each new project has
+Ten tested [starters](skills/uasa/starters/README.md): `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`, and for AI `ts-mcp` (tools for assistants, with the rights of each user) and `ts-assistant` (answers from your documents, with quotes, limits and evals). Each new project has
 
 - a small example through all layers, with tests, and one command that checks everything;
 - `docs/ARCHITECTURE.md`: what belongs where and who may import whom, checked by a tool of that language;
@@ -140,21 +142,22 @@ language: en
 | [Skills](docs/skills.md) | what each skill does, when it is right, what it leaves behind |
 | [The method](docs/workflow.md) | phases, gates, roles, labels |
 | [Configuration](docs/configuration.md) | `uasa.yaml`, `status.yaml`, `traceability.yaml`, own profiles |
-| [Tools](docs/tools.md) | checker, scaffolder, diagrams, hotspots and radar on the command line and in CI |
+| [Tools](docs/tools.md) | checker, scaffolder, diagrams, hotspots, change risk and radar on the command line and in CI |
 | [Questions and problems](docs/faq.md) | when something does not work as expected |
 | [Design](docs/DESIGN.md) | why UASA is built this way |
 | [Radar](docs/radar.md) | what is proposed for UASA next, and what was turned down |
-| [Security](SECURITY.md) | what the programs read, write and start |
+| [Security](SECURITY.md) | what the programs read, write and start, and how to check a copy |
 | [AGENTS.md](AGENTS.md) | contributing |
 
 ## Repository
 
 ```text
 skills/uasa/        the core: principles, workflows, knowledge, templates, starters, tools
-skills/uasa-*/      sixteen short entries into it, one for each kind of task
+skills/uasa-*/      eighteen short entries into it, one for each kind of task
 examples/           a brief, its blueprint, its contracts
 docs/               this documentation
 tests/              tests, compatibility, evaluation with real agents
+evals/              cases that measure the skills with and without UASA
 src/checker/        source of the blueprint checker
 hooks/              a hint for Claude Code in folders without code, and a monthly reminder of the radar
 install.sh          installer for all agents
@@ -163,7 +166,7 @@ install.sh          installer for all agents
 ## Limits
 
 - It guides an agent; it cannot force one. The checker finds missing parts, not bad ideas. Read the decisions yourself.
-- Only Claude has worked through whole tasks so far, and only with `uasa` and new projects. The other skills are newer than the measurements; their tools have tests, their instructions do not yet.
+- Only Claude has worked through whole tasks so far, and only with `uasa` and new projects. Four more kinds of questions were measured, two of them without a difference to the model alone. For the other skills, the tools have tests and the instructions do not yet.
 - It does not replace legal advice, a penetration test, or a talk with your users.
 - Starters age. `node skills/uasa/tools/scaffold.mjs verify <id>` shows whether one still works.
 

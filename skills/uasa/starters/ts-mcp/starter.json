@@ -1,0 +1,75 @@
+{
+  "title": "TypeScript MCP server",
+  "type": "mcp",
+  "language": "typescript",
+  "stack": ["Node.js 24", "TypeScript 6", "Model Context Protocol SDK 2", "Zod 4", "jose", "Vitest", "ESLint", "npm"],
+  "pattern": "Feature modules with ports and adapters, tools at the edge",
+  "whenToUse": "assistants such as Claude, ChatGPT or an editor should read or change data of your application, with the rights of the person who uses them.",
+  "whenNotToUse": "only your own program calls it. Then an ordinary API is simpler. For files and commands on one machine, a command line tool is enough: agents can call it as well.",
+  "requires": ["node", "npm"],
+  "bases": ["_shared", "_hexagonal"],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(src|test|scripts)/.*\\.ts$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "npx --no eslint {file}"
+  },
+  "protected": [
+    { "pattern": "^package-lock\\.json$", "reason": "Change dependencies with npm install or npm uninstall." },
+    { "pattern": "^dist/", "reason": "This folder is build output." }
+  ],
+  "probes": [
+    {
+      "path": "src/modules/tasks/domain/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../infrastructure/in-memory-task-repository.ts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/tasks/application/probe.ts",
+      "content": "export { McpServer } from '@modelcontextprotocol/server';\n",
+      "expect": "Application code knows ports"
+    },
+    {
+      "path": "src/modules/tasks/mcp/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../infrastructure/in-memory-task-repository.ts';\n",
+      "expect": "Tools call the application layer"
+    },
+    {
+      "path": "src/modules/tasks/mcp/probe.ts",
+      "content": "import { z } from 'zod';\n\nexport const input = z.object({ id: z.string(), owner: z.string() });\n",
+      "expect": "Who is asking comes from the token"
+    },
+    {
+      "path": "src/modules/tasks/mcp/probe.ts",
+      "content": "import type { McpServer } from '@modelcontextprotocol/server';\n\nexport const register = (server: McpServer) =>\n  server.registerTool('open', { description: 'Open to all' }, () => ({ content: [] }));\n",
+      "expect": "Every tool names the scope"
+    },
+    {
+      "path": "src/modules/tasks/infrastructure/probe.ts",
+      "content": "export { taskView } from '../mcp/task.schemas.ts';\n",
+      "expect": "Adapters do not know the protocol"
+    },
+    {
+      "path": "src/modules/probe/domain/probe.ts",
+      "content": "export { completeTask } from '../../tasks/domain/task.ts';\n",
+      "expect": "Use another module only through its index.ts"
+    },
+    {
+      "path": "src/modules/probe/index.ts",
+      "content": "export { completeTask } from '../tasks/domain/task.ts';\n",
+      "expect": "Use a module only through its index.ts"
+    },
+    {
+      "path": "src/shared/probe.ts",
+      "content": "export { registerTaskTools } from '../modules/tasks/index.ts';\n",
+      "expect": "Shared code does not know the modules"
+    }
+  ]
+}

@@ -20,4 +20,6 @@ Copy the ones the size needs, replace every `{{...}}`, and delete headings that 
 | [integrations.md](integrations.md), [operations.md](operations.md) | the same | full, or when that part is large |
 | [system-map.md](system-map.md) | `docs/system-map.md` | an existing system |
 | [review-report.md](review-report.md) | `reports/2026-01-31-security.md` | phase 8 |
+| [change-note.md](change-note.md) | text for the pull request | a finished change |
+| [incident.md](incident.md) | `reports/2026-01-31-incident.md` | after an outage |
 | [uasa.yaml](uasa.yaml) | `uasa.yaml` in the project | only to change defaults |

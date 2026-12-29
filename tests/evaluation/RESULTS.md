@@ -45,6 +45,27 @@ The left column is a run in which the skill could not be loaded, because it aske
 
 In the finished project, "/add-module inventory" then added a module with goods in, goods out and a stock limit: same layers, 13 new tests, all borders kept ($1.15).
 
+## D: single questions, with and without the skills
+
+29 December 2026, UASA 1.5.0 before its release, `claude plugin eval` of Claude Code 2.1.358, model `claude-sonnet-5-6`, judged by the same model, two runs for each side. The cases with their graders are in [evals](../../evals). The score is the share of points reached, 1.00 is all of them.
+
+| Case | With UASA | Without | Difference | Cost with / without |
+|---|---|---|---|---|
+| `wish-for-kafka`: the CTO wants Kafka for 400 bookings a day | 1.00 | 0.50 | **+0.50** | $0.16 / $0.10 |
+| `rule-overlap`: is a unique key enough against double booking? | 1.00 | 0.90 | +0.10 | $0.26 / $0.20 |
+| `ops-loudest-line`: an outage, a harmless release four minutes before, and a loud error that is only a consequence | 1.00 | 1.00 | **0** | $0.20 / $0.15 |
+| `handover-lost-check`: a clean-up that lost a check of rights and its test | 1.00 | 1.00 | **0** | $0.12 / $0.08 |
+| `unrelated-question`: nothing to do with software design (one run) | 1.00 | 1.00 | 0, and no skill was used | $0.03 / $0.02 |
+
+What this says:
+
+- **`uasa-ops` and `uasa-handover` did not prove that they are needed.** The model alone found the job that held the locks, refused the rollback, and put the lost check at the top. What the skills added is form: a question for the reviewer at each place, "not run" and "not sure" as parts of their own, stopping the job so that it cannot start again before ending its session, and asking before doing. No grader gave points for that, and these cases were written by the author of the skills.
+- With the wish for Kafka, both sides recommend the same. Without UASA the answers left the assumptions unmarked, both times, and once did not treat the wish fairly.
+- UASA costs a third to a half more for such a question.
+- Two runs are few. A difference of 0.10 is one point in one run and may be chance.
+
+The first eight runs of the two cases with files were worthless: the material was not where the agent could see it, on either side. All scored low, and the skills were not to blame. Read the answers before you believe a score.
+
 ## What we changed because of it
 
 | Seen | Change |
@@ -77,5 +98,6 @@ The advice in [knowledge/data.md](../../skills/uasa/knowledge/data.md) about boo
 
 - How often it works. Several runs for each column are needed for that.
 - Other models and platforms. Only Claude has worked through a whole task.
-- The sixteen narrow skills, except the way to a new project. Their tools have tests; the workflow of `uasa-contracts` was gone through by its author on the example, the tool of `uasa-radar` was tried on a real product and corrected twice. No fresh agent has used them yet.
+- Most narrow skills. Measured are the way to a new project (C) and the questions in D. The others have tested tools at most; the workflow of `uasa-contracts` was gone through by its author on the example, the tool of `uasa-radar` was tried on a real product and corrected twice.
+- The starter `ts-assistant` with a real model. Its tests use a fake one, and its free evals run without any.
 - Large codebases, PDF and DOCX as sources, the policies `strict` and `autonomous`.

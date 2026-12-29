@@ -28,4 +28,4 @@ Never let the code and the blueprint disagree without a note.
 
 ## At the end of a milestone
 
-Run [08-verification.md](08-verification.md) for what changed. Show the user what they can try. Set G4 to `waiting` unless the policy is `autonomous`. G5 applies always.
+Run [08-verification.md](08-verification.md) for what changed. Show the user what they can try. If a person reviews the code, prepare it with [handover.md](handover.md). Set G4 to `waiting` unless the policy is `autonomous`. G5 applies always.

@@ -1,6 +1,6 @@
 # Tools
 
-Five programs for Node.js 22 or later. They need no packages and no network. What each reads and writes: [SECURITY.md](../SECURITY.md). The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
+Six programs for Node.js 22 or later. They need no packages and no network. What each reads and writes: [SECURITY.md](../SECURITY.md). The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
 
 ## check-blueprint.mjs
 
@@ -15,6 +15,7 @@ node <uasa>/tools/check-blueprint.mjs [project folder] [--code]
 | a component, task, test, record or link that does not exist | `FR-02 names T-07, which is not in the plan` |
 | a case the design does not survive | `data.md:132 the design does not hold: ...` |
 | a yes with a condition (warning) | `holds only under a condition: ... (yes, assuming ...)` |
+| a rule that uses a column no table has (warning) | `data.md uses clinic.cutoff_minutes, but the table clinics has no such column` |
 | code without approval | `The phase is implementation, but gate G3 is "waiting"` |
 | missing parts of a record, placeholders, wrong settings | `decisions/0002-login.md has no part "Options"` |
 
@@ -25,6 +26,13 @@ With `--code` also:
 | a finished requirement nobody tests | `FR-04 counts as finished, but no test file names AT-05` |
 | a module nobody asked for | `src/modules/billing is in the code, but no component of the blueprint is there` |
 | an unknown identifier in the code | `book.ts names FR-77, which is not in the blueprint` |
+| a table, column or allowed value that nobody designed | `clinics.time_zone is in the schema, but not in data.md` |
+| a call or error code that nobody designed | `The error code too_many_requests is in openapi.yaml, but not in api.md` |
+
+What is in the design and not in the code is a warning: it may not be built yet. For the last two rows it reads
+
+- **tables** from the `.sql` files of the project, in the order of their names, with everything that `ALTER TABLE` changed later; ways back (`*.down.sql`, `-- +goose Down`) do not count. Schemas written in another language, as in Rails or Alembic, are not read: it says so. `id`, `created_at` and `updated_at` need no mention;
+- **calls** from files such as `openapi.yaml` or `openapi.json`, with the codes that the schema of the error lists. It does not read routes from code: export the contract first. Addresses for operators (`/health`, `/metrics`) need no mention.
 
 Exit code 0: nothing to fix, warnings are possible. 1: something to fix. 2: wrong use. It cannot read quotes in PDF and DOCX and says so. It proves that the parts fit together, not that the design is good.
 
@@ -67,6 +75,24 @@ node <uasa>/tools/hotspots.mjs [project folder] [--since "12 months ago"] [--lim
 ```
 
 Files that change often and are complicated, and files in different folders that are always changed together. The number for complexity counts branches and how deeply they are nested; it is rough and works for any language. "A test by name" only looks whether a test file has a similar name.
+
+## change-risk.mjs
+
+```sh
+node <uasa>/tools/change-risk.mjs [project folder] [--base main] [--json]
+```
+
+Where should a reviewer look first? It compares with the main branch, including what is not committed yet, and ranks the files:
+
+```text
+Read first
+  1. `src/bookings/cancel.ts` (+1 -2)
+       line 2: a check was here and is gone
+  2. `test/cancel.test.ts` (+0 -1)
+       1 tests fewer than before
+```
+
+Signs are: rights, stored data, money and pipelines by the name of the file; removed checks and locks; fewer tests or assertions; checks that are switched off; queries put together from pieces; errors that disappear; something that looks like a secret; new addresses outside. Files written by tools are listed apart. It knows no meaning: most signs turn out to be fine, and a quiet file can hold the fault.
 
 ## radar.mjs
 

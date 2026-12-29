@@ -1,0 +1,7 @@
+--- a/src/reminders/message.ts
++++ b/src/reminders/message.ts
+@@ -3,5 +3,5 @@ export function reminderText(appointment: Appointment, clinic: Clinic): string {
+   const time = formatTime(appointment.slotStart, clinic.timeZone);
+-  return `Appointment tomorrow ${time} at ${clinic.name}.`;
++  return `We look forward to seeing you tomorrow at ${time} at ${clinic.name}. To change it, please call us.`;
+ }

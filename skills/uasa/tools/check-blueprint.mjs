@@ -1020,7 +1020,7 @@ var require_foldFlowLines = __commonJS({
         else
           end = lineWidth - indentAtStart;
       }
-      let split = void 0;
+      let split2 = void 0;
       let prev = void 0;
       let overflow = false;
       let i = -1;
@@ -1053,18 +1053,18 @@ var require_foldFlowLines = __commonJS({
           if (mode === FOLD_BLOCK)
             i = consumeMoreIndentedLines(text, i, indent.length);
           end = i + indent.length + endStep;
-          split = void 0;
+          split2 = void 0;
         } else {
           if (ch === " " && prev && prev !== " " && prev !== "\n" && prev !== "	") {
             const next = text[i + 1];
             if (next && next !== " " && next !== "\n" && next !== "	")
-              split = i;
+              split2 = i;
           }
           if (i >= end) {
-            if (split) {
-              folds.push(split);
-              end = split + endStep;
-              split = void 0;
+            if (split2) {
+              folds.push(split2);
+              end = split2 + endStep;
+              split2 = void 0;
             } else if (mode === FOLD_QUOTED) {
               while (prev === " " || prev === "	") {
                 prev = ch;
@@ -1077,7 +1077,7 @@ var require_foldFlowLines = __commonJS({
               folds.push(j);
               escapedFolds[j] = true;
               end = j + endStep;
-              split = void 0;
+              split2 = void 0;
             } else {
               overflow = true;
             }
@@ -4611,13 +4611,13 @@ var require_resolve_block_scalar = __commonJS({
       return { mode, indent, chomp, comment, length };
     }
     function splitLines(source) {
-      const split = source.split(/\n( *)/);
-      const first = split[0];
+      const split2 = source.split(/\n( *)/);
+      const first = split2[0];
       const m = first.match(/^( *)/);
       const line0 = m?.[1] ? [m[1], first.slice(m[1].length)] : ["", first];
       const lines = [line0];
-      for (let i = 1; i < split.length; i += 2)
-        lines.push([split[i], split[i + 1]]);
+      for (let i = 1; i < split2.length; i += 2)
+        lines.push([split2[i], split2[i + 1]]);
       return lines;
     }
     exports.resolveBlockScalar = resolveBlockScalar;
@@ -7266,7 +7266,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse3(src, reviver, options) {
+    function parse4(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -7307,7 +7307,7 @@ var require_public_api = __commonJS({
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
-    exports.parse = parse3;
+    exports.parse = parse4;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
     exports.stringify = stringify;
@@ -11232,7 +11232,7 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse3(serialize(uri, options), options);
+        parse4(serialize(uri, options), options);
       }
       return uri;
     }
@@ -11275,8 +11275,8 @@ var require_fast_uri = __commonJS({
     function resolveComponent(base, relative2, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse3(serialize(base, options), options);
-        relative2 = parse3(serialize(relative2, options), options);
+        base = parse4(serialize(base, options), options);
+        relative2 = parse4(serialize(relative2, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative2.scheme) {
@@ -11594,7 +11594,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
-    function parse3(uri, opts) {
+    function parse4(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -11631,7 +11631,7 @@ var require_fast_uri = __commonJS({
       resolveComponent,
       equal,
       serialize,
-      parse: parse3
+      parse: parse4
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -14905,37 +14905,437 @@ var require__ = __commonJS({
 import { resolve as resolve2 } from "node:path";
 
 // src/checker/check-code.mjs
-var import_yaml = __toESM(require_dist(), 1);
+var import_yaml2 = __toESM(require_dist(), 1);
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, extname, join, posix } from "node:path";
+import { basename, dirname, extname, join, posix as posix2 } from "node:path";
+
+// src/checker/contracts.mjs
+var import_yaml = __toESM(require_dist(), 1);
+import { posix } from "node:path";
+
+// src/checker/markdown.mjs
+var cells = (row) => row.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+var codeSpans = (text) => [...text.matchAll(/`([^`\n]+)`/g)].map(([, span]) => span.trim());
+function sections(markdown) {
+  const found = [{ heading: "", lines: [] }];
+  let fence = false;
+  for (const line of markdown.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    else if (!fence && /^#+\s/.test(line)) found.push({ heading: line.replace(/^#+/, "").trim(), lines: [] });
+    else if (!fence) found.at(-1).lines.push(line);
+  }
+  return found;
+}
+function rowsUnder(lines, heading) {
+  const rows = [];
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!lines[i].includes("|") || !/^[\s|:-]*-[\s|:-]*$/.test(lines[i + 1])) continue;
+    const wanted = heading.test(cells(lines[i])[0]);
+    for (i += 2; i < lines.length && lines[i].includes("|"); i++) if (wanted) rows.push(cells(lines[i]));
+  }
+  return rows;
+}
+
+// src/checker/sql.mjs
+function tokenize(sql) {
+  const tokens = [];
+  const after = (mark, from) => sql.indexOf(mark, from) < 0 ? sql.length : sql.indexOf(mark, from) + mark.length;
+  const word = /[\p{L}\p{N}_$]+/uy;
+  const dollar = /\$(?:[A-Za-z_]\w*)?\$/y;
+  let startOfLine = true;
+  for (let i = 0; i < sql.length; ) {
+    const char = sql[i];
+    if (/\s/.test(char)) {
+      startOfLine ||= char === "\n";
+      i++;
+      continue;
+    }
+    if (sql.startsWith("--", i) || char === "#" && startOfLine) {
+      i = after("\n", i);
+      startOfLine = true;
+      continue;
+    }
+    startOfLine = false;
+    word.lastIndex = dollar.lastIndex = i;
+    if (sql.startsWith("/*", i)) i = after("*/", i + 2);
+    else if (`'"\``.includes(char)) {
+      const isBackslash = sql.startsWith(`'\\'`, i);
+      let end = i + 1;
+      while (end < sql.length && sql[end] !== char) end += sql[end] === "\\" && !isBackslash ? 2 : 1;
+      tokens.push({ kind: char === "'" ? "text" : "name", value: sql.slice(i + 1, end) });
+      i = end + 1;
+    } else if (dollar.test(sql)) i = after(sql.slice(i, dollar.lastIndex), dollar.lastIndex);
+    else if (word.test(sql)) {
+      tokens.push({ kind: "word", value: sql.slice(i, word.lastIndex) });
+      i = word.lastIndex;
+    } else {
+      tokens.push({ kind: "sign", value: char });
+      i++;
+    }
+  }
+  return tokens;
+}
+var isWord = (token, ...words) => token?.kind === "word" && words.includes(token.value.toLowerCase());
+var isSign = (token, sign) => token?.kind === "sign" && token.value === sign;
+function split(tokens, sign) {
+  const parts = [[]];
+  let depth = 0;
+  for (const token of tokens) {
+    if (isSign(token, "(")) depth++;
+    if (isSign(token, ")")) depth--;
+    if (depth === 0 && isSign(token, sign)) parts.push([]);
+    else parts.at(-1).push(token);
+  }
+  return parts.filter((part) => part.length > 0);
+}
+function bracket(tokens, open) {
+  let depth = 0;
+  for (let i = open; i < tokens.length; i++) {
+    if (isSign(tokens[i], "(")) depth++;
+    if (isSign(tokens[i], ")") && --depth === 0) return tokens.slice(open + 1, i);
+  }
+  return tokens.slice(open + 1);
+}
+var texts = (tokens) => tokens.filter(({ kind }) => kind === "text").map(({ value }) => value);
+function reader(tokens) {
+  let at = 0;
+  return {
+    peek: () => tokens[at],
+    rest: () => tokens.slice(at),
+    skip: (...words) => {
+      while (isWord(tokens[at], ...words)) at++;
+    },
+    /** A name without its schema: public.doctors is doctors. */
+    name: () => {
+      let value = tokens[at++]?.value ?? "";
+      while (isSign(tokens[at], ".")) {
+        value = tokens[at + 1]?.value ?? "";
+        at += 2;
+      }
+      return value.toLowerCase();
+    }
+  };
+}
+function isConstraint(item) {
+  const [first, second] = item;
+  if (isWord(first, "primary", "unique", "constraint", "foreign", "check", "like")) return true;
+  if (isWord(first, "exclude")) return isWord(second, "using") || isSign(second, "(");
+  if (isWord(first, "period")) return isWord(second, "for");
+  if (!isWord(first, "key", "index", "fulltext", "spatial")) return false;
+  const inside = item[item.findIndex((token) => isSign(token, "(")) + 1];
+  return item.some((token) => isSign(token, "(")) && inside?.kind !== "text" && !/^\d/.test(inside?.value ?? "");
+}
+function schemaAfter(files) {
+  const tables = /* @__PURE__ */ new Map();
+  const types = /* @__PURE__ */ new Map();
+  const applyChecks = (columns, item) => {
+    item.forEach((token, i) => {
+      if (!isWord(token, "check")) return;
+      let at = i + 1;
+      while (isSign(item[at], "(")) at++;
+      if (!isWord(item[at + 1], "in") || !isSign(item[at + 2], "(")) return;
+      const list = bracket(item, at + 2);
+      const column = columns.get(item[at].value.toLowerCase());
+      if (column && isSign(item[at + 2 + list.length + 2], ")")) column.values = new Set(texts(list));
+    });
+  };
+  const addColumn = (columns, item) => {
+    const read = reader(item);
+    const name = read.name();
+    const [type, next] = read.rest();
+    columns.set(name, { type: read.name(), values: isWord(type, "enum") && isSign(next, "(") ? new Set(texts(bracket(read.rest(), 0))) : null });
+    applyChecks(columns, item);
+  };
+  const addItems = (columns, items) => {
+    for (const item of items) if (!isConstraint(item)) addColumn(columns, item);
+    for (const item of items) if (isConstraint(item)) applyChecks(columns, item);
+  };
+  function create(read) {
+    if (isWord(read.peek(), "temp", "temporary")) return;
+    read.skip("unlogged", "global", "local");
+    if (isWord(read.peek(), "temp", "temporary")) return;
+    if (isWord(read.peek(), "type")) {
+      read.skip("type");
+      const name2 = read.name();
+      const values = texts(read.rest());
+      if (read.rest().some((token) => isWord(token, "enum"))) types.set(name2, new Set(values));
+      return;
+    }
+    if (!isWord(read.peek(), "table")) return;
+    read.skip("table", "if", "not", "exists");
+    const name = read.name();
+    if (!isSign(read.peek(), "(")) return;
+    const columns = /* @__PURE__ */ new Map();
+    addItems(columns, split(bracket(read.rest(), 0), ","));
+    tables.set(name, columns);
+  }
+  function alter(read) {
+    if (isWord(read.peek(), "type")) {
+      read.skip("type");
+      const values = types.get(read.name());
+      if (isWord(read.peek(), "add")) texts(read.rest()).slice(0, 1).forEach((value) => values?.add(value));
+      return;
+    }
+    if (!isWord(read.peek(), "table")) return;
+    read.skip("table", "if", "exists", "only");
+    const name = read.name();
+    const columns = tables.get(name);
+    if (!columns) return;
+    for (const [verb, ...item] of split(read.rest(), ",")) {
+      const part = reader(item);
+      if (isWord(verb, "add")) {
+        if (isConstraint(item)) applyChecks(columns, item);
+        else {
+          part.skip("column", "if", "not", "exists");
+          addItems(columns, isSign(part.peek(), "(") ? split(bracket(part.rest(), 0), ",") : [part.rest()]);
+        }
+      } else if (isWord(verb, "modify")) {
+        part.skip("column");
+        addColumn(columns, part.rest());
+      } else if (isWord(verb, "change")) {
+        part.skip("column");
+        columns.delete(part.name());
+        addColumn(columns, part.rest());
+      } else if (isWord(verb, "drop") && !isWord(item[0], "constraint", "index", "key", "primary", "foreign", "check", "partition")) {
+        part.skip("column", "if", "exists");
+        columns.delete(part.name());
+      } else if (isWord(verb, "attach")) {
+        part.skip("partition");
+        tables.delete(part.name());
+      } else if (isWord(verb, "rename") && !isWord(item[0], "constraint", "index", "key")) {
+        if (isWord(item[0], "to", "as") || item.length === 1) {
+          part.skip("to", "as");
+          rename(name, part.name());
+        } else {
+          part.skip("column");
+          const old = part.name();
+          part.skip("to");
+          columns.set(part.name(), columns.get(old));
+          columns.delete(old);
+        }
+      }
+    }
+  }
+  function rename(from, to) {
+    if (!tables.has(from)) return;
+    tables.set(to, tables.get(from));
+    tables.delete(from);
+  }
+  for (const sql of files) {
+    for (const statement of split(tokenize(sql), ";")) {
+      const read = reader(statement);
+      const verb = read.name();
+      if (statement[0].kind !== "word") continue;
+      if (verb === "create") create(read);
+      else if (verb === "alter") alter(read);
+      else if (["drop", "rename"].includes(verb) && isWord(read.peek(), "table")) {
+        read.skip("table", "if", "exists");
+        for (const item of split(read.rest(), ",")) {
+          const part = reader(item);
+          const name = part.name();
+          part.skip("to");
+          if (verb === "drop") tables.delete(name);
+          else rename(name, part.name());
+        }
+      }
+    }
+  }
+  return new Map([...tables].map(([name, columns]) => [name, new Map([...columns].map(([column, { type, values }]) => [column, values ?? types.get(type) ?? null]))]));
+}
+
+// src/checker/contracts.mjs
+var METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
+var WAY_BACK = /[._-]down\.sql$|(^|\/)(down|rollback|undo)\/|(^|\/)U[\d._]+__/i;
+var DOWN_PART = /^--\s*(\+goose|\+migrate|migrate:)\s*down\b/im;
+var ADDED_BY_FRAMEWORKS = /* @__PURE__ */ new Set(["id", "created_at", "updated_at"]);
+var FOR_OPERATORS = /^\/(health|healthz|live|livez|ready|readyz|metrics|docs|openapi)([/.]|$)/;
+var FILE_ENDINGS = new Set("md ts js mjs tsx jsx py rb go java kt php cs sql sh yaml yml json txt csv".split(" "));
+function designedTables(markdown) {
+  const tables = /* @__PURE__ */ new Map();
+  for (const { heading, lines } of sections(markdown)) {
+    const rows = rowsUnder(lines, /^(column|field)s?$/i);
+    if (rows.length === 0) continue;
+    const words = heading.replace(/\(.*$/, "").trim().split(/\s+/);
+    const name = codeSpans(heading)[0] ?? words.find((word) => word.includes("_")) ?? words.join("_");
+    const columns = /* @__PURE__ */ new Map();
+    for (const [cell, ...others] of rows) {
+      const names = cell.split(/[,/]/).map((part) => part.replace(/[`*]/g, "").trim().toLowerCase()).filter((part) => /^[a-z_]\w*$/.test(part));
+      const values = names.length === 1 && /\benum/i.test(others[0]) ? codeSpans(others.join(" ")).filter((span) => /^[\w-]+$/.test(span)) : [];
+      for (const column of names) columns.set(column, values);
+    }
+    for (const [column, values] of columns) {
+      const own = values.filter((value) => !columns.has(value.toLowerCase()));
+      columns.set(column, own.length > 1 ? new Set(own) : null);
+    }
+    const mentioned = new Set(codeSpans(lines.join("\n")).flatMap((span) => span.toLowerCase().match(/\w+/g) ?? []));
+    tables.set(name.toLowerCase().split(".").at(-1), { columns, mentioned });
+  }
+  return tables;
+}
+function unknownColumns(markdown) {
+  const tables = designedTables(markdown);
+  const plurals = (name) => [name, `${name}s`, `${name}es`, name.replace(/y$/, "ies")];
+  const found = /* @__PURE__ */ new Map();
+  for (const { lines } of sections(markdown)) {
+    for (const span of codeSpans(lines.join("\n"))) {
+      for (const [whole, owner, column] of span.toLowerCase().matchAll(/(?<![\w.])([a-z_]\w*)\.([a-z_]\w*)(?![\w.(])/g)) {
+        const name = plurals(owner).find((candidate) => tables.has(candidate));
+        if (!name || FILE_ENDINGS.has(column) || ADDED_BY_FRAMEWORKS.has(column)) continue;
+        const { columns } = tables.get(name);
+        const isValue = [...columns.values()].some((values) => values?.has(column));
+        if (!columns.has(column) && !isValue) found.set(whole, name);
+      }
+    }
+  }
+  return [...found].map(([name, table]) => ({ name, table }));
+}
+function samePath(path) {
+  const parts = path.split("?")[0].split("/").filter(Boolean);
+  return `/${parts.map((part) => /^[:<]/.test(part) ? "{}" : part.startsWith("{") && part.includes("}") ? `{}${part.slice(part.indexOf("}") + 1)}` : part).join("/")}`;
+}
+function designedCalls(markdown) {
+  const calls = /* @__PURE__ */ new Map();
+  const codes = /* @__PURE__ */ new Set();
+  let last = "";
+  for (const { lines } of sections(markdown)) {
+    for (const span of codeSpans(lines.join("\n"))) {
+      const [method, path = ""] = span.split(/\s+/);
+      if (!METHODS.includes(method.toLowerCase())) continue;
+      if (path.startsWith("/")) last = path;
+      else if (!/^(\.\.\.|…)$/.test(path) || !last) continue;
+      calls.set(`${method.toUpperCase()} ${samePath(last)}`, `${method.toUpperCase()} ${last}`);
+    }
+    for (const [cell] of rowsUnder(lines, /^(error )?codes?$/i)) for (const code of codeSpans(cell)) codes.add(code);
+  }
+  return { calls, codes };
+}
+function contractCalls(document) {
+  const base = String(document.servers?.[0]?.url ?? document.basePath ?? "").replace(/^[a-z]+:\/\/[^/]*/i, "");
+  const calls = /* @__PURE__ */ new Map();
+  for (const [path, item] of Object.entries(document.paths ?? {})) {
+    for (const method of METHODS) {
+      if (item?.[method] && !FOR_OPERATORS.test(path)) calls.set(`${method.toUpperCase()} ${samePath(`${base}/${path}`)}`, `${method.toUpperCase()} ${samePath(path)}`);
+    }
+  }
+  const codes = /* @__PURE__ */ new Set();
+  const seen = /* @__PURE__ */ new Set();
+  const waiting = Object.entries(document.components?.schemas ?? document.definitions ?? {}).filter(([name]) => /error|problem/i.test(name)).map(([, schema]) => schema);
+  while (waiting.length > 0) {
+    const node = waiting.pop();
+    if (node === null || typeof node !== "object" || seen.has(node)) continue;
+    seen.add(node);
+    for (const code of [node.properties?.code?.enum ?? node.properties?.code?.const ?? []].flat()) if (typeof code === "string") codes.add(code);
+    waiting.push(...Object.values(node));
+  }
+  return { calls, codes };
+}
+function compareTables(markdown, files) {
+  const errors = [];
+  const warnings = [];
+  const notes = [];
+  const migrations = files.filter(({ path }) => /\.sql$/i.test(path) && !WAY_BACK.test(path)).sort((a, b) => a.path.localeCompare(b.path, "en", { numeric: true }));
+  const schema = schemaAfter(migrations.map(({ text }) => text.split(DOWN_PART)[0]));
+  const design = designedTables(markdown);
+  if (schema.size === 0 || design.size === 0) {
+    notes.push(schema.size === 0 ? "No CREATE TABLE in a .sql file, so tables were not compared" : 'data.md has no table with a column "Column", so the schema was not compared');
+    return { errors, warnings, notes };
+  }
+  for (const [table, columns] of schema) {
+    const wanted = design.get(table);
+    if (!wanted) {
+      errors.push(`The table ${table} is in the schema, but not in data.md`);
+      continue;
+    }
+    for (const [column, values] of columns) {
+      const isKnown = wanted.columns.has(column) || wanted.mentioned.has(column) || ADDED_BY_FRAMEWORKS.has(column);
+      if (!isKnown) errors.push(`${table}.${column} is in the schema, but not in data.md`);
+      const planned = wanted.columns.get(column);
+      if (!planned || !values) continue;
+      for (const value of values) if (!planned.has(value)) errors.push(`${table}.${column} may be "${value}" in the schema, but not in data.md`);
+      for (const value of planned) if (!values.has(value)) warnings.push(`${table}.${column} may be "${value}" in data.md, but not in the schema`);
+    }
+    for (const column of wanted.columns.keys()) if (!columns.has(column)) warnings.push(`${table}.${column} is in data.md, but not in the schema`);
+  }
+  const waiting = [...design.keys()].filter((table) => !schema.has(table));
+  if (waiting.length > 0) notes.push(`Tables of data.md that are not in the schema yet: ${waiting.join(", ")}`);
+  notes.push(`${schema.size} tables compared with data.md`);
+  return { errors, warnings, notes };
+}
+function compareCalls(markdown, files) {
+  const errors = [];
+  const warnings = [];
+  const notes = [];
+  const design = designedCalls(markdown);
+  const built = { calls: /* @__PURE__ */ new Set(), codes: /* @__PURE__ */ new Set() };
+  let compared = 0;
+  for (const { path, text } of files) {
+    let contract;
+    try {
+      contract = (0, import_yaml.parse)(text);
+    } catch (error) {
+      errors.push(`${path} cannot be read: ${error.message.split("\n")[0]}`);
+      continue;
+    }
+    if (!contract?.paths) continue;
+    const { calls, codes } = contractCalls(contract);
+    const pairs = [...calls].map(([full, short]) => ({ full, key: [full, short].find((call) => design.calls.has(call)) }));
+    if (!pairs.some(({ key }) => key)) {
+      notes.push(`${path} has no call in common with api.md and was not compared`);
+      continue;
+    }
+    compared += pairs.length;
+    const name = posix.basename(path);
+    for (const { full, key } of pairs) {
+      if (key) built.calls.add(key);
+      else errors.push(`${full.replaceAll("{}", "{\u2026}")} is in ${name}, but not in api.md`);
+    }
+    for (const code of codes) {
+      built.codes.add(code);
+      if (!design.codes.has(code)) errors.push(`The error code ${code} is in ${name}, but not in api.md`);
+    }
+  }
+  if (compared === 0) {
+    if (notes.length === 0) notes.push("There is no OpenAPI file, so calls were not compared");
+    return { errors, warnings, notes };
+  }
+  for (const [key, call] of design.calls) if (!built.calls.has(key)) warnings.push(`${call} is in api.md, but not in the OpenAPI file`);
+  if (built.codes.size > 0) {
+    for (const code of design.codes) if (!built.codes.has(code)) warnings.push(`The error code ${code} is in api.md, but not in the OpenAPI file`);
+  }
+  notes.push(`${compared} calls compared with api.md`);
+  return { errors, warnings, notes };
+}
+
+// src/checker/check-code.mjs
 var IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|__pycache__)\//;
 var CODE = new Set(".c .cc .cpp .cs .dart .ex .exs .feature .go .java .js .jsx .kt .kts .mjs .cjs .php .py .rb .rs .scala .sql .swift .ts .tsx .vue .svelte".split(" "));
 var IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features)\/|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+var IS_CONTRACT = /^(openapi|swagger)([._-].*)?\.(ya?ml|json)$|[._-](openapi|swagger)\.(ya?ml|json)$/i;
 var MAX_BYTES = 1e6;
-function codeFiles(project, blueprint) {
+function projectFiles(project, blueprint) {
   const git = spawnSync("git", ["ls-files", "-z", "-co", "--exclude-standard"], { cwd: project, encoding: "utf8", maxBuffer: 1 << 27 });
   const walk = (dir) => readdirSync(join(project, dir), { withFileTypes: true }).flatMap((entry) => {
-    const path = posix.join(dir, entry.name);
+    const path = posix2.join(dir, entry.name);
     if (IGNORED.test(`${path}/`)) return [];
     return entry.isDirectory() ? walk(path) : [path];
   });
   const all = git.status === 0 ? git.stdout.split("\0").filter(Boolean) : walk(".");
   return all.filter((path) => {
-    if (path.startsWith(`${blueprint}/`) || IGNORED.test(path) || !CODE.has(extname(path).toLowerCase())) return false;
+    if (path.startsWith(`${blueprint}/`) || IGNORED.test(path)) return false;
+    if (!CODE.has(extname(path).toLowerCase()) && !IS_CONTRACT.test(basename(path))) return false;
     const stat = statSync(join(project, path), { throwIfNoEntry: false });
     return stat?.isFile() && stat.size <= MAX_BYTES;
   });
 }
 function finishedTasks(plan) {
-  const cells2 = (row) => row.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
   const found = [];
   let done = -1;
   for (const line of plan.split("\n")) {
     if (!line.includes("|")) done = -1;
-    else if (cells2(line).some((cell) => /^done\??$/i.test(cell))) done = cells2(line).findIndex((cell) => /^done\??$/i.test(cell));
+    else if (cells(line).some((cell) => /^done\??$/i.test(cell))) done = cells(line).findIndex((cell) => /^done\??$/i.test(cell));
     else if (done >= 0) {
-      const row = cells2(line);
+      const row = cells(line);
       const id = row[0].match(/^\**(T-\d{2,})\**$/)?.[1];
       if (id && row[done] && !/^(-|no|open|\[ \])$/i.test(row[done])) found.push(id);
     }
@@ -14946,12 +15346,13 @@ function checkCode(project) {
   const errors = [];
   const warnings = [];
   const notes = [];
-  const settings = existsSync(join(project, "uasa.yaml")) ? (0, import_yaml.parse)(readFileSync(join(project, "uasa.yaml"), "utf8")) : {};
+  const settings = existsSync(join(project, "uasa.yaml")) ? (0, import_yaml2.parse)(readFileSync(join(project, "uasa.yaml"), "utf8")) : {};
   const folder = settings?.output ?? "project-blueprint";
   const read = (name) => existsSync(join(project, folder, name)) ? readFileSync(join(project, folder, name), "utf8") : "";
   if (!read("traceability.yaml")) return { errors: [`${folder}/traceability.yaml is missing, so there is nothing to compare`], warnings, notes };
-  const trace = (0, import_yaml.parse)(read("traceability.yaml"));
-  const files = codeFiles(project, folder);
+  const trace = (0, import_yaml2.parse)(read("traceability.yaml"));
+  const found = projectFiles(project, folder);
+  const files = found.filter((path) => CODE.has(extname(path).toLowerCase()));
   const code = files.map((path) => ({ path, isTest: IS_TEST.test(path), text: readFileSync(join(project, path), "utf8") }));
   const tests = code.filter((file) => file.isTest);
   notes.push(`${files.length} code files, ${tests.length} of them tests`);
@@ -14961,6 +15362,7 @@ ${text}`));
   checkTests();
   checkIdentifiers();
   checkComponents();
+  checkContracts();
   return { errors, warnings, notes };
   function checkTests() {
     const finished = new Set(finishedTasks(read("plan.md") + read("blueprint.md")));
@@ -15003,11 +15405,21 @@ ${text}`));
       }
     }
   }
+  function checkContracts() {
+    const contracts = found.filter((path) => IS_CONTRACT.test(basename(path)) && !IS_TEST.test(path)).map((path) => ({ path, text: readFileSync(join(project, path), "utf8") }));
+    const small = read("blueprint.md");
+    const schema = code.filter((file) => !file.isTest);
+    for (const result of [compareTables(read("data.md") || small, schema), compareCalls(read("api.md") || small, contracts)]) {
+      errors.push(...result.errors);
+      warnings.push(...result.warnings);
+      notes.push(...result.notes);
+    }
+  }
 }
 
 // src/checker/check.mjs
 var import__ = __toESM(require__(), 1);
-var import_yaml2 = __toESM(require_dist(), 1);
+var import_yaml3 = __toESM(require_dist(), 1);
 import { existsSync as existsSync2, readFileSync as readFileSync2, readdirSync as readdirSync2 } from "node:fs";
 import { dirname as dirname2, extname as extname2, join as join2, relative, resolve } from "node:path";
 
@@ -15196,7 +15608,6 @@ function markdownFiles(dir) {
     return entry.name.endsWith(".md") ? [path] : [];
   });
 }
-var cells = (row) => row.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
 function caseWalkRows(markdown) {
   const lines = markdown.split("\n");
   const rows = [];
@@ -15217,7 +15628,7 @@ function checkBlueprint(project) {
   const load = (path, name) => {
     let value;
     try {
-      value = (0, import_yaml2.parse)(readFileSync2(path, "utf8"));
+      value = (0, import_yaml3.parse)(readFileSync2(path, "utf8"));
     } catch (error) {
       errors.push(`${name} cannot be read: ${error.message.split("\n")[0]}`);
       return null;
@@ -15257,6 +15668,7 @@ function checkBlueprint(project) {
   checkDocuments(questions);
   checkDecisions();
   checkCases();
+  checkColumns();
   checkGates();
   return { errors, warnings, notes };
   function checkSources() {
@@ -15364,6 +15776,9 @@ function checkBlueprint(project) {
         else if (/\b(if|when|unless|assuming|provided|as long as)\b/i.test(holds)) warnings.push(`${name}:${line} holds only under a condition: ${label} (${holds})`);
       }
     }
+  }
+  function checkColumns() {
+    for (const { name, table } of unknownColumns(text("data.md"))) warnings.push(`data.md uses ${name}, but the table ${table} has no such column`);
   }
   function checkGates() {
     const state = status.gates.G3.state;

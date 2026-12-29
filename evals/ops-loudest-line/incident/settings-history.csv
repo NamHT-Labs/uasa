@@ -1,0 +1,4 @@
+time_utc,setting,old,new,reason
+2026-12-14T08:11:09Z,SMS_SENDER,Linden,LindenClinic,rename
+2026-12-28T16:52:30Z,REPORT_CRON,30 1 * * 2,30 9 * * 2,"weekly report should be fresh for the meeting on Tuesday"
+2026-12-28T16:53:02Z,REPORT_RECIPIENTS,manager@,manager@;office@,also for the office

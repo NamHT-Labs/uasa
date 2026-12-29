@@ -4,7 +4,7 @@ description: Use when software is to be designed or planned from a brief, PDF, D
 license: MIT
 compatibility: Works with any agent that supports Agent Skills. Needs no runtime. With Node.js 22 or later it can also check blueprints and create project skeletons.
 metadata:
-  version: "1.4.1"
+  version: "1.5.0"
 ---
 
 # Universal AI Software Architect
@@ -47,6 +47,8 @@ Paths here are relative to the folder of this file, called **UASA home**. Read f
 | Schema, migrations, OpenAPI from the design | [workflows/contracts.md](workflows/contracts.md) |
 | "Does the code still match?" | [workflows/drift.md](workflows/drift.md) |
 | A changed requirement | [workflows/09-evolution.md](workflows/09-evolution.md) |
+| A finished change made ready for its reviewer | [workflows/handover.md](workflows/handover.md) |
+| A release, or "it is down" | [workflows/operate.md](workflows/operate.md) |
 
 ## Phases
 

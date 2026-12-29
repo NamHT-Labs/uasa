@@ -8,6 +8,8 @@ import { parse } from 'yaml';
 import configSchema from '../../skills/uasa/schemas/uasa.schema.json' with { type: 'json' };
 import statusSchema from '../../skills/uasa/schemas/status.schema.json' with { type: 'json' };
 import traceSchema from '../../skills/uasa/schemas/traceability.schema.json' with { type: 'json' };
+import { unknownColumns } from './contracts.mjs';
+import { cells } from './markdown.mjs';
 
 const PHASES = statusSchema.properties.phase.enum;
 const PLAIN_TEXT = new Set(['.md', '.markdown', '.txt', '.text', '.csv', '.html', '.htm', '.adoc', '.rst', '.yaml', '.yml', '.json']);
@@ -55,9 +57,6 @@ function markdownFiles(dir) {
     return entry.name.endsWith('.md') ? [path] : [];
   });
 }
-
-const cells = (row) =>
-  row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((cell) => cell.trim());
 
 /** Rows of every table whose heading has a column "Holds?". */
 export function caseWalkRows(markdown) {
@@ -128,6 +127,7 @@ export function checkBlueprint(project) {
   checkDocuments(questions);
   checkDecisions();
   checkCases();
+  checkColumns();
   checkGates();
   return { errors, warnings, notes };
 
@@ -244,6 +244,11 @@ export function checkBlueprint(project) {
         else if (/\b(if|when|unless|assuming|provided|as long as)\b/i.test(holds)) warnings.push(`${name}:${line} holds only under a condition: ${label} (${holds})`);
       }
     }
+  }
+
+  /** A rule that uses a column no table has looks fine to a reader and fails when the schema is written. */
+  function checkColumns() {
+    for (const { name, table } of unknownColumns(text('data.md'))) warnings.push(`data.md uses ${name}, but the table ${table} has no such column`);
   }
 
   function checkGates() {

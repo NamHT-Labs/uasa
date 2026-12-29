@@ -1,0 +1,8 @@
+# Copy to .env. Never commit .env.
+HOST=127.0.0.1
+PORT=3000
+# The address under which clients reach this server. Tokens have to be issued for exactly this address.
+PUBLIC_URL=http://127.0.0.1:3000/mcp
+# Your identity provider. It issues the tokens; this server only checks them.
+AUTH_ISSUER=https://login.example.com/
+AUTH_KEYS_URL=https://login.example.com/.well-known/jwks.json

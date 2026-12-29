@@ -1,0 +1,70 @@
+{
+  "title": "TypeScript assistant with a language model",
+  "type": "ai",
+  "language": "typescript",
+  "stack": ["Node.js 24", "TypeScript 6", "Anthropic SDK", "Fastify 5", "Zod 4", "Vitest", "ESLint", "npm"],
+  "pattern": "Feature modules with ports and adapters, the model behind a port",
+  "whenToUse": "people ask questions and the answers are in documents of yours, or another single step needs a language model: something goes in, a checked result comes out.",
+  "whenNotToUse": "a search or a form would do, or nobody would notice a wrong answer that matters. For tools that other assistants use, take ts-mcp.",
+  "requires": ["node", "npm"],
+  "bases": ["_shared", "_hexagonal"],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(src|test|evals)/.*\\.ts$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "npx --no eslint {file}"
+  },
+  "protected": [
+    { "pattern": "^package-lock\\.json$", "reason": "Change dependencies with npm install or npm uninstall." },
+    { "pattern": "^dist/", "reason": "This folder is build output." }
+  ],
+  "probes": [
+    {
+      "path": "src/modules/assistant/domain/probe.ts",
+      "content": "export { SearchOnlyModel } from '../infrastructure/search-only-model.ts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/assistant/application/probe.ts",
+      "content": "export { default } from '@anthropic-ai/sdk';\n",
+      "expect": "Application code knows ports"
+    },
+    {
+      "path": "src/modules/assistant/http/probe.ts",
+      "content": "export { ANSWER_PROMPT } from '../prompts/answer.ts';\n",
+      "expect": "Routes call the application layer"
+    },
+    {
+      "path": "src/modules/assistant/infrastructure/probe.ts",
+      "content": "export { questionBody } from '../http/assistant.schemas.ts';\n",
+      "expect": "Adapters do not know HTTP"
+    },
+    {
+      "path": "src/modules/probe/domain/probe.ts",
+      "content": "export { checkDraft } from '../../assistant/domain/answer.ts';\n",
+      "expect": "Use another module only through its index.ts"
+    },
+    {
+      "path": "src/modules/probe/index.ts",
+      "content": "export { checkDraft } from '../assistant/domain/answer.ts';\n",
+      "expect": "Use a module only through its index.ts"
+    },
+    {
+      "path": "evals/probe.ts",
+      "content": "export { checkDraft } from '../src/modules/assistant/domain/answer.ts';\n",
+      "expect": "Use a module only through its index.ts"
+    },
+    {
+      "path": "src/shared/probe.ts",
+      "content": "export { assistantModule } from '../modules/assistant/index.ts';\n",
+      "expect": "Shared code does not know the modules"
+    }
+  ]
+}

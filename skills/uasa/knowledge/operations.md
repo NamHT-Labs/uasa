@@ -1,5 +1,7 @@
 # Operations: delivery, scaling, watching, recovery
 
+What to decide when designing. For a release or an outage, step by step: [operate.md](../workflows/operate.md).
+
 ## Delivery
 
 - One command builds and checks everything, the same at home and on the server.

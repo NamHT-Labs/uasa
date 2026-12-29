@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -41,7 +41,7 @@ test('the parts that are always read stay small', () => {
 });
 
 test('every skill is in the folder of its name and has its own occasion', () => {
-  assert.equal(skills.length, 17);
+  assert.equal(skills.length, 19);
   assert.equal(new Set(skills.map((name) => frontmatter(`skills/${name}/SKILL.md`, readTop).description)).size, skills.length);
   for (const name of skills) {
     const meta = frontmatter(`skills/${name}/SKILL.md`, readTop);
@@ -150,6 +150,41 @@ test('profiles and the templates with settings are valid', () => {
   valid(schema('traceability'), 'templates/traceability.yaml');
 });
 
+test('every case for the evals is complete, and Git keeps its material', () => {
+  const cases = readdirSync(join(repository, 'evals'), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'results').map(({ name }) => `evals/${name}`);
+  assert.equal(cases.length, 5);
+  for (const path of cases) {
+    assert.ok(readdirSync(join(repository, path, 'graders')).length > 0, path);
+    assert.doesNotMatch(readTop(`${path}/prompt.md`), /uasa/i, `${path} gives the skill away`);
+    if (existsSync(join(repository, path, 'case.yaml'))) assert.ok(existsSync(join(repository, path, parse(readTop(`${path}/case.yaml`)).context.scaffold_script)), path);
+  }
+  if (!existsSync(join(repository, '.git'))) return;
+  const ignored = execFileSync('git', ['ls-files', '-o', '-i', '--exclude-standard', 'evals'], { cwd: repository, encoding: 'utf8' });
+  assert.deepEqual(ignored.split('\n').filter((path) => path && !path.startsWith('evals/results/')), []);
+});
+
+test('the release can be checked, and its actions are fixed to a commit', () => {
+  for (const [, action] of readTop('.github/workflows/release.yml').matchAll(/uses: (\S+)/g)) assert.match(action, /@[0-9a-f]{40}$/);
+
+  // The commands of SECURITY.md, on a copy: untouched, with a changed file, with one that was added.
+  const place = mkdtempSync(join(tmpdir(), 'uasa-copy-'));
+  try {
+    const sh = (command) => execFileSync('bash', ['-c', command], { cwd: place, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    cpSync(join(repository, 'skills/uasa-ops'), join(place, 'uasa-ops'), { recursive: true });
+    cpSync(join(repository, 'skills/uasa/core'), join(place, 'uasa/core'), { recursive: true });
+    sh('find uasa uasa-* -type f ! -name .DS_Store -print0 | xargs -0 shasum -a 256 > list.sha256');
+    writeFileSync(join(place, 'uasa/.uasa-copy'), 'mark of the installer');
+    const [check, compare] = readTop('SECURITY.md').match(/^cd <skills>\n(shasum .*)\n(find .*)$/m).slice(1).map((line) => line.replaceAll('<list>', join(place, 'list.sha256')));
+    assert.equal(sh(check) + sh(compare), '');
+    writeFileSync(join(place, 'uasa/added.md'), 'one more');
+    assert.throws(() => sh(compare), /Command failed/);
+    writeFileSync(join(place, 'uasa-ops/SKILL.md'), 'changed');
+    assert.throws(() => sh(check), /Command failed/);
+  } finally {
+    rmSync(place, { recursive: true, force: true });
+  }
+});
+
 test('nothing refers to one platform outside the adapters', () => {
   for (const path of documents.filter((file) => !file.startsWith('adapters/'))) {
     assert.doesNotMatch(read(path), /AskUserQuestion|CLAUDE_PLUGIN_ROOT|\$ARGUMENTS|TodoWrite|activate_skill/, path);
@@ -173,7 +208,7 @@ test('the example is proven: every case of the script has a result', () => {
 
 test('the lists of starters are complete', () => {
   const ids = readdirSync(join(root, 'starters')).filter((id) => existsSync(join(root, 'starters', id, 'starter.json')));
-  assert.equal(ids.length, 8);
+  assert.equal(ids.length, 10);
   for (const path of ['skills/uasa/starters/README.md', 'README.md', 'README.vi.md', 'docs/vi/huong-dan.md', 'tests/COMPATIBILITY.md']) {
     assert.deepEqual(ids.filter((id) => !readTop(path).includes(`\`${id}\``)), [], path);
   }

@@ -52,7 +52,9 @@ docker run -d --rm --name check-db -e MYSQL_ROOT_PASSWORD=x -e MYSQL_DATABASE=t 
 
 A different product is no proof: SQLite says nothing about the locks of MySQL. If no database can run here, say **not run**, and leave the script for the team.
 
-**The contract:** a linter for OpenAPI, and a comparison of the calls and error codes with `api.md` in both directions.
+**The contract:** a linter for OpenAPI.
+
+**Both against the design, in both directions:** `node <UASA home>/tools/check-blueprint.mjs <project folder> --code` compares tables, columns, allowed values, calls and error codes by name. It reads `.sql` files and `openapi.yaml` or `.json`; for anything else, compare by hand.
 
 ## 5. Report
 

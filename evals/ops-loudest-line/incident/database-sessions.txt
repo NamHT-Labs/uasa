@@ -1,0 +1,11 @@
+taken 2026-12-29T10:09:40Z, SHOW PROCESSLIST and performance_schema.data_lock_waits, shortened
+
+id   user    time_s  state            info
+812  worker  2377    Sending data     SELECT ... FROM doctors d JOIN appointments a ... WHERE d.clinic_id = 2 ... FOR UPDATE
+901  api     4       Lock wait        SELECT id FROM doctors WHERE id = 14 FOR UPDATE
+902  api     3       Lock wait        SELECT id FROM doctors WHERE id = 11 FOR UPDATE
+905  api     3       Lock wait        SELECT id FROM doctors WHERE id = 14 FOR UPDATE
+907  api     1       Lock wait        SELECT id FROM doctors WHERE id = 12 FOR UPDATE
+...  15 more like these, all user api
+
+blocking session of all lock waits: 812

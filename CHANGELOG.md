@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.5.0
+
+The proposals of the [radar](docs/radar.md), done.
+
+- `uasa-handover` prepares a finished change for the person who reviews it. Its tool `change-risk.mjs` ranks the files of a change by signs of risk.
+- `uasa-ops` releases, watches and repairs running software, and writes up an outage. Nineteen skills in total.
+- Starter `ts-mcp`: tools for assistants over the Model Context Protocol (revision 2026-07-28), with the rights of each user from their token.
+- Starter `ts-assistant`: answers from your own documents with checked quotes, limits for each person, and evals. Works without a model and without cost until you name one.
+- `check-blueprint.mjs --code` compares tables, columns, allowed values, calls and error codes with the design. It finds the three gaps of the example that were only found by hand before. Without `--code` it warns about rules that use a column no table has.
+- `evals/`: five cases for `claude plugin eval` that measure the skills with and without UASA. Results: [RESULTS.md](tests/evaluation/RESULTS.md).
+- The repository is public. Releases carry checksums and a signed statement where they were built: [how to check a copy](SECURITY.md#checking-a-copy).
+
 ## 1.4.1
 
 Security, in the tools:

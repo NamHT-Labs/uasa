@@ -1,0 +1,6 @@
+2026-12-29T08:00:00Z worker info reminders: 143 to send
+2026-12-29T08:00:41Z worker info reminders: 143 sent, 0 failed
+2026-12-29T09:30:00Z worker info weekly-report: start, clinic 1
+2026-12-29T09:30:03Z worker info weekly-report: clinic 1 done, 3 s
+2026-12-29T09:30:03Z worker info weekly-report: start, clinic 2
+2026-12-29T09:30:03Z worker info weekly-report: clinic 2 has 412,806 rows from the import of old appointments, reading one by one
