@@ -71,6 +71,16 @@ describe('limits for each person', () => {
     expect(outcomes.filter(({ status }) => status === 'rejected')).toHaveLength(8);
   });
 
+  it('give tokens back to the day they were taken from, also after midnight', async () => {
+    const store = new InMemoryUsageStore();
+    await store.add('alice', '2026-01-02', { questions: 1, tokens: 200 });
+    await store.add('bob', '2026-01-03', { questions: 1, tokens: 0 }); // the new day has begun
+    await store.add('alice', '2026-01-02', { questions: 0, tokens: -100 });
+    const nothing = { questions: 0, tokens: 0 };
+    expect(await store.add('alice', '2026-01-03', nothing)).toEqual({ questions: 0, tokens: 0 });
+    expect(await store.add('alice', '2026-01-02', nothing)).toEqual({ questions: 1, tokens: 100 });
+  });
+
   it('do not count a call that the provider refused', async () => {
     let down = true;
     const model = new FakeModel((question, passages) => {

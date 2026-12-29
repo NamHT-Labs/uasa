@@ -14,10 +14,26 @@ export type Answer =
 
 export const MAX_ANSWER_LENGTH = 1500;
 const MIN_QUOTE_LENGTH = 12;
-/** Addresses with and without https://, other schemes such as javascript:, Markdown links, and HTML. */
-const LINK =
-  /[a-z][a-z\d+.-]{0,20}:\/\/|\b(?:javascript|vbscript|data|file|mailto|tel|sms):|\/\/\w|\bwww\.|(?:[a-z\d-]{1,63}\.)[a-z]{2,24}(?=[/?#]|:\d)|\]\s?[([]|<[a-z!/]/i;
-const hasLink = (text: string) => LINK.test(text.normalize('NFKC').replace(/\p{Cf}/gu, '')); // no invisible signs
+/**
+ * Whatever could become a link: addresses with and without https://, in any script, as numbers, other schemes such as
+ * javascript:, Markdown links, and HTML. A bare name such as example.com passes: show answers as plain text.
+ */
+const LINK = [
+  /[a-z][a-z\d+.-]{0,20}:\/\/|\/\/[\p{L}\p{N}[]|\bwww\./iu,
+  /\b(?:javascript|vbscript|data|file|mailto|tel|sms):/iu,
+  /[\p{L}\p{N}-]{1,63}\.\p{L}[\p{L}\p{N}-]{1,62}\.?(?=[/?#]|:\d)/iu,
+  /\d{1,3}(?:\.\d{1,3}){3}(?=[/?#]|:\d)|\[[\da-f]*:[\da-f:.]*\]/iu,
+  /\]\s?[([:]|<[a-z!/]/iu,
+];
+/** Compared without invisible signs, and with the other signs that browsers read as a dot or a slash. */
+function hasLink(text: string): boolean {
+  const bare = text
+    .normalize('NFKC')
+    .replace(/\p{Cf}/gu, '')
+    .replace(/[\u3002\uFF61]/g, '.')
+    .replaceAll('\\', '/');
+  return LINK.some((pattern) => pattern.test(bare));
+}
 
 const plain = (text: string) => text.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 

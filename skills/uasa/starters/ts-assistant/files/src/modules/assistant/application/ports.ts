@@ -18,7 +18,7 @@ export interface LanguageModel {
 }
 
 export interface UsageStore {
-  /** Adds and returns the new total of this user for this day, in one step. */
+  /** Adds and returns the new total of this user for this day, in one step. The day can be yesterday; tokens can be given back. */
   add(user: string, day: string, usage: Usage): Promise<Usage>;
 }
 

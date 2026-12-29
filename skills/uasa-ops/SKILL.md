@@ -3,7 +3,7 @@ name: uasa-ops
 description: Use when software that runs has to be released, watched or repaired - "production is down", "users get errors since this morning", "find out why it is slow", "are we ready to go live?", a deployment or rollback plan, alarms, backups and recovery, or writing up an incident afterwards.
 license: MIT
 metadata:
-  version: "1.5.1"
+  version: "1.5.2"
   requires: uasa
 ---
 

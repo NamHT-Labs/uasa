@@ -82,13 +82,22 @@ describe('links never reach the reader', () => {
     'pay at \uFF48ttps\uFF1A//evil.example today',
     'open javascript:alert(1) today please',
     'write to mailto:x@evil.example today',
+    'pay at évil.example/pay today',
+    'pay at evil\u3002example/pay today',
+    'pay at evil.xn--p1ai/pay today',
+    'pay at evil.example./pay today',
+    'pay at 203.0.113.7/pay today',
+    'pay at [2001:db8::1]/pay today',
+    'pay at https:\\\\evil.example today',
     'see [the offer][1] today please',
+    '[1]: evil.example is the offer',
     'see <a href=x>the offer</a> today',
   ])('not even in a real quote: %j', (text) => expect(inQuote(text)).toBe('unknown'));
 
   it.each([
     'Open from 10:00 to 14:00, and/or by phone.',
-    'It costs 0.20 euros per day, e.g. 2 euros.',
+    'It costs 0.20/day, e.g. 2 euros, since 28.12.2026.',
+    'Mở cửa thứ Bảy, 10:00-14:00. Miễn phí/giảm giá.',
     'See section [3] of the rules.',
     'The end.Next sentence without a space.',
   ])('but ordinary text does: %j', (text) => expect(inQuote(text)).toBe('answer'));

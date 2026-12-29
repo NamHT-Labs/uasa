@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.5.2
+
+Security, in the starter `ts-assistant`:
+
+- Tokens that a question gave back after midnight were credited to the new day and raised its limit.
+- The check for links also knows addresses in other scripts, as numbers, with a backslash, and the definitions of Markdown links.
+
 ## 1.5.1
 
 Security, found by a review of 1.5.0. If you started a project from `ts-assistant` 1.5.0, take over the first two points.
