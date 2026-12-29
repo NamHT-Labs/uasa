@@ -2,4 +2,6 @@ spring:
   application:
     name: {{name}}
 server:
+  # Only this machine can reach the server. Set SERVER_ADDRESS=0.0.0.0 to open it, after adding authentication.
+  address: 127.0.0.1
   shutdown: graceful

@@ -3,7 +3,7 @@ name: uasa-e2e
 description: Use when an application has to be tested like a user would use it - end-to-end or browser tests with Playwright or Cypress, the most important journeys, checking a change in the running app, small screens, keyboard, accessibility - or when end-to-end tests are flaky, slow or missing.
 license: MIT
 metadata:
-  version: "1.6.0"
+  version: "1.6.1"
   requires: uasa
 ---
 

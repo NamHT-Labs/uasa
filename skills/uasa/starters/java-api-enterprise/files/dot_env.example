@@ -1,3 +1,5 @@
 # Spring reads these from the environment. Never commit .env.
 SERVER_PORT=8080
+# 0.0.0.0 opens the server to the network, for example in a container. Add authentication first.
+SERVER_ADDRESS=127.0.0.1
 LOGGING_LEVEL_ROOT=info

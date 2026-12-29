@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.6.1
+
+Security, in starters: a new project now listens to this machine only. Before, `java-api` and `java-api-enterprise` accepted requests from the whole network, although their example has no login, and so did the development server of `ts-web`, `ts-web-enterprise` and `ts-fullstack`. In a project you have already created, set `server.address: 127.0.0.1`, or run `next dev -H 127.0.0.1`.
+
 ## 1.6.0
 
 - `uasa-structure` decides folders for backend, web and mobile, with what the official documents say and do not say: [backend](skills/uasa/knowledge/structure-backend.md), [frontend](skills/uasa/knowledge/structure-frontend.md). Twenty skills in total. Its instructions have not been measured with an agent yet.
