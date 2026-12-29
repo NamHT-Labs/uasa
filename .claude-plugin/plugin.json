@@ -1,0 +1,20 @@
+{
+  "name": "uasa",
+  "displayName": "Universal AI Software Architect",
+  "version": "1.3.0",
+  "description": "Principal-architect workflow for coding agents: labelled requirements, justified architecture, tested designs, project skeletons with enforced structure, and reviews.",
+  "author": {
+    "name": "NamHT"
+  },
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "requirements",
+    "adr",
+    "system-design",
+    "code-review",
+    "agent-skills"
+  ],
+  "homepage": "https://github.com/NamHT-Labs/uasa",
+  "repository": "https://github.com/NamHT-Labs/uasa"
+}

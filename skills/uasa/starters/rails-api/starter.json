@@ -1,0 +1,88 @@
+{
+  "title": "Ruby on Rails API",
+  "type": "api",
+  "language": "ruby",
+  "stack": [
+    "Ruby",
+    "Rails 8.1",
+    "Minitest",
+    "RuboCop",
+    "Brakeman"
+  ],
+  "pattern": "Rails conventions with service objects",
+  "whenToUse": "most of the work is storing and changing records, and speed of delivery matters more than independence from the framework.",
+  "whenNotToUse": "the business rules are large and have little to do with tables, or most of the work is calling other systems. Then rules need their own objects, or another stack.",
+  "requires": [
+    "ruby",
+    "rails"
+  ],
+  "bases": [
+    "_shared"
+  ],
+  "options": {
+    "database": {
+      "description": "one of sqlite3, postgresql, mysql, trilogy",
+      "default": "sqlite3",
+      "pattern": "^(sqlite3|postgresql|mysql|trilogy)$"
+    }
+  },
+  "generator": "rails new . --name={{nameSnake}} --api --database={{database}} --skip-bundle --skip-git --skip-ci --skip-kamal --skip-docker --skip-thruster --skip-solid --skip-action-mailbox --skip-action-text --skip-active-storage --skip-action-cable",
+  "commands": {
+    "setup": "bin/setup --skip-server",
+    "dev": "bin/dev",
+    "test": "bin/rails test",
+    "arch": "ruby test/architecture_test.rb",
+    "check": "bin/ci"
+  },
+  "source": "^(app|lib|config|db|test)/.*\\.rb$",
+  "hooks": {
+    "ready": "Gemfile.lock",
+    "onEdit": "bin/rubocop {file} && ruby test/architecture_test.rb",
+    "onStop": "bin/rubocop && bin/rails test"
+  },
+  "protected": [
+    {
+      "pattern": "^config/(master|credentials/.*)\\.key$",
+      "reason": "This key opens the encrypted credentials."
+    },
+    {
+      "pattern": "^config/credentials(/.*)?\\.yml\\.enc$",
+      "reason": "Ask the user to run bin/rails credentials:edit."
+    },
+    {
+      "pattern": "^db/schema\\.rb$",
+      "reason": "Rails writes this file. Add a migration and run bin/rails db:migrate."
+    },
+    {
+      "pattern": "^db/migrate/.*\\.rb$",
+      "reason": "A committed migration may have run elsewhere. Add a new one.",
+      "onlyCommitted": true
+    },
+    {
+      "pattern": "^Gemfile\\.lock$",
+      "reason": "Change the Gemfile and run bundle install."
+    }
+  ],
+  "probes": [
+    {
+      "path": "app/models/probe.rb",
+      "content": "class Probe < ApplicationRecord\n  def finish = Tasks::Complete.call(id)\nend\n",
+      "expect": "app/models/probe.rb:2 uses Tasks::Complete"
+    },
+    {
+      "path": "app/controllers/probe_controller.rb",
+      "content": "class ProbeController < ApplicationController\n  def index = render(json: Task.where(title: \"x\"))\nend\n",
+      "expect": "app/controllers/probe_controller.rb:2 calls where"
+    },
+    {
+      "path": "app/services/tasks/probe.rb",
+      "content": "module Tasks\n  class Probe\n    def call = TaskSerializer.new(nil)\n  end\nend\n",
+      "expect": "app/services/tasks/probe.rb:3 uses TaskSerializer"
+    },
+    {
+      "path": "app/serializers/probe_serializer.rb",
+      "content": "class ProbeSerializer\n  def as_json = Task.new.save!\nend\n",
+      "expect": "app/serializers/probe_serializer.rb:2 calls save!"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Where the work stands. Any agent can continue from here.
+version: 1
+size: standard            # a team of three, several roles, patients' personal and health-adjacent data
+profile: universal
+overlays: []
+policy: balanced
+phase: planning           # phases 1-6 done, stopped at the gate below
+sources:
+  - file: "brief.md"
+    read: full
+    note: "Kick-off notes from Hanna (operations), 3 March. The only source provided. Direct quotes are used for every item labelled Confirmed."
+gates:
+  G1: { state: not-required }
+  G2: { state: not-required }
+  G3: { state: waiting }
+# An approval names a person: { state: approved, by: "Hanna", date: "2026-12-29", note: "without SMS at first" }
+# A waiver quotes the user:   { state: waived, by: "Tomas", date: "2026-12-29", note: "\"start coding, we demo tonight\"" }

@@ -1,0 +1,71 @@
+{
+  "title": "Python HTTP API",
+  "type": "api",
+  "language": "python",
+  "stack": [
+    "Python 3.14",
+    "FastAPI",
+    "Pydantic 2",
+    "pytest",
+    "Ruff",
+    "mypy",
+    "import-linter",
+    "uv"
+  ],
+  "pattern": "Feature modules with ports and adapters",
+  "whenToUse": "the API has business rules of its own, wraps machine learning or data work, or talks to outside systems that may change.",
+  "whenNotToUse": "it is one script or a notebook behind one endpoint. Then a single file is enough.",
+  "requires": [
+    "uv",
+    "make"
+  ],
+  "bases": [
+    "_shared",
+    "_hexagonal"
+  ],
+  "commands": {
+    "setup": "uv sync",
+    "dev": "make dev",
+    "test": "make test",
+    "arch": "make arch",
+    "check": "make check"
+  },
+  "source": "^(src|tests)/.*\\.py$",
+  "hooks": {
+    "ready": ".venv",
+    "onEdit": "uv run --no-sync ruff check --quiet {file} && uv run --no-sync lint-imports"
+  },
+  "protected": [
+    {
+      "pattern": "^uv\\.lock$",
+      "reason": "Change dependencies with uv add or uv remove."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/__nameSnake__/modules/tasks/_domain/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks._infrastructure import memory as memory\n",
+      "expect": "Imports inside a module point inwards BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/modules/tasks/_http/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks._infrastructure import memory as memory\n",
+      "expect": "Imports inside a module point inwards BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/modules/tasks/_application/probe.py",
+      "content": "import fastapi as fastapi\n",
+      "expect": "Rules and use cases know no framework BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks._domain import task as task\n",
+      "expect": "Modules use each other only through their __init__ BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/shared/probe.py",
+      "content": "import {{nameSnake}}.modules.tasks as tasks\n",
+      "expect": "Shared code does not know the modules BROKEN"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "title": "Full-stack TypeScript (API, web, shared contracts)",
+  "type": "fullstack",
+  "language": "typescript",
+  "stack": [
+    "Node.js 24",
+    "TypeScript 6",
+    "Fastify 5",
+    "Next.js 16",
+    "React 19",
+    "Zod 4",
+    "Tailwind CSS 4",
+    "Vitest",
+    "npm workspaces"
+  ],
+  "pattern": "Contract-first monorepo with an API of modules and a web app of features",
+  "whenToUse": "one team builds a web product with its own API, and other clients (a phone app, partners) may use that API later.",
+  "whenNotToUse": "only the web app will ever need the data. Then ts-web with a database behind its data folder has fewer moving parts.",
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "bases": [
+    "_shared",
+    "_hexagonal"
+  ],
+  "compose": [
+    {
+      "from": "ts-api",
+      "into": "apps/api",
+      "exclude": [
+        ".github",
+        ".gitignore",
+        ".prettierrc.json",
+        ".prettierignore"
+      ],
+      "tokens": {
+        "packageName": "@{{name}}/api"
+      },
+      "merge": {
+        "package.json": {
+          "dependencies": {
+            "@{{name}}/contracts": "*"
+          }
+        }
+      }
+    },
+    {
+      "from": "ts-web",
+      "into": "apps/web",
+      "exclude": [
+        ".github",
+        ".gitignore",
+        ".prettierrc.json",
+        ".prettierignore",
+        "src/features/tasks/data/in-memory-task-source.ts"
+      ],
+      "tokens": {
+        "packageName": "@{{name}}/web"
+      },
+      "merge": {
+        "package.json": {
+          "dependencies": {
+            "@{{name}}/contracts": "*"
+          }
+        }
+      }
+    }
+  ],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(apps|packages)/[^/]+/(src|test)/.*\\.(ts|tsx|css)$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "case {file} in *.css) ;; *) npx --no eslint {file} ;; esac"
+  },
+  "protected": [
+    {
+      "pattern": "^package-lock\\.json$",
+      "reason": "Change dependencies with npm install <package> -w <workspace>."
+    },
+    {
+      "pattern": "(^|/)(dist|\\.next)/|next-env\\.d\\.ts$",
+      "reason": "This is build output."
+    }
+  ],
+  "probes": [
+    {
+      "path": "packages/contracts/src/probe.ts",
+      "content": "export { default } from 'fastify';\n",
+      "expect": "Contracts only describe data"
+    },
+    {
+      "path": "apps/api/src/modules/tasks/domain/probe.ts",
+      "content": "export { createTaskBody } from '@{{name}}/contracts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "apps/api/src/modules/tasks/http/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../infrastructure/in-memory-task-repository.ts';\n",
+      "expect": "Routes call the application layer"
+    },
+    {
+      "path": "apps/web/src/app/probe.ts",
+      "content": "export { taskSource } from '@/features/tasks/data/task-source.ts';\n",
+      "expect": "Pages use a feature only through its index.ts"
+    },
+    {
+      "path": "apps/api/src/modules/tasks/application/probe.ts",
+      "content": "export { taskListResponse } from '@{{name}}/contracts';\n",
+      "expect": "Application code knows ports"
+    },
+    {
+      "path": "apps/api/src/modules/tasks/infrastructure/probe.ts",
+      "content": "export { taskListResponse } from '@{{name}}/contracts';\n",
+      "expect": "Adapters do not know HTTP"
+    },
+    {
+      "path": "apps/web/src/features/tasks/domain/probe.ts",
+      "content": "export { taskListResponse } from '@{{name}}/contracts';\n",
+      "expect": "Only data/ knows what an API sends"
+    },
+    {
+      "path": "apps/web/src/features/tasks/components/probe.ts",
+      "content": "export { taskListResponse } from '@{{name}}/contracts';\n",
+      "expect": "Only data/ knows what an API sends"
+    },
+    {
+      "path": "apps/web/src/features/tasks/probe.ts",
+      "content": "export { taskListResponse } from '@{{name}}/contracts';\n",
+      "expect": "Only data/ knows what an API sends"
+    },
+    {
+      "path": "apps/web/src/features/tasks/data/probe.ts",
+      "content": "export { buildApp } from '@{{name}}/api/src/app.ts';\n",
+      "expect": "an app must not import another app"
+    },
+    {
+      "path": "apps/api/src/shared/probe.ts",
+      "content": "export { Button } from '../../../web/src/shared/ui/button.tsx';\n",
+      "expect": "an app must not import another app"
+    }
+  ]
+}

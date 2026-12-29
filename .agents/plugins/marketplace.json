@@ -1,0 +1,20 @@
+{
+  "name": "uasa",
+  "interface": {
+    "displayName": "UASA"
+  },
+  "plugins": [
+    {
+      "name": "uasa",
+      "source": {
+        "source": "url",
+        "url": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Go HTTP API",
+  "type": "api",
+  "language": "go",
+  "stack": [
+    "Go 1.26+",
+    "net/http",
+    "log/slog",
+    "standard library only"
+  ],
+  "pattern": "Feature packages with interfaces at the consumer",
+  "whenToUse": "the service has to be small, fast to start and cheap to run, or handles many connections at once.",
+  "whenNotToUse": "most of the work is forms, reports and changing records. A framework with an ORM gets there sooner.",
+  "requires": [
+    "go",
+    "make"
+  ],
+  "bases": [
+    "_shared",
+    "_hexagonal"
+  ],
+  "options": {
+    "module": {
+      "description": "Go module path, such as github.com/acme/shop",
+      "default": "example.com/{{name}}",
+      "pattern": "^[a-z0-9.-]+(/[A-Za-z0-9._-]+)+$"
+    }
+  },
+  "commands": {
+    "setup": "go mod download",
+    "dev": "make dev",
+    "test": "make test",
+    "arch": "make arch",
+    "build": "make build",
+    "check": "make check"
+  },
+  "source": "^(cmd|internal)/.*\\.go$",
+  "hooks": {
+    "onEdit": "make -s arch"
+  },
+  "protected": [
+    {
+      "pattern": "^go\\.sum$",
+      "reason": "Run go get or go mod tidy."
+    },
+    {
+      "pattern": "^bin/",
+      "reason": "This folder is build output."
+    }
+  ],
+  "probes": [
+    {
+      "path": "internal/tasks/probe.go",
+      "content": "package tasks\n\nimport _ \"net/http\"\n",
+      "expect": "rules know no HTTP and no database"
+    },
+    {
+      "path": "internal/tasks/probe.go",
+      "content": "package tasks\n\nimport _ \"{{module}}/internal/tasks/memory\"\n",
+      "expect": "rules know no adapter"
+    },
+    {
+      "path": "internal/tasks/httpapi/probe.go",
+      "content": "package httpapi\n\nimport _ \"{{module}}/internal/tasks/memory\"\n",
+      "expect": "adapters do not know each other"
+    },
+    {
+      "path": "internal/probe/probe.go",
+      "content": "package probe\n\nimport _ \"{{module}}/internal/tasks/memory\"\n",
+      "expect": "use another feature only through its top package"
+    },
+    {
+      "path": "internal/platform/probe/probe.go",
+      "content": "package probe\n\nimport _ \"{{module}}/internal/tasks\"\n",
+      "expect": "platform code does not know the features"
+    }
+  ]
+}

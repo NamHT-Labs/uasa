@@ -1,0 +1,21 @@
+name: backend
+kind: overlay
+ask:
+  - Who calls, how often, and do we know them?
+  - Which work may be finished later?
+  - What must never happen twice?
+start_with:
+  - the contract, before the code
+  - one error format, limits for every list, timeouts for every call
+  - slow and scheduled work in a worker, with a table as its queue
+usually_unnecessary:
+  - a message broker for a few jobs per minute
+  - an API gateway in front of one service
+  - a cache before anything was measured
+watch_for:
+  - access checked for the role but not for the object
+  - a call to another system inside a database transaction
+  - scheduled work that silently stops
+quality_requirements:
+  - response time at the 95th percentile at a named load
+  - behaviour when a dependency is slow

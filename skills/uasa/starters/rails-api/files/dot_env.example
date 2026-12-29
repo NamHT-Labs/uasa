@@ -1,0 +1,2 @@
+# Copy to .env. Never commit .env. Secrets of the application belong in Rails credentials.
+RAILS_LOG_LEVEL=info

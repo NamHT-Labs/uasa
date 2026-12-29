@@ -1,0 +1,24 @@
+/.bundle
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/tmp/.keep
+!/tmp/pids
+/tmp/pids/*
+!/tmp/pids/.keep
+!/tmp/storage
+/tmp/storage/*
+!/tmp/storage/.keep
+!/storage/.keep
+
+# Opens the encrypted credentials. Losing it to Git means changing every secret.
+/config/*.key
+/config/credentials/*.key
+
+.env
+.env.*
+!.env.example
+.claude/.state/
+.claude/settings.local.json
+.DS_Store

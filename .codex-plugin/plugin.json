@@ -1,0 +1,36 @@
+{
+  "name": "uasa",
+  "version": "1.3.0",
+  "description": "Principal-architect workflow for coding agents: labelled requirements, justified architecture, tested designs, project skeletons with enforced structure, and reviews.",
+  "author": {
+    "name": "NamHT",
+    "url": "https://github.com/NamHT-Labs"
+  },
+  "homepage": "https://github.com/NamHT-Labs/uasa",
+  "repository": "https://github.com/NamHT-Labs/uasa",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "requirements",
+    "adr",
+    "system-design",
+    "code-review",
+    "agent-skills"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Universal AI Software Architect",
+    "shortDescription": "From brief to verified software, with evidence at every step",
+    "developerName": "NamHT-Labs",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Read brief.md and write a blueprint my team can build from.",
+      "Review this repository against its requirements."
+    ]
+  }
+}

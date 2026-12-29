@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uasa:profile:1",
+  "title": "Profile",
+  "description": "Guidance for one kind of project. It never decides.",
+  "type": "object",
+  "required": ["name", "kind", "ask", "start_with", "usually_unnecessary", "watch_for"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "kind": { "enum": ["base", "overlay"] },
+    "fits_when": { "$ref": "#/$defs/list" },
+    "ask": { "$ref": "#/$defs/list" },
+    "start_with": { "$ref": "#/$defs/list" },
+    "also_write": { "$ref": "#/$defs/list" },
+    "usually_unnecessary": { "$ref": "#/$defs/list" },
+    "watch_for": { "$ref": "#/$defs/list" },
+    "quality_requirements": { "$ref": "#/$defs/list" }
+  },
+  "$defs": { "list": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } }
+}

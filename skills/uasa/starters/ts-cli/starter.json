@@ -1,0 +1,73 @@
+{
+  "title": "TypeScript command line tool",
+  "type": "cli",
+  "language": "typescript",
+  "stack": [
+    "Node.js 24",
+    "TypeScript 6",
+    "Vitest",
+    "ESLint",
+    "npm",
+    "no runtime dependencies"
+  ],
+  "pattern": "Functional core, imperative shell",
+  "whenToUse": "people or scripts run it in a terminal: developer tools, automation, file and data processing.",
+  "whenNotToUse": "it is a script of one screen. Then one file without a build is enough.",
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "bases": [
+    "_shared"
+  ],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev -- list",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(src|test)/.*\\.ts$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "npx --no eslint {file}"
+  },
+  "protected": [
+    {
+      "pattern": "^package-lock\\.json$",
+      "reason": "Change dependencies with npm install or npm uninstall."
+    },
+    {
+      "pattern": "^dist/",
+      "reason": "This folder is build output."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/core/probe.ts",
+      "content": "export { readFile } from 'node:fs/promises';\n",
+      "expect": "The core is pure"
+    },
+    {
+      "path": "src/core/probe2.ts",
+      "content": "export { JsonFileStore } from '../store/json-file-store.ts';\n",
+      "expect": "The core is pure"
+    },
+    {
+      "path": "src/commands/probe.ts",
+      "content": "export { JsonFileStore } from '../store/json-file-store.ts';\n",
+      "expect": "Commands get the store"
+    },
+    {
+      "path": "src/commands/probe2.ts",
+      "content": "console.log('x');\n",
+      "expect": "Unexpected console statement"
+    },
+    {
+      "path": "src/store/probe.ts",
+      "content": "export { list } from '../commands/list.ts';\n",
+      "expect": "The store does not know the commands"
+    }
+  ]
+}

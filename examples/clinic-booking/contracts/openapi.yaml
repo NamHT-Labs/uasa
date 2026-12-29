@@ -1,0 +1,445 @@
+openapi: 3.1.0
+info:
+  title: Linden Clinics appointment booking
+  version: 1.0.0
+  description: |
+    From project-blueprint/api.md. Patients have no account: a booking opens with its reference and, in the body,
+    the phone number or date of birth. Nothing personal is ever part of an address (QR-03).
+servers:
+  - url: /v1
+tags:
+  - name: public
+  - name: staff
+security: []
+
+paths:
+  /availability:
+    get:
+      tags: [public]
+      operationId: listFreeSlots
+      summary: Free times of one doctor on one day (FR-01, FR-08)
+      parameters:
+        - { name: clinic_id, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { name: doctor_id, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - name: date
+          in: query
+          required: true
+          description: Day in the time zone of the clinic, at most 60 days ahead.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The starts that are free now. Another patient may be faster.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [time_zone, slots]
+                properties:
+                  time_zone: { type: string, examples: [Europe/Berlin] }
+                  slots:
+                    type: array
+                    maxItems: 288
+                    items: { type: string, format: date-time }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /appointments:
+    post:
+      tags: [public]
+      operationId: bookAppointment
+      summary: Book a free time (FR-01, FR-02)
+      description: The same idempotency_token returns the same appointment, not a second one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewAppointment' }
+      responses:
+        '201':
+          description: Booked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/SlotTaken' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /appointments/{reference}/open:
+    parameters: [{ $ref: '#/components/parameters/Reference' }]
+    post:
+      tags: [public]
+      operationId: openAppointment
+      summary: Show one appointment to its patient (FR-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Verification' }
+      responses:
+        '200':
+          description: The appointment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /appointments/{reference}/move:
+    parameters: [{ $ref: '#/components/parameters/Reference' }]
+    post:
+      tags: [public]
+      operationId: moveAppointment
+      summary: Move an appointment, until the cutoff of the clinic (FR-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Verification'
+                - type: object
+                  required: [slot_start]
+                  properties: { slot_start: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Moved, or already at this time
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/SlotTakenOrCutoff' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /appointments/{reference}/cancel:
+    parameters: [{ $ref: '#/components/parameters/Reference' }]
+    post:
+      tags: [public]
+      operationId: cancelAppointment
+      summary: Cancel an appointment, until the cutoff of the clinic (FR-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Verification' }
+      responses:
+        '200':
+          description: Cancelled now or earlier
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/CutoffPassed' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /staff/appointments:
+    post:
+      tags: [staff]
+      operationId: bookForCaller
+      summary: Book for a patient who calls (FR-05)
+      security: [{ staffSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewAppointment' }
+      responses:
+        '201':
+          description: Booked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffAppointment' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/SlotTaken' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /staff/appointments/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+    patch:
+      tags: [staff]
+      operationId: changeAsStaff
+      summary: Move, or mark as completed or missed; no cutoff (FR-05, FR-09)
+      security: [{ staffSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [slot_start]
+                  properties: { slot_start: { type: string, format: date-time } }
+                - type: object
+                  additionalProperties: false
+                  required: [status]
+                  properties: { status: { type: string, enum: [completed, no_show] } }
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffAppointment' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/SlotTaken' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      tags: [staff]
+      operationId: cancelAsStaff
+      summary: Cancel at any time (FR-05)
+      security: [{ staffSession: [] }]
+      responses:
+        '200':
+          description: Cancelled now or earlier
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffAppointment' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /staff/doctors/me/day:
+    get:
+      tags: [staff]
+      operationId: showMyDay
+      summary: The day of the doctor who is logged in, never of another one (FR-06)
+      security: [{ staffSession: [] }]
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The appointments in order of time
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 288
+                    items: { $ref: '#/components/schemas/StaffAppointment' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /staff/clinics/me/working-hours:
+    get:
+      tags: [staff]
+      operationId: showWorkingHours
+      summary: Working hours of one doctor of the own clinic (FR-08)
+      security: [{ staffSession: [] }]
+      parameters:
+        - { name: doctor_id, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200':
+          description: The weekly pattern and its exceptions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkingHours' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [staff]
+      operationId: replaceWorkingHours
+      summary: Replace the working hours of one doctor (FR-08)
+      description: Appointments outside the new hours stay. They are listed in the answer, see Q-08.
+      security: [{ staffSession: [] }]
+      parameters:
+        - { name: doctor_id, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - name: preview
+          in: query
+          description: Only list the affected appointments, change nothing (AT-16).
+          schema: { type: boolean, default: false }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkingHours' }
+      responses:
+        '200':
+          description: The appointments that now lie outside the working hours
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [affected]
+                properties:
+                  affected:
+                    type: array
+                    maxItems: 1000
+                    items: { $ref: '#/components/schemas/StaffAppointment' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /staff/clinics/me/reports/weekly:
+    get:
+      tags: [staff]
+      operationId: showWeeklyReport
+      summary: Bookings, cancellations and missed appointments of the own clinic (FR-07)
+      security: [{ staffSession: [] }]
+      parameters:
+        - name: week
+          in: query
+          required: true
+          description: ISO week in the time zone of the clinic.
+          schema: { type: string, pattern: '^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$', examples: [2026-W10] }
+      responses:
+        '200':
+          description: The counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [booked, cancelled, no_show]
+                properties:
+                  booked: { type: integer, minimum: 0 }
+                  cancelled: { type: integer, minimum: 0 }
+                  no_show: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    staffSession: { type: apiKey, in: cookie, name: session }
+
+  parameters:
+    Reference:
+      name: reference
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[0-9a-f]{32}$' }
+
+  schemas:
+    Id: { type: integer, format: int64, minimum: 1 }
+    Verification:
+      description: One of the two has to match the booking.
+      type: object
+      minProperties: 1
+      properties:
+        phone: { type: string, maxLength: 32 }
+        date_of_birth: { type: string, format: date }
+      anyOf: [{ required: [phone] }, { required: [date_of_birth] }]
+    NewAppointment:
+      type: object
+      required: [clinic_id, doctor_id, slot_start, idempotency_token, patient]
+      properties:
+        clinic_id: { $ref: '#/components/schemas/Id' }
+        doctor_id: { $ref: '#/components/schemas/Id' }
+        slot_start: { type: string, format: date-time }
+        idempotency_token: { type: string, pattern: '^[0-9a-f]{32}$' }
+        patient:
+          type: object
+          required: [name, phone, date_of_birth, reason_for_visit]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 120 }
+            phone: { type: string, minLength: 3, maxLength: 32 }
+            date_of_birth: { type: string, format: date }
+            reason_for_visit: { type: string, minLength: 1, maxLength: 500 }
+    Appointment:
+      description: What a patient sees. It repeats no personal data.
+      type: object
+      required: [booking_reference, clinic_id, doctor_id, slot_start, slot_end, status]
+      properties:
+        booking_reference: { type: string }
+        clinic_id: { $ref: '#/components/schemas/Id' }
+        doctor_id: { $ref: '#/components/schemas/Id' }
+        slot_start: { type: string, format: date-time }
+        slot_end: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/Status' }
+    StaffAppointment:
+      type: object
+      required: [id, doctor_id, slot_start, slot_end, status, patient]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        doctor_id: { $ref: '#/components/schemas/Id' }
+        slot_start: { type: string, format: date-time }
+        slot_end: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/Status' }
+        patient:
+          type: object
+          required: [name, phone, date_of_birth, reason_for_visit]
+          properties:
+            name: { type: string }
+            phone: { type: string }
+            date_of_birth: { type: string, format: date }
+            reason_for_visit: { type: string }
+    Status: { type: string, enum: [booked, cancelled, completed, no_show] }
+    WorkingHours:
+      description: Times on the clock of the clinic.
+      type: object
+      required: [weekly, exceptions]
+      properties:
+        weekly:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [weekday, start_time, end_time]
+            properties:
+              weekday: { type: integer, minimum: 0, maximum: 6, description: 0 is Monday }
+              start_time: { $ref: '#/components/schemas/ClockTime' }
+              end_time: { $ref: '#/components/schemas/ClockTime' }
+        exceptions:
+          type: array
+          maxItems: 400
+          items:
+            type: object
+            required: [date, kind]
+            properties:
+              date: { type: string, format: date }
+              kind: { type: string, enum: [day_off, modified_hours] }
+              start_time: { $ref: '#/components/schemas/ClockTime' }
+              end_time: { $ref: '#/components/schemas/ClockTime' }
+    ClockTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', examples: ['09:00'] }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - slot_taken
+                - cutoff_passed
+                - outside_working_hours
+                - not_found
+                - validation_failed
+                - forbidden
+                - unauthenticated
+                - too_many_requests
+            message: { type: string }
+            fields: { type: object, additionalProperties: { type: string } }
+
+  responses:
+    NotFound:
+      description: not_found. The same answer for an unknown reference and for a phone number or date of birth that does not match.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    SlotTaken:
+      description: slot_taken
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    CutoffPassed:
+      description: cutoff_passed
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    SlotTakenOrCutoff:
+      description: slot_taken or cutoff_passed
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unprocessable:
+      description: validation_failed or outside_working_hours
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthenticated:
+      description: unauthenticated
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: forbidden. The object belongs to another clinic or doctor.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    TooMany:
+      description: too_many_requests
+      headers: { Retry-After: { schema: { type: integer } } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }

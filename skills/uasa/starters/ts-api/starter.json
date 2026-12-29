@@ -1,0 +1,85 @@
+{
+  "title": "TypeScript HTTP API",
+  "type": "api",
+  "language": "typescript",
+  "stack": [
+    "Node.js 24",
+    "TypeScript 6",
+    "Fastify 5",
+    "Zod 4",
+    "Vitest",
+    "ESLint",
+    "npm"
+  ],
+  "pattern": "Feature modules with ports and adapters",
+  "whenToUse": "the API has business rules of its own, several features, or outside systems that may change.",
+  "whenNotToUse": "it only passes data through, or it is a handful of endpoints that will never grow. Then a single layer is enough.",
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "bases": [
+    "_shared",
+    "_hexagonal"
+  ],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(src|test)/.*\\.ts$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "npx --no eslint {file}"
+  },
+  "protected": [
+    {
+      "pattern": "^package-lock\\.json$",
+      "reason": "Change dependencies with npm install or npm uninstall."
+    },
+    {
+      "pattern": "^dist/",
+      "reason": "This folder is build output."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/modules/tasks/domain/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../infrastructure/in-memory-task-repository.ts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/tasks/application/probe.ts",
+      "content": "export { default } from 'fastify';\n",
+      "expect": "Application code knows ports"
+    },
+    {
+      "path": "src/modules/tasks/http/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../infrastructure/in-memory-task-repository.ts';\n",
+      "expect": "Routes call the application layer"
+    },
+    {
+      "path": "src/modules/probe/domain/probe.ts",
+      "content": "export { completeTask } from '../../tasks/domain/task.ts';\n",
+      "expect": "Use another module only through its index.ts"
+    },
+    {
+      "path": "src/modules/probe/index.ts",
+      "content": "export { completeTask } from '../tasks/domain/task.ts';\n",
+      "expect": "Use a module only through its index.ts"
+    },
+    {
+      "path": "src/shared/probe.ts",
+      "content": "export { tasksModule } from '../modules/tasks/index.ts';\n",
+      "expect": "Shared code does not know the modules"
+    },
+    {
+      "path": "src/modules/tasks/infrastructure/probe.ts",
+      "content": "export { taskParams } from '../http/task.schemas.ts';\n",
+      "expect": "Adapters do not know HTTP"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+# Tools
+
+Two programs for Node.js 22 or later. They need no packages. The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
+
+## check-blueprint.mjs
+
+```sh
+node <uasa>/tools/check-blueprint.mjs [project folder] [--code]
+```
+
+| It reports | Example |
+|---|---|
+| an invented quote | `FR-07 quotes words that are not in brief.md` |
+| a requirement that leads nowhere | `FR-10 (must) has no test` |
+| a component, task, test, record or link that does not exist | `FR-02 names T-07, which is not in the plan` |
+| a case the design does not survive | `data.md:132 the design does not hold: ...` |
+| a yes with a condition (warning) | `holds only under a condition: ... (yes, assuming ...)` |
+| code without approval | `The phase is implementation, but gate G3 is "waiting"` |
+| missing parts of a record, placeholders, wrong settings | `decisions/0002-login.md has no part "Options"` |
+
+With `--code` also:
+
+| It reports | Example |
+|---|---|
+| a finished requirement nobody tests | `FR-04 counts as finished, but no test file names AT-05` |
+| a module nobody asked for | `src/modules/billing is in the code, but no component of the blueprint is there` |
+| an unknown identifier in the code | `book.ts names FR-77, which is not in the blueprint` |
+
+Exit code 0: nothing to fix, warnings are possible. 1: something to fix. 2: wrong use. It cannot read quotes in PDF and DOCX and says so. It proves that the parts fit together, not that the design is good.
+
+## scaffold.mjs
+
+```sh
+node <uasa>/tools/scaffold.mjs list [--type api] [--language python] [--json]
+node <uasa>/tools/scaffold.mjs show py-api
+node <uasa>/tools/scaffold.mjs new py-api ./warehouse-api --description "Stock in and out"
+node <uasa>/tools/scaffold.mjs verify py-api
+```
+
+| Option of `new` | Effect |
+|---|---|
+| `--name` | lower case with hyphens, at most 40 characters; default: the name of the folder |
+| `--description` | one sentence, for the README and the package file |
+| `--set key=value` | options of the starter: `group` (Java), `module` (Go), `database` (Rails) |
+| `--dry-run` | only list the files |
+| `--no-git` | do not start a repository |
+| `--blueprint <folder>` | use the decisions of this blueprint; found by itself in `project-blueprint/` |
+
+`new` never overwrites: if one file is in the way, nothing is written. `verify` creates a project in a temporary folder, installs, checks and builds it, then breaks each architecture rule on purpose and demands that the check notices.
+
+## In CI
+
+For a project with a blueprint, copy the checker into it, a single file, for example to `tools/`, and add a step:
+
+```yaml
+- run: node tools/check-blueprint.mjs . --code
+```
+
+Begin with this once it is green. A check that is always red is ignored after a week.

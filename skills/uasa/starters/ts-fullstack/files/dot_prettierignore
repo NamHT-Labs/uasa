@@ -1,0 +1,6 @@
+.claude/
+dist/
+.next/
+next-env.d.ts
+coverage/
+*.md

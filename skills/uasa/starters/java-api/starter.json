@@ -1,0 +1,77 @@
+{
+  "title": "Java HTTP API",
+  "type": "api",
+  "language": "java",
+  "stack": [
+    "Java 21",
+    "Spring Boot 4",
+    "JUnit",
+    "ArchUnit",
+    "Maven Wrapper"
+  ],
+  "pattern": "Feature modules with ports and adapters",
+  "whenToUse": "the service has business rules of its own, a long life, or a team that already runs the JVM.",
+  "whenNotToUse": "it is a small internal tool or plain data entry. Then controllers with Spring Data repositories are enough.",
+  "requires": [
+    "java"
+  ],
+  "bases": [
+    "_shared",
+    "_hexagonal"
+  ],
+  "options": {
+    "group": {
+      "description": "Maven group and start of the Java package, such as com.acme",
+      "default": "com.example",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$"
+    }
+  },
+  "derived": {
+    "package": "{{group}}.{{nameFlat}}"
+  },
+  "commands": {
+    "setup": "./mvnw -q test-compile",
+    "dev": "./mvnw spring-boot:run",
+    "test": "./mvnw -q test",
+    "arch": "./mvnw -q test -Dtest=ArchitectureTest",
+    "check": "./mvnw -q verify"
+  },
+  "source": "^(src/.*\\.java|pom\\.xml)$",
+  "protected": [
+    {
+      "pattern": "^target/",
+      "reason": "This folder is build output."
+    },
+    {
+      "pattern": "^(mvnw|mvnw\\.cmd)$",
+      "reason": "The Maven Wrapper is generated. Update it with ./mvnw wrapper:wrapper."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/main/java/__package__/tasks/domain/Probe.java",
+      "content": "package {{package}}.tasks.domain;\n\nclass Probe {\n    Object repository = new {{package}}.tasks.infrastructure.InMemoryTaskRepository();\n}\n",
+      "expect": "Imports inside a module point inwards"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/domain/Probe.java",
+      "content": "package {{package}}.tasks.domain;\n\n@org.springframework.stereotype.Component\nclass Probe {}\n",
+      "expect": "Domain code is plain Java"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/application/Probe.java",
+      "content": "package {{package}}.tasks.application;\n\nclass Probe {\n    Object status = org.springframework.http.HttpStatus.OK;\n}\n",
+      "expect": "Use cases know no HTTP and no database"
+    },
+    {
+      "path": "src/main/java/__package__/probe/Probe.java",
+      "content": "package {{package}}.probe;\n\nclass Probe {\n    {{package}}.tasks.domain.Task task;\n}\n",
+      "expect": "Modules use each other only through their top package"
+    },
+    {
+      "path": "src/main/java/__package__/shared/Probe.java",
+      "content": "package {{package}}.shared;\n\nclass Probe {\n    {{package}}.tasks.domain.Task task;\n}\n",
+      "expect": "Shared code does not know the modules"
+    }
+  ]
+}

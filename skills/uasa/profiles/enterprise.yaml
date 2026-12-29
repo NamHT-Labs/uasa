@@ -1,0 +1,30 @@
+name: enterprise
+kind: base
+fits_when:
+  - several teams release independently, or
+  - law, contracts or audits demand proof, or
+  - an hour of downtime or a wrong value costs more than a month of work
+start_with:
+  - borders between areas of the business, and an owner for each
+  - modules first; a service of its own where a team, a load or a law demands it
+  - the login, logging and hosting the organisation already has
+  - a decision record for everything that affects another team
+ask:
+  - Who has to approve, and what evidence do they need?
+  - Which existing systems own which data?
+  - What are the targets for availability and recovery, and who has agreed to pay for them?
+  - Which laws and internal rules apply, and who interprets them?
+  - How long do old and new systems run side by side?
+also_write:
+  - integrations.md, operations.md, coding-standards.md
+  - a threat walk for every entry point
+  - a table of who may do what, approved by the business
+usually_unnecessary:
+  - a service for each noun
+  - a common data model for the whole organisation
+  - a new platform before the first product on it
+watch_for:
+  - services that can only be released together
+  - rules of the business inside integration software
+  - targets nobody measures
+  - a shared database as a hidden interface

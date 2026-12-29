@@ -1,0 +1,4 @@
+# Copy to .env. Never commit .env. "npm run dev" sets PORT itself (API_PORT, default 4000).
+HOST=127.0.0.1
+PORT=4000
+LOG_LEVEL=info

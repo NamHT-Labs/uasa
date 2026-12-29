@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uasa:status:1",
+  "title": "status.yaml",
+  "description": "Where the work on a blueprint stands.",
+  "type": "object",
+  "required": ["version", "size", "profile", "policy", "phase", "sources", "gates"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "size": { "enum": ["small", "standard", "full"] },
+    "profile": { "type": "string", "minLength": 1 },
+    "overlays": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "policy": { "enum": ["strict", "balanced", "autonomous"] },
+    "phase": {
+      "enum": ["discovery", "requirements", "domain", "architecture", "design", "planning", "implementation", "verification", "evolution"]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "read"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "read": { "enum": ["full", "partly", "no"] },
+          "note": { "type": "string" }
+        },
+        "if": { "properties": { "read": { "enum": ["partly", "no"] } } },
+        "then": { "required": ["note"], "properties": { "note": { "minLength": 1 } } }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "required": ["G3"],
+      "additionalProperties": false,
+      "patternProperties": { "^G([1-5]|4-M[0-9]+)$": { "$ref": "#/$defs/gate" } }
+    }
+  },
+  "$defs": {
+    "gate": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["pending", "waiting", "approved", "rejected", "waived", "not-required"] },
+        "by": { "type": "string", "minLength": 1 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "note": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "enum": ["approved", "rejected", "waived"] } } },
+          "then": { "required": ["by", "date"] }
+        },
+        {
+          "if": { "properties": { "state": { "const": "waived" } } },
+          "then": { "required": ["note"], "properties": { "note": { "minLength": 1 } } }
+        }
+      ]
+    }
+  }
+}

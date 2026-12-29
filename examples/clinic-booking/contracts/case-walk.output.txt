@@ -1,0 +1,30 @@
+ok    migration up
+ok    migration down
+ok    after down nothing is left
+ok    migration up again
+
+No double booking (FR-02)
+ok    booked once
+ok    the same time again is refused
+ok    an overlapping time is refused
+ok    directly afterwards is allowed
+ok    cancelled, then booked again
+ok    moving onto a taken time hits the second guard
+
+In the same moment
+ok    two equal times: one is stored
+ok    two overlapping times: one is stored
+ok    the same WITHOUT the lock is broken, so the test proves something
+ok    cancelling and booking: one booked row
+
+Cutoff (FR-04): 24 hours before an appointment at 09:00 the next day
+ok    exactly at the limit is allowed
+ok    one second later is refused
+
+Rows that must be impossible
+ok    an appointment in another clinic than its doctor
+ok    an end before the start
+ok    cancelled without a time and a person
+ok    made by staff, but by nobody
+
+All cases hold.

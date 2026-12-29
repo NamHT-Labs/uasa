@@ -1,0 +1,80 @@
+{
+  "title": "Next.js web application",
+  "type": "web",
+  "language": "typescript",
+  "stack": [
+    "Next.js 16",
+    "React 19",
+    "TypeScript 6",
+    "Tailwind CSS 4",
+    "Vitest",
+    "Testing Library",
+    "ESLint",
+    "npm"
+  ],
+  "pattern": "Feature folders with server-first data flow",
+  "whenToUse": "people use it in the browser, pages should load fast or be found by search engines, and there are several areas of the product.",
+  "whenNotToUse": "it is a page or two without data. Then static HTML is enough.",
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "bases": [
+    "_shared"
+  ],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(src|test)/.*\\.(ts|tsx|css)$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "case {file} in *.css) ;; *) npx --no eslint {file} ;; esac"
+  },
+  "protected": [
+    {
+      "pattern": "^package-lock\\.json$",
+      "reason": "Change dependencies with npm install or npm uninstall."
+    },
+    {
+      "pattern": "^(\\.next/|next-env\\.d\\.ts$)",
+      "reason": "Next.js writes this."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/features/tasks/domain/probe.ts",
+      "content": "export { useState } from 'react';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/features/tasks/components/probe.tsx",
+      "content": "export { taskSource } from '../data/task-source.ts';\n",
+      "expect": "Components get data as props"
+    },
+    {
+      "path": "src/features/probe/components/probe.ts",
+      "content": "export { parseTitle } from '@/features/tasks/domain/task.ts';\n",
+      "expect": "Use another feature only through its index.ts"
+    },
+    {
+      "path": "src/app/probe/page.tsx",
+      "content": "export { taskSource as default } from '@/features/tasks/data/task-source.ts';\n",
+      "expect": "Pages use a feature only through its index.ts"
+    },
+    {
+      "path": "src/shared/probe.ts",
+      "content": "export { TaskBoard } from '@/features/tasks/index.ts';\n",
+      "expect": "Shared code does not know the features"
+    },
+    {
+      "path": "src/features/tasks/data/probe.ts",
+      "content": "export { TaskList } from '../components/task-list.tsx';\n",
+      "expect": "Data access knows nothing about the interface"
+    }
+  ]
+}

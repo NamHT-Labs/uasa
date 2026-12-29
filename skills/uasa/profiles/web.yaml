@@ -1,0 +1,22 @@
+name: web
+kind: overlay
+ask:
+  - Must search engines find it? Which pages?
+  - Which devices, how good is the connection, which browsers?
+  - Which languages, now and later?
+  - Which level of accessibility is required by law or contract?
+start_with:
+  - pages rendered on the server, and code in the browser where there is interaction
+  - forms that keep the input after an error
+  - a content security policy, secure cookies, protection against request forgery
+usually_unnecessary:
+  - a separate application in the browser for pages that mostly show text
+  - state shared by the whole application
+  - several front ends composed at run time (micro-frontends)
+watch_for:
+  - rules that exist only in the browser
+  - keys and personal data in delivered code
+  - page weight from outside scripts
+quality_requirements:
+  - loading time on a real phone, at the 75th percentile
+  - use by keyboard and screen reader

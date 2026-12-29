@@ -1,0 +1,7 @@
+# Settings for UASA in this project. Every line is optional.
+version: 1
+profile: universal        # universal | enterprise
+overlays: []              # any of: web, mobile, backend, ai
+policy: balanced          # strict | balanced | autonomous
+output: project-blueprint # folder for the documents
+language: en              # language of the documents

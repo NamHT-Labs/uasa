@@ -1,0 +1,8 @@
+{
+  "name": "uasa",
+  "description": "Universal AI Software Architect",
+  "owner": { "name": "NamHT" },
+  "plugins": [
+    { "name": "uasa", "source": "./", "description": "Principal-architect workflow for coding agents, from brief to verified software." }
+  ]
+}

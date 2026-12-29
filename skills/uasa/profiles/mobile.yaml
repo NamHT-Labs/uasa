@@ -1,0 +1,22 @@
+name: mobile
+kind: overlay
+ask:
+  - Why an app and not a web page? (camera, offline, notifications, the shop itself?)
+  - What must work without a network, and what happens if two devices changed the same thing?
+  - Which systems and versions, and who has the devices to test?
+  - How are users brought to update?
+start_with:
+  - one code base for both systems, unless the device is the product
+  - screens as a function of a state, data flowing one way
+  - an API that still serves old versions of the app
+usually_unnecessary:
+  - full offline work with merging, if reading offline is enough
+  - an own notification service
+watch_for:
+  - old versions live for years, so the API can only grow
+  - secrets in the app are public
+  - tokens belong into the secure storage of the system
+  - review by the shops takes days and can fail
+quality_requirements:
+  - start time, use of battery and data
+  - behaviour when the network is lost in the middle of an action

@@ -1,0 +1,26 @@
+# Why is this here, and how do we know that it works? Rules: governance/traceability.md
+version: 1
+requirements:
+  - id: FR-01
+    title: "{{one behaviour}}"
+    kind: functional      # functional | quality | constraint
+    priority: must        # must | should | could | wont
+    label: confirmed      # confirmed | inferred | assumption | open
+    source: { file: "{{brief.md}}", quote: "{{the exact words}}" }   # confirmed
+    # follows_from: "FR-01: ..."        # inferred
+    # if_wrong: "what breaks"           # assumption
+    # questions: [Q-01]                 # open; also allowed for the others, if a detail is open
+    # reason: "why not now"             # wont
+    components: []        # phase 4, named as in architecture.md
+    decisions: []         # phase 4
+    tasks: []             # phase 6
+    tests: []             # phase 6
+# places:                               # phase 7: where each component lives, for --code
+#   Booking: src/modules/booking
+questions:
+  - id: Q-01
+    question: "{{what has to be decided}}"
+    who: "{{person or role}}"
+    blocks: [FR-01]
+    recommendation: "{{your proposal, and why}}"
+    until_then: "{{what the design does as long as nobody has answered}}"

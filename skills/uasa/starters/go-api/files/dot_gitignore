@@ -1,0 +1,10 @@
+/bin/
+*.test
+*.out
+.env
+.env.*
+!.env.example
+.claude/.state/
+.claude/settings.local.json
+.DS_Store
+*.log

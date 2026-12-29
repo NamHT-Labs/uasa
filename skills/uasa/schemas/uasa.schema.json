@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uasa:config:1",
+  "title": "uasa.yaml",
+  "description": "Settings for UASA in one project.",
+  "type": "object",
+  "required": ["version"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "profile": { "type": "string", "minLength": 1, "description": "universal, enterprise, or the name of an own base profile" },
+    "overlays": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "policy": { "enum": ["strict", "balanced", "autonomous"] },
+    "output": { "type": "string", "minLength": 1, "not": { "pattern": "^/|(^|/)\\.\\.(/|$)" } },
+    "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$" }
+  }
+}

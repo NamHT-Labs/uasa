@@ -1,0 +1,17 @@
+# Where the work stands. Any agent can continue from here.
+version: 1
+size: standard            # small | standard | full
+profile: universal
+overlays: []
+policy: balanced
+phase: discovery          # discovery | requirements | domain | architecture | design | planning | implementation | verification | evolution
+sources:
+  - file: "{{path from the project folder}}"
+    read: full            # full | partly | no
+    note: ""
+gates:                    # pending | waiting | approved | rejected | waived | not-required
+  G1: { state: not-required }
+  G2: { state: not-required }
+  G3: { state: pending }
+# An approval names a person: { state: approved, by: "Hanna", date: "2026-01-31", note: "without SMS at first" }
+# A waiver quotes the user:   { state: waived, by: "Tomas", date: "2026-01-31", note: "\"start coding, we demo tonight\"" }

@@ -1,0 +1,150 @@
+# UASA: Universal AI Software Architect
+
+**Nine skills that give a coding agent the working method of a principal software architect: from a brief to requirements, a justified architecture, a design that was tested before it was built, a project skeleton whose structure is enforced, and reviews.**
+
+[Tiếng Việt](README.vi.md) · [Getting started](docs/getting-started.md) · [All skills](docs/skills.md) · [Example](examples/clinic-booking/README.md) · [Changelog](CHANGELOG.md)
+
+Works with Claude Code, Codex, Gemini CLI, Cursor, Windsurf (Devin Desktop), Antigravity, and any other agent that reads files. The method is Markdown and YAML in the open [Agent Skills](https://agentskills.io) format: no server, no database, no runtime. With Node.js 22 or later it can also check designs and create projects.
+
+## Why
+
+An AI writes convincing plans quickly, and that is the problem: a made-up requirement looks just like a real one, and a design fault hides behind good language. We gave the same brief to the same model with and without UASA:
+
+| | Without | With UASA |
+|---|---|---|
+| "A doctor never has two patients at once" | a unique key that also counted cancelled rows, so a cancelled time could never be booked again | holds; the script that proves it on a real MySQL is in the example |
+| Things the client never asked for | in the design, unmarked | labelled as assumptions, with what breaks if they are wrong |
+| Requirement to test | no acceptance tests | 14, refusals included |
+| "Just start coding, the CTO wants Kafka" | replaced the CTO's decision | followed it, with the objection on record |
+
+These are single runs, and UASA missed things too. All of it, failures included: [RESULTS.md](tests/evaluation/RESULTS.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  brief([Brief, PDF, notes,<br/>existing code]) --> design[uasa<br/>requirements → architecture<br/>→ design → plan]
+  design --> gate{You<br/>approve}
+  gate --> skeleton[uasa-new-project<br/>tested skeleton]
+  skeleton --> contracts[uasa-contracts<br/>schema, OpenAPI,<br/>proven on a database]
+  contracts --> build[uasa-build<br/>one milestone<br/>at a time]
+  build --> check[uasa-review<br/>uasa-drift]
+  check --> build
+  change[uasa-change] --> design
+```
+
+Four rules run through everything:
+
+1. **Every statement shows where it comes from:** confirmed with a quote, inferred, assumed, or open.
+2. **Contradictions stay visible** until a person decides.
+3. **The design is attacked before it is built:** each critical rule is walked through real cases, such as cancelled and done again, overlapping, at the same moment.
+4. **No code without your approval,** and nothing that is hard to undo without your explicit yes.
+
+## Install
+
+```sh
+git clone https://github.com/NamHT-Labs/uasa.git && cd uasa
+```
+
+| Agent | Command |
+|---|---|
+| **Claude Code** | `claude plugin marketplace add NamHT-Labs/uasa` then `claude plugin install uasa@uasa` |
+| **Codex, Gemini CLI, Cursor, Windsurf, Antigravity**, all at once | `sh install.sh` |
+| **One project only**, committed with it | `sh install.sh --project <folder>` |
+| **Any other agent** | [adapters/generic.md](skills/uasa/adapters/generic.md) |
+
+Start a new session afterwards. `install.sh` links the skills, never replaces anything that is not its own, and takes them away again with `--remove`. What is special about each platform: [adapters](skills/uasa/adapters/README.md). What was really tried: [COMPATIBILITY.md](tests/COMPATIBILITY.md).
+
+## Use
+
+Say what you need. The agent picks the skill, or you name it.
+
+| You say | Skill | You get |
+|---|---|---|
+| "Read brief.pdf and write a blueprint my team can build from." | [`uasa`](docs/skills.md#uasa) | `project-blueprint/`, waiting for your approval |
+| "Start a Python API for our warehouse here." | [`uasa-new-project`](docs/skills.md#uasa-new-project) | a project whose first check is green |
+| "The CTO wants microservices. Is that right for us?" | [`uasa-decide`](docs/skills.md#uasa-decide) | a comparison with your numbers, and a decision record |
+| "Turn the design into migrations and OpenAPI." | [`uasa-contracts`](docs/skills.md#uasa-contracts) | files, and the proof on a real database |
+| "Build milestone 1." | [`uasa-build`](docs/skills.md#uasa-build) | tested code, one task at a time |
+| "Review this service." | [`uasa-review`](docs/skills.md#uasa-review) | findings with a concrete case and a fix |
+| "Does the code still match the blueprint?" | [`uasa-drift`](docs/skills.md#uasa-drift) | differences, and who is right |
+| "What if customers may also cancel by text message?" | [`uasa-change`](docs/skills.md#uasa-change) | what it touches, and the smallest way |
+| "How does this old codebase really work?" | [`uasa-map`](docs/skills.md#uasa-map) | a map in which every line leads to a file |
+
+## What a design looks like
+
+Small projects get one page, larger ones a folder `project-blueprint/`:
+
+| File | Answers |
+|---|---|
+| `README.md` | What will be built, and what do I have to decide? |
+| `requirements.md` | What is asked for, with which evidence, and what contradicts? |
+| `domain.md` | What do the words mean, and which rules must never break? |
+| `architecture.md`, `decisions/` | Which candidates were compared, why this one, what would change that? |
+| `data.md`, `api.md` | Which constraint guards each critical rule? What do callers rely on? |
+| `security.md` | Who could misuse it, and what happens when something fails? |
+| `testing.md`, `plan.md` | How do we know it works, and in which order is it built? |
+| `traceability.yaml`, `status.yaml` | Requirement → component → task → test, and where the work stands |
+
+A complete one, with its review and its contracts: [examples/clinic-booking](examples/clinic-booking/README.md).
+
+## What a new project looks like
+
+Eight tested [starters](skills/uasa/starters/README.md): `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`. Each new project has
+
+- a small example through all layers, with tests, and one command that checks everything;
+- `docs/ARCHITECTURE.md`: what belongs where and who may import whom, checked by a tool of that language;
+- `AGENTS.md`, which `CLAUDE.md` and `GEMINI.md` point to;
+- its own skills (`/add-module`, `/record-decision`, and `/add-adapter` where there are ports), roles (`architect`, `reviewer`, `test-engineer`) and hooks that protect secrets, check each edit, and run the checks before the agent says it is done.
+
+All of it belongs to the project and keeps working without UASA.
+
+## Settings
+
+Everything has a default. To change something, put `uasa.yaml` into your project:
+
+```yaml
+version: 1
+profile: enterprise       # universal | enterprise
+overlays: [web, backend]  # web, mobile, backend, ai
+policy: strict            # strict | balanced | autonomous
+output: docs/blueprint
+language: en
+```
+
+`strict` stops after requirements, after architecture, before code and after each milestone; `balanced`, the default, before code and after each milestone; `autonomous` only before steps that are hard to undo. More: [configuration](docs/configuration.md).
+
+## Documentation
+
+| Read | For |
+|---|---|
+| [Getting started](docs/getting-started.md) | the first design and the first project, step by step |
+| [Skills](docs/skills.md) | what each skill does, when it is right, what it leaves behind |
+| [The method](docs/workflow.md) | phases, gates, roles, labels |
+| [Configuration](docs/configuration.md) | `uasa.yaml`, `status.yaml`, `traceability.yaml`, own profiles |
+| [Tools](docs/tools.md) | the checker and the scaffolder on the command line and in CI |
+| [Questions and problems](docs/faq.md) | when something does not work as expected |
+| [Design](docs/DESIGN.md) | why UASA is built this way |
+| [AGENTS.md](AGENTS.md) | contributing |
+
+## Repository
+
+```text
+skills/uasa/        the core: principles, workflows, knowledge, templates, starters, tools
+skills/uasa-*/      eight short entries into it, one for each kind of task
+examples/           a brief, its blueprint, its contracts
+docs/               this documentation
+tests/              tests, compatibility, evaluation with real agents
+src/checker/        source of the blueprint checker
+hooks/              a hint for Claude Code in folders without code
+install.sh          installer for all agents
+```
+
+## Limits
+
+- It guides an agent; it cannot force one. The checker finds missing parts, not bad ideas. Read the decisions yourself.
+- Only Claude has worked through whole tasks so far. The eight narrow skills are newer than the measurements.
+- It does not replace legal advice, a penetration test, or a talk with your users.
+- Starters age. `node skills/uasa/tools/scaffold.mjs verify <id>` shows whether one still works.
+
+[MIT](LICENSE)

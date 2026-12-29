@@ -1,0 +1,21 @@
+name: universal
+kind: base
+fits_when:
+  - one team, or a few that talk every day
+  - a short outage is annoying but not dangerous
+start_with:
+  - one deployable with clear modules
+  - one relational database
+  - a managed platform, or the server that already exists
+  - login by a tested library or provider
+ask:
+  - What is the one thing that must work on the first day?
+  - Which data would hurt somebody if it became public?
+  - Who looks after it when the developers are on holiday?
+usually_unnecessary:
+  - several services, a message broker, Kubernetes
+  - separate read models, event sourcing
+  - several regions, an own login system
+watch_for:
+  - an existing product that already does this
+  - decisions that are expensive later although the project is small (identifiers, time zones, several clients in one database, deleting personal data)

@@ -1,0 +1,27 @@
+name: ai
+kind: overlay
+ask:
+  - What happens when the answer is wrong, and who notices?
+  - Is a model needed, or would a rule, a search or a form do?
+  - Which examples show what good means? Who judges them?
+  - Which data may leave the house, and to whom?
+  - What may one answer cost, and how long may it take?
+start_with:
+  - one call to a model, with a clear task and a checked form of the answer
+  - a collection of real examples with expected results, before tuning anything
+  - a person in between, wherever an answer has consequences
+  - the provider behind an interface of your own
+usually_unnecessary:
+  - several agents, before one has reached its limit
+  - training an own model
+  - a vector database for a few hundred documents
+watch_for:
+  - instructions hidden in documents, web pages and user text
+  - rights of the model beyond those of the current user
+  - personal data in prompts and logs
+  - quality that falls unnoticed after a change of model or prompt
+  - no limit on cost for each user
+quality_requirements:
+  - share of good answers on the collection of examples
+  - behaviour when the model is unavailable or refuses
+  - cost and time per answer

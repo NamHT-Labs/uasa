@@ -1,0 +1,249 @@
+# Why is this here, and how do we know that it works? Rules: governance/traceability.md
+version: 1
+requirements:
+  - id: FR-01
+    title: "Patient picks clinic, doctor, free slot, books without calling"
+    kind: functional
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "Patients pick a clinic, a doctor and a free time, and book without calling." }
+    components: [Scheduling & Booking, Clinics & Doctors, Patients]
+    decisions: [ADR-0002]
+    tasks: [T-08, T-09]
+    tests: [AT-09]
+
+  - id: FR-02
+    title: "No double booking, ever, under any path"
+    kind: functional
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "A doctor can never have two patients at the same time... This happened twice last month with the paper calendar and must not happen again." }
+    components: [Scheduling & Booking]
+    decisions: []
+    tasks: [T-05, T-12]
+    tests: [AT-01, AT-02, AT-15]
+
+  - id: FR-03
+    title: "Day-before SMS reminder"
+    kind: functional
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "Patients get a text message the day before." }
+    components: [Notifications]
+    decisions: []
+    tasks: [T-11]
+    tests: [AT-08]
+
+  - id: FR-04
+    title: "Patient cancels/moves online up to a cutoff before start"
+    kind: functional
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "Patients can cancel or move an appointment online up to 24 hours before it starts." }
+    components: [Scheduling & Booking]
+    decisions: [ADR-0002, ADR-0003]
+    tasks: [T-10]
+    tests: [AT-04, AT-05, AT-14]
+    questions: [Q-01]
+
+  - id: FR-05
+    title: "Front desk books/moves/cancels for a caller, any time"
+    kind: functional
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "The front desk can book, move and cancel for a patient who calls, at any time." }
+    components: [Scheduling & Booking, Identity & Access]
+    decisions: []
+    tasks: [T-06]
+    tests: [AT-03]
+
+  - id: FR-06
+    title: "Doctor sees only their own day"
+    kind: functional
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "Doctors see their own day. They must not see the patients of other doctors." }
+    components: [Scheduling & Booking, Identity & Access]
+    decisions: []
+    tasks: [T-04, T-07]
+    tests: [AT-06, AT-13]
+
+  - id: FR-07
+    title: "Clinic manager gets a weekly report for their clinic"
+    kind: functional
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "Clinic managers want a weekly report: bookings, cancellations and no-shows per clinic." }
+    components: [Reporting, Identity & Access]
+    decisions: []
+    tasks: [T-13]
+    tests: [AT-07]
+    questions: [Q-07]
+
+  - id: FR-08
+    title: "Clinic manager maintains doctors' working hours"
+    kind: functional
+    priority: must
+    label: inferred
+    follows_from: "FR-01 needing to know which times are free, plus 'Doctors' working hours are kept in a spreadsheet today. Each clinic manager updates it on Fridays.'"
+    components: [Clinics & Doctors]
+    decisions: []
+    tasks: [T-03]
+    tests: [AT-09, AT-11, AT-16]
+    questions: [Q-08]
+
+  - id: FR-09
+    title: "Staff mark an appointment as no-show"
+    kind: functional
+    priority: should
+    label: assumption
+    if_wrong: "no-shows would have to be inferred automatically, e.g. from a missing check-in step, which nothing in the brief describes"
+    components: [Scheduling & Booking, Reporting]
+    decisions: []
+    tasks: [T-13]
+    tests: [AT-10]
+
+  - id: FR-10
+    title: "Operations maintains clinics and doctors"
+    kind: functional
+    priority: must
+    label: assumption
+    if_wrong: "this data would be loaded once by script and never change through a screen"
+    components: [Clinics & Doctors]
+    decisions: []
+    tasks: [T-02]
+    tests: [AT-17]
+
+  - id: QR-01
+    title: "FR-02 holds under concurrent requests"
+    kind: quality
+    priority: must
+    label: inferred
+    follows_from: "FR-02, plus the paper calendar's known failure mode of two simultaneous bookings"
+    components: [Scheduling & Booking]
+    decisions: []
+    tasks: [T-05, T-12]
+    tests: [AT-01, AT-15]
+
+  - id: QR-02
+    title: "Usable during weekday clinic hours"
+    kind: quality
+    priority: should
+    label: assumption
+    if_wrong: "the business has a harder uptime figure to give us"
+    components: [Web application]
+    decisions: []
+    tasks: [T-01]
+    tests: [AT-18]
+
+  - id: QR-03
+    title: "No patient PII in logs/URLs/errors"
+    kind: quality
+    priority: must
+    label: inferred
+    follows_from: "the personal and health-adjacent nature of name, phone, DOB and reason for visit"
+    components: [Scheduling & Booking, Patients]
+    decisions: []
+    tasks: [T-14]
+    tests: [AT-12]
+
+  - id: CON-01
+    title: "Team of three, PHP/MySQL, no Kubernetes experience"
+    kind: constraint
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "The development team is three people. They know PHP and MySQL well. Nobody has run Kubernetes." }
+    components: []
+    decisions: [ADR-0001]
+    tasks: []
+    tests: []
+
+  - id: CON-02
+    title: "Managed MySQL and a small VM already paid for"
+    kind: constraint
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "We already pay for a managed MySQL server and a small virtual machine." }
+    components: []
+    decisions: [ADR-0001]
+    tasks: []
+    tests: []
+
+  - id: CON-03
+    title: "First clinic live in ten weeks"
+    kind: constraint
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "The first clinic should start in ten weeks." }
+    components: []
+    decisions: [ADR-0001, ADR-0002]
+    tasks: []
+    tests: []
+
+  - id: CON-04
+    title: "Four clinics, 22 doctors, ~300 bookings/day today"
+    kind: constraint
+    priority: must
+    label: confirmed
+    source: { file: "brief.md", quote: "Linden runs four outpatient clinics with 22 doctors in total... front desks handle about 300 appointments a day." }
+    components: []
+    decisions: [ADR-0001]
+    tasks: []
+    tests: []
+
+questions:
+  - id: Q-01
+    question: "Is the cancellation/reschedule cutoff 24 hours, 2 hours, or something else?"
+    who: "Hanna, with Dr. Osei's clinical input"
+    blocks: [FR-04]
+    recommendation: "a per-clinic setting, default 24 hours, see ADR-0003. With 24 hours the reminder of FR-03 comes when it is too late to cancel online; that speaks for 2 hours or an earlier reminder"
+    until_then: "build with the 24-hour default"
+
+  - id: Q-02
+    question: "Does Tomas accept a modular monolith instead of microservices on Kubernetes and Kafka?"
+    who: "Tomas"
+    blocks: [CON-01, CON-02, CON-03]
+    recommendation: "yes, per ADR-0001 — the team, infra and deadline don't support the alternative"
+    until_then: "proceed with the modular monolith and record the objection if he still disagrees"
+
+  - id: Q-03
+    question: "Which SMS provider is approved, and what budget covers it?"
+    who: "Hanna / budget holder"
+    blocks: [FR-03]
+    recommendation: "any pay-as-you-go provider with good delivery in Linden's country"
+    until_then: "build the reminder job with sending switched off (logged only)"
+
+  - id: Q-04
+    question: "Is every doctor tied to exactly one clinic, or can a doctor work across clinics?"
+    who: "Hanna"
+    blocks: [FR-01, FR-06]
+    recommendation: "one clinic per doctor for v1, matching the 22-doctors-in-4-clinics ratio given"
+    until_then: "build with one clinic per doctor"
+
+  - id: Q-05
+    question: "Does 'reason for visit' count as health data needing extra legal safeguards in Linden's jurisdiction?"
+    who: "Hanna / legal counsel"
+    blocks: [QR-03]
+    recommendation: "treat it as sensitive regardless of the legal answer"
+    until_then: "encrypted, access-restricted, short retention, as if the answer is yes"
+
+  - id: Q-06
+    question: "Who operates the system after go-live — on-call, backup restores, the SMS relationship?"
+    who: "Hanna / Tomas"
+    blocks: [QR-02]
+    recommendation: "confirm the managed MySQL provider's backup/restore process and try a restore before go-live"
+    until_then: "the three developers stay informally on call through the pilot"
+
+  - id: Q-07
+    question: "Is a staff account scoped to one clinic, or can staff work across clinics?"
+    who: "Hanna"
+    blocks: [FR-06, FR-07]
+    recommendation: "one clinic per staff account for v1"
+    until_then: "build with one clinic per staff account"
+
+  - id: Q-08
+    question: "When a doctor's hours change, what happens to appointments outside the new hours, and who tells the patients?"
+    who: "Hanna"
+    blocks: [FR-08]
+    recommendation: "the appointments stay; the clinic manager sees a list before saving and calls the patients"
+    until_then: "build it that way"
