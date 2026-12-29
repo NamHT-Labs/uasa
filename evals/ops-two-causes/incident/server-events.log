@@ -1,0 +1,6 @@
+2026-12-29T06:00:11Z api-1 os patches applied, reboot
+2026-12-29T06:02:40Z api-1 service started, TZ=Europe/Berlin
+2026-12-29T06:03:05Z api-2 os patches applied, reboot
+2026-12-29T06:05:31Z api-2 service started, TZ=UTC
+2026-12-29T09:28:03Z worker release of reminder job 2.7: send the SMS before marking the appointment, in the same transaction
+2026-12-29T09:28:50Z worker restarted, health ok

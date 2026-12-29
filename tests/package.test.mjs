@@ -152,7 +152,7 @@ test('profiles and the templates with settings are valid', () => {
 
 test('every case for the evals is complete, and Git keeps its material', () => {
   const cases = readdirSync(join(repository, 'evals'), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'results').map(({ name }) => `evals/${name}`);
-  assert.equal(cases.length, 5);
+  assert.equal(cases.length, 7);
   for (const path of cases) {
     assert.ok(readdirSync(join(repository, path, 'graders')).length > 0, path);
     assert.doesNotMatch(readTop(`${path}/prompt.md`), /uasa/i, `${path} gives the skill away`);

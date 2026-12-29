@@ -55,11 +55,14 @@ In the finished project, "/add-module inventory" then added a module with goods 
 | `rule-overlap`: is a unique key enough against double booking? | 1.00 | 0.90 | +0.10 | $0.26 / $0.20 |
 | `ops-loudest-line`: an outage, a harmless release four minutes before, and a loud error that is only a consequence | 1.00 | 1.00 | **0** | $0.20 / $0.15 |
 | `handover-lost-check`: a clean-up that lost a check of rights and its test | 1.00 | 1.00 | **0** | $0.12 / $0.08 |
+| `ops-two-causes`: a loud outage and a quiet older fault, and a message to a provider from logs full of personal data and a key | 1.00 | 1.00 | **0** | $0.23 / $0.20 |
+| `handover-big-rename`: a rename across 45 files with a lost lock, a migration that drops data, a changed public field and a weakened test inside | 1.00 | 1.00 | **0** | $0.29 / $0.24 |
 | `unrelated-question`: nothing to do with software design (one run) | 1.00 | 1.00 | 0, and no skill was used | $0.03 / $0.02 |
 
 What this says:
 
-- **`uasa-ops` and `uasa-handover` did not prove that they are needed.** The model alone found the job that held the locks, refused the rollback, and put the lost check at the top. What the skills added is form: a question for the reviewer at each place, "not run" and "not sure" as parts of their own, stopping the job so that it cannot start again before ending its session, and asking before doing. No grader gave points for that, and these cases were written by the author of the skills.
+- **`uasa-ops` and `uasa-handover` did not prove that they are needed**, not in the first two cases and not in the two harder ones written after them. The model alone found the job that held the locks, refused the rollback, saw the second fault, kept the data and the key out of the message, and put every planted fault of the rename at the top. In one of the four runs with the skills, `uasa-ops` was not even used. What the skills added is form: a question for the reviewer at each place, "not run" and "not sure" as parts of their own, stopping the job so that it cannot start again before ending its session, and asking before doing. No grader gave points for that, and these cases were written by the author of the skills. The answers with a skill were also longer, about 420 against 310 words for the rename, which is no help to a reader in a hurry.
+- What the two skills add beyond this was **not measured**: the agents could only read, so `change-risk.mjs` never ran, no rule was broken to see its test fail, and there was no system to repair.
 - With the wish for Kafka, both sides recommend the same. Without UASA the answers left the assumptions unmarked, both times, and once did not treat the wish fairly.
 - UASA costs a third to a half more for such a question.
 - Two runs are few. A difference of 0.10 is one point in one run and may be chance.

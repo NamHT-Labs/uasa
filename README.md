@@ -166,7 +166,7 @@ install.sh          installer for all agents
 ## Limits
 
 - It guides an agent; it cannot force one. The checker finds missing parts, not bad ideas. Read the decisions yourself.
-- Only Claude has worked through whole tasks so far, and only with `uasa` and new projects. Four more kinds of questions were measured, two of them without a difference to the model alone. For the other skills, the tools have tests and the instructions do not yet.
+- Only Claude has worked through whole tasks so far, and only with `uasa` and new projects. Six more questions were measured, four of them without a difference to the model alone. For the other skills, the tools have tests and the instructions do not yet.
 - It does not replace legal advice, a penetration test, or a talk with your users.
 - Starters age. `node skills/uasa/tools/scaffold.mjs verify <id>` shows whether one still works.
 

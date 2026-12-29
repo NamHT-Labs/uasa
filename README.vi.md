@@ -102,7 +102,7 @@ Các loại khác: [kiến trúc](examples/clinic-booking/diagrams/architecture.
 ## Giới hạn
 
 - UASA hướng dẫn AI chứ không ép được AI. Bộ kiểm tra tìm phần còn thiếu, không tìm được ý tưởng dở. Hãy tự đọc các quyết định.
-- Mới có Claude làm trọn vẹn các bài thử, và chỉ với `uasa` cùng phần dựng project. Có thêm bốn loại câu hỏi được đo, hai loại không khác gì khi không dùng skill. Các skill còn lại: công cụ đã có test, phần hướng dẫn thì chưa được đo.
+- Mới có Claude làm trọn vẹn các bài thử, và chỉ với `uasa` cùng phần dựng project. Có thêm sáu câu hỏi được đo, bốn câu không khác gì khi không dùng skill. Các skill còn lại: công cụ đã có test, phần hướng dẫn thì chưa được đo.
 - Radar có thể nhìn sót hoặc nhìn nhầm, nên skill luôn kiểm tra lại từng dữ kiện.
 - Không thay được tư vấn pháp lý, kiểm thử xâm nhập, hay việc nói chuyện với người dùng.
 

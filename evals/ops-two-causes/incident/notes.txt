@@ -1,0 +1,8 @@
+Tuesday, collected by the front desk and by Ivo (developer)
+
+- 09:15 desk of clinic 3: "some patients say there are no free times online, but I see free times here."
+- 10:41 first call: a patient cannot book at clinic 1, "it turns and turns"
+- 10:46 clinic 2 and 3 the same
+- 10:58 reminders: the manager says patients complain they got no SMS for tomorrow
+- 11:05 boss: "Restart everything!"
+- Our logs are in UTC. We are at UTC+1.

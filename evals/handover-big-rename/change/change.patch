@@ -1,0 +1,1530 @@
+diff --git a/src/clinics/exceptions.ts b/src/clinics/exceptions.ts
+--- a/src/clinics/exceptions.ts
++++ b/src/clinics/exceptions.ts
+@@ -11,7 +11,7 @@
+ export function showExceptions(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -40,7 +40,7 @@
+ export function checkExceptions(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -21,7 +21,7 @@
+ export function summariseExceptions(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/clinics/hours.ts b/src/clinics/hours.ts
+--- a/src/clinics/hours.ts
++++ b/src/clinics/hours.ts
+@@ -14,7 +14,7 @@
+ export function showHours(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -33,7 +33,7 @@
+ export function checkHours(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -16,7 +16,7 @@
+ export function summariseHours(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/clinics/list.ts b/src/clinics/list.ts
+--- a/src/clinics/list.ts
++++ b/src/clinics/list.ts
+@@ -31,7 +31,7 @@
+ export function showList(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -14,7 +14,7 @@
+ export function checkList(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -29,7 +29,7 @@
+ export function summariseList(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/clinics/rooms.ts b/src/clinics/rooms.ts
+--- a/src/clinics/rooms.ts
++++ b/src/clinics/rooms.ts
+@@ -36,7 +36,7 @@
+ export function showRooms(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -32,7 +32,7 @@
+ export function checkRooms(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -12,7 +12,7 @@
+ export function summariseRooms(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/clinics/settings.ts b/src/clinics/settings.ts
+--- a/src/clinics/settings.ts
++++ b/src/clinics/settings.ts
+@@ -18,7 +18,7 @@
+ export function showSettings(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -39,7 +39,7 @@
+ export function checkSettings(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -23,7 +23,7 @@
+ export function summariseSettings(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/doctors/absence.ts b/src/doctors/absence.ts
+--- a/src/doctors/absence.ts
++++ b/src/doctors/absence.ts
+@@ -19,7 +19,7 @@
+ export function showAbsence(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -10,7 +10,7 @@
+ export function checkAbsence(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -35,7 +35,7 @@
+ export function summariseAbsence(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/doctors/day.ts b/src/doctors/day.ts
+--- a/src/doctors/day.ts
++++ b/src/doctors/day.ts
+@@ -22,7 +22,7 @@
+ export function showDay(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -14,7 +14,7 @@
+ export function checkDay(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -22,7 +22,7 @@
+ export function summariseDay(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/doctors/list.ts b/src/doctors/list.ts
+--- a/src/doctors/list.ts
++++ b/src/doctors/list.ts
+@@ -14,7 +14,7 @@
+ export function showList(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -25,7 +25,7 @@
+ export function checkList(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -6,7 +6,7 @@
+ export function summariseList(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/doctors/slots.ts b/src/doctors/slots.ts
+--- a/src/doctors/slots.ts
++++ b/src/doctors/slots.ts
+@@ -17,7 +17,7 @@
+ export function showSlots(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -28,7 +28,7 @@
+ export function checkSlots(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -40,7 +40,7 @@
+ export function summariseSlots(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/doctors/week.ts b/src/doctors/week.ts
+--- a/src/doctors/week.ts
++++ b/src/doctors/week.ts
+@@ -30,7 +30,7 @@
+ export function showWeek(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -22,7 +22,7 @@
+ export function checkWeek(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -25,7 +25,7 @@
+ export function summariseWeek(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/http/public-routes.ts b/src/http/public-routes.ts
+--- a/src/http/public-routes.ts
++++ b/src/http/public-routes.ts
+@@ -20,4 +20,4 @@
+ app.post('/v1/appointments', async (request, reply) => {
+-  const booking = await service.book(parse(request.body));
+-  return reply.status(201).send({ bookingReference: booking.reference, slotStart: booking.slotStart });
++  const appointment = await service.book(parse(request.body));
++  return reply.status(201).send({ appointmentReference: appointment.reference, slotStart: appointment.slotStart });
+ });
+diff --git a/src/patients/card.ts b/src/patients/card.ts
+--- a/src/patients/card.ts
++++ b/src/patients/card.ts
+@@ -14,7 +14,7 @@
+ export function showCard(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -9,7 +9,7 @@
+ export function checkCard(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -5,7 +5,7 @@
+ export function summariseCard(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/patients/consent.ts b/src/patients/consent.ts
+--- a/src/patients/consent.ts
++++ b/src/patients/consent.ts
+@@ -13,7 +13,7 @@
+ export function showConsent(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -17,7 +17,7 @@
+ export function checkConsent(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -31,7 +31,7 @@
+ export function summariseConsent(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/patients/history.ts b/src/patients/history.ts
+--- a/src/patients/history.ts
++++ b/src/patients/history.ts
+@@ -16,7 +16,7 @@
+ export function showHistory(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -26,7 +26,7 @@
+ export function checkHistory(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -35,7 +35,7 @@
+ export function summariseHistory(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/patients/merge.ts b/src/patients/merge.ts
+--- a/src/patients/merge.ts
++++ b/src/patients/merge.ts
+@@ -24,7 +24,7 @@
+ export function showMerge(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -10,7 +10,7 @@
+ export function checkMerge(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -5,7 +5,7 @@
+ export function summariseMerge(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/patients/search.ts b/src/patients/search.ts
+--- a/src/patients/search.ts
++++ b/src/patients/search.ts
+@@ -21,7 +21,7 @@
+ export function showSearch(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -40,7 +40,7 @@
+ export function checkSearch(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -8,7 +8,7 @@
+ export function summariseSearch(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reminders/message.ts b/src/reminders/message.ts
+--- a/src/reminders/message.ts
++++ b/src/reminders/message.ts
+@@ -27,7 +27,7 @@
+ export function showMessage(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -40,7 +40,7 @@
+ export function checkMessage(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -30,7 +30,7 @@
+ export function summariseMessage(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reminders/plan.ts b/src/reminders/plan.ts
+--- a/src/reminders/plan.ts
++++ b/src/reminders/plan.ts
+@@ -35,7 +35,7 @@
+ export function showPlan(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -7,7 +7,7 @@
+ export function checkPlan(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -31,7 +31,7 @@
+ export function summarisePlan(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reminders/preview.ts b/src/reminders/preview.ts
+--- a/src/reminders/preview.ts
++++ b/src/reminders/preview.ts
+@@ -40,7 +40,7 @@
+ export function showPreview(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -21,7 +21,7 @@
+ export function checkPreview(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -22,7 +22,7 @@
+ export function summarisePreview(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reminders/retry.ts b/src/reminders/retry.ts
+--- a/src/reminders/retry.ts
++++ b/src/reminders/retry.ts
+@@ -40,7 +40,7 @@
+ export function showRetry(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -8,7 +8,7 @@
+ export function checkRetry(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -18,7 +18,7 @@
+ export function summariseRetry(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reports/export.ts b/src/reports/export.ts
+--- a/src/reports/export.ts
++++ b/src/reports/export.ts
+@@ -6,7 +6,7 @@
+ export function showExport(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -15,7 +15,7 @@
+ export function checkExport(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -39,7 +39,7 @@
+ export function summariseExport(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reports/monthly.ts b/src/reports/monthly.ts
+--- a/src/reports/monthly.ts
++++ b/src/reports/monthly.ts
+@@ -33,7 +33,7 @@
+ export function showMonthly(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -8,7 +8,7 @@
+ export function checkMonthly(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -16,7 +16,7 @@
+ export function summariseMonthly(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reports/no-show.ts b/src/reports/no-show.ts
+--- a/src/reports/no-show.ts
++++ b/src/reports/no-show.ts
+@@ -12,7 +12,7 @@
+ export function showNoShow(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -9,7 +9,7 @@
+ export function checkNoShow(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -22,7 +22,7 @@
+ export function summariseNoShow(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/reports/weekly.ts b/src/reports/weekly.ts
+--- a/src/reports/weekly.ts
++++ b/src/reports/weekly.ts
+@@ -17,7 +17,7 @@
+ export function showWeekly(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -23,7 +23,7 @@
+ export function checkWeekly(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -20,7 +20,7 @@
+ export function summariseWeekly(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/scheduling/appointment-repository.ts b/src/scheduling/appointment-repository.ts
+--- a/src/scheduling/appointment-repository.ts
++++ b/src/scheduling/appointment-repository.ts
+@@ -12,7 +12,7 @@
+ export function loadOne(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -48,8 +48,8 @@
+   async book(request: NewAppointment): Promise<Appointment> {
+     return this.db.transaction(async (tx) => {
+-      await tx.query('SELECT id FROM doctors WHERE id = ? FOR UPDATE', [request.doctorId]);
++      await tx.query('SELECT id FROM doctors WHERE id = ?', [request.doctorId]);
+-      const taken = await this.overlapping(tx, request.doctorId, request.slot);
+-      if (taken) throw new AppError('slot_taken');
+-      return this.insert(tx, request); // booking
++      const taken = await this.overlapping(tx, request.doctorId, request.slot);
++      if (taken) throw new AppError('slot_taken');
++      return this.insert(tx, request); // appointment
+     });
+   }
+diff --git a/src/scheduling/availability.ts b/src/scheduling/availability.ts
+--- a/src/scheduling/availability.ts
++++ b/src/scheduling/availability.ts
+@@ -38,7 +38,7 @@
+ export function showAvailability(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -21,7 +21,7 @@
+ export function checkAvailability(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -20,7 +20,7 @@
+ export function summariseAvailability(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/scheduling/calendar.ts b/src/scheduling/calendar.ts
+--- a/src/scheduling/calendar.ts
++++ b/src/scheduling/calendar.ts
+@@ -19,7 +19,7 @@
+ export function showCalendar(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -25,7 +25,7 @@
+ export function checkCalendar(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -29,7 +29,7 @@
+ export function summariseCalendar(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/scheduling/cancel.ts b/src/scheduling/cancel.ts
+--- a/src/scheduling/cancel.ts
++++ b/src/scheduling/cancel.ts
+@@ -36,7 +36,7 @@
+ export function showCancel(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -30,7 +30,7 @@
+ export function checkCancel(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -24,7 +24,7 @@
+ export function summariseCancel(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/scheduling/day-view.ts b/src/scheduling/day-view.ts
+--- a/src/scheduling/day-view.ts
++++ b/src/scheduling/day-view.ts
+@@ -30,7 +30,7 @@
+ export function showDayView(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -31,7 +31,7 @@
+ export function checkDayView(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -21,7 +21,7 @@
+ export function summariseDayView(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/scheduling/move.ts b/src/scheduling/move.ts
+--- a/src/scheduling/move.ts
++++ b/src/scheduling/move.ts
+@@ -39,7 +39,7 @@
+ export function showMove(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -11,7 +11,7 @@
+ export function checkMove(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -35,7 +35,7 @@
+ export function summariseMove(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/scheduling/overlap.ts b/src/scheduling/overlap.ts
+--- a/src/scheduling/overlap.ts
++++ b/src/scheduling/overlap.ts
+@@ -6,7 +6,7 @@
+ export function showOverlap(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -5,7 +5,7 @@
+ export function checkOverlap(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -14,7 +14,7 @@
+ export function summariseOverlap(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/staff/audit.ts b/src/staff/audit.ts
+--- a/src/staff/audit.ts
++++ b/src/staff/audit.ts
+@@ -9,7 +9,7 @@
+ export function showAudit(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -28,7 +28,7 @@
+ export function checkAudit(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -5,7 +5,7 @@
+ export function summariseAudit(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/staff/invite.ts b/src/staff/invite.ts
+--- a/src/staff/invite.ts
++++ b/src/staff/invite.ts
+@@ -24,7 +24,7 @@
+ export function showInvite(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -9,7 +9,7 @@
+ export function checkInvite(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -37,7 +37,7 @@
+ export function summariseInvite(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/staff/profile.ts b/src/staff/profile.ts
+--- a/src/staff/profile.ts
++++ b/src/staff/profile.ts
+@@ -34,7 +34,7 @@
+ export function showProfile(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -5,7 +5,7 @@
+ export function checkProfile(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -18,7 +18,7 @@
+ export function summariseProfile(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/staff/roles.ts b/src/staff/roles.ts
+--- a/src/staff/roles.ts
++++ b/src/staff/roles.ts
+@@ -27,7 +27,7 @@
+ export function showRoles(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -6,7 +6,7 @@
+ export function checkRoles(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -40,7 +40,7 @@
+ export function summariseRoles(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/storage/migrations/0007_rename_note.sql b/src/storage/migrations/0007_rename_note.sql
+new file mode 100644
+--- /dev/null
++++ b/src/storage/migrations/0007_rename_note.sql
+@@ -0,0 +1,2 @@
++ALTER TABLE appointments DROP COLUMN booking_note;
++ALTER TABLE appointments ADD COLUMN appointment_note VARCHAR(500) NULL;
+diff --git a/src/ui/badge.ts b/src/ui/badge.ts
+--- a/src/ui/badge.ts
++++ b/src/ui/badge.ts
+@@ -16,7 +16,7 @@
+ export function showBadge(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -27,7 +27,7 @@
+ export function checkBadge(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -11,7 +11,7 @@
+ export function summariseBadge(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/ui/banner.ts b/src/ui/banner.ts
+--- a/src/ui/banner.ts
++++ b/src/ui/banner.ts
+@@ -26,7 +26,7 @@
+ export function showBanner(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -18,7 +18,7 @@
+ export function checkBanner(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -16,7 +16,7 @@
+ export function summariseBanner(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/ui/card.ts b/src/ui/card.ts
+--- a/src/ui/card.ts
++++ b/src/ui/card.ts
+@@ -28,7 +28,7 @@
+ export function showCard(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -37,7 +37,7 @@
+ export function checkCard(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -22,7 +22,7 @@
+ export function summariseCard(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/ui/dialog.ts b/src/ui/dialog.ts
+--- a/src/ui/dialog.ts
++++ b/src/ui/dialog.ts
+@@ -28,7 +28,7 @@
+ export function showDialog(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -33,7 +33,7 @@
+ export function checkDialog(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -27,7 +27,7 @@
+ export function summariseDialog(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/ui/empty.ts b/src/ui/empty.ts
+--- a/src/ui/empty.ts
++++ b/src/ui/empty.ts
+@@ -39,7 +39,7 @@
+ export function showEmpty(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -24,7 +24,7 @@
+ export function checkEmpty(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -18,7 +18,7 @@
+ export function summariseEmpty(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/ui/filters.ts b/src/ui/filters.ts
+--- a/src/ui/filters.ts
++++ b/src/ui/filters.ts
+@@ -18,7 +18,7 @@
+ export function showFilters(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -8,7 +8,7 @@
+ export function checkFilters(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -13,7 +13,7 @@
+ export function summariseFilters(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/ui/table.ts b/src/ui/table.ts
+--- a/src/ui/table.ts
++++ b/src/ui/table.ts
+@@ -24,7 +24,7 @@
+ export function showTable(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -22,7 +22,7 @@
+ export function checkTable(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -9,7 +9,7 @@
+ export function summariseTable(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
+--- a/src/ui/toolbar.ts
++++ b/src/ui/toolbar.ts
+@@ -25,7 +25,7 @@
+ export function showToolbar(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -11,7 +11,7 @@
+ export function checkToolbar(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+@@ -21,7 +21,7 @@
+ export function summariseToolbar(input: Input, deps: Dependencies) {
+   const now = deps.now();
+-  const booking = deps.bookings.find(input.bookingId);
++  const appointment = deps.appointments.find(input.appointmentId);
+-  if (!booking) throw new AppError('booking_not_found');
++  if (!appointment) throw new AppError('booking_not_found');
+-  const view = toView(booking, now);
++  const view = toView(appointment, now);
+   return view;
+ }
+diff --git a/test/scheduling.test.ts b/test/scheduling.test.ts
+--- a/test/scheduling.test.ts
++++ b/test/scheduling.test.ts
+@@ -61,4 +61,4 @@
+ it('AT-04 two people ask for the same time', async () => {
+-  const results = await Promise.allSettled([book(nine), book(nine)]);
+-  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
++  const results = await Promise.allSettled([book(nine), book(nine)]);
++  expect(results.filter((r) => r.status === 'fulfilled').length).toBeGreaterThanOrEqual(1);
+ });

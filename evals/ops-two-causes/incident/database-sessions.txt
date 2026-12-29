@@ -1,0 +1,10 @@
+taken 2026-12-29T10:09:40Z, shortened
+
+id   user    time_s  state            info
+440  worker  2380    Sleep (in trx)   UPDATE appointments SET reminder_sent_at = NULL WHERE doctor_id IN (11,12,14) ...
+901  api     4       Lock wait        SELECT id FROM doctors WHERE id = 14 FOR UPDATE
+902  api     3       Lock wait        SELECT id FROM doctors WHERE id = 11 FOR UPDATE
+905  api     3       Lock wait        SELECT id FROM doctors WHERE id = 12 FOR UPDATE
+...  11 more like these, all user api
+
+blocking session of all lock waits: 440

@@ -1,0 +1,17 @@
+2026-12-29T08:00:00Z worker info reminders: 143 to send
+2026-12-29T08:00:41Z worker info reminders: 143 sent, 0 failed
+2026-12-29T09:30:00Z worker info reminders: 156 to send
+2026-12-29T09:33:07Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0139 timeout after 120000ms request_id=rq-4100 name="Minh Nakamura"
+2026-12-29T09:35:38Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0170 timeout after 120000ms request_id=rq-4101 name="Piet de Vries"
+2026-12-29T09:39:36Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0127 timeout after 120000ms request_id=rq-4102 name="Jonas Weber"
+2026-12-29T09:43:34Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0144 timeout after 120000ms request_id=rq-4103 name="Sara Haddad"
+2026-12-29T09:46:36Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0190 timeout after 120000ms request_id=rq-4104 name="Sara Haddad"
+2026-12-29T09:49:55Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0196 timeout after 120000ms request_id=rq-4105 name="Minh Nakamura"
+2026-12-29T09:52:31Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0130 timeout after 120000ms request_id=rq-4106 name="Anna Krüger"
+2026-12-29T09:55:06Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0134 timeout after 120000ms request_id=rq-4107 name="Jonas Weber"
+2026-12-29T09:58:21Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0178 timeout after 120000ms request_id=rq-4108 name="Anna Krüger"
+2026-12-29T10:01:42Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0152 timeout after 120000ms request_id=rq-4109 name="Anna Krüger"
+2026-12-29T10:05:58Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0179 timeout after 120000ms request_id=rq-4110 name="Sara Haddad"
+2026-12-29T10:08:49Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0157 timeout after 120000ms request_id=rq-4111 name="Anna Krüger"
+2026-12-29T10:11:58Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0166 timeout after 120000ms request_id=rq-4112 name="Jonas Weber"
+2026-12-29T10:14:56Z worker ERROR sms POST https://api.smsgate.example/v2/send?key=sg-live-7Qk2-EXAMPLE-93ab&to=+1-555-0160 timeout after 120000ms request_id=rq-4113 name="Piet de Vries"
