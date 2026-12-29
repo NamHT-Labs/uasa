@@ -1,6 +1,7 @@
 // PreToolUse: refuses edits to files that must not be written by hand, and content that contains a secret.
 
-import { config, projectPath, readInput, reply, run } from './lib.mjs';
+import { spawnSync } from 'node:child_process';
+import { config, projectPath, readInput, reply, root } from './lib.mjs';
 
 const ALWAYS = [
   { pattern: '(^|/)\\.env(?!\\.example$)(\\.|$)', reason: 'Environment files hold secrets. Add the variable to .env.example and ask the user to set it.' },
@@ -19,7 +20,7 @@ const SECRETS = [
 const { tool_input: input = {} } = readInput();
 const path = projectPath(input.file_path ?? input.notebook_path);
 
-const isCommitted = (file) => run(`git cat-file -e 'HEAD:${file.replaceAll("'", "'\\''")}'`, 5).ok;
+const isCommitted = (file) => spawnSync('git', ['cat-file', '-e', `HEAD:${file}`], { cwd: root, timeout: 5000 }).status === 0;
 
 function refusal() {
   if (path) {

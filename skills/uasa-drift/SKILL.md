@@ -3,7 +3,7 @@ name: uasa-drift
 description: Use when somebody asks whether the code still matches its blueprint, architecture, requirements or decision records, whether everything promised was built and tested, or at the end of a milestone and before a release of a project with project-blueprint/.
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   requires: uasa
 ---
 

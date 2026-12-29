@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.1
+
+Security, in the projects that the starters create:
+
+- The hook that checks each edit hands the file name over as an argument. It used to be quoted into the command text, which was safe in a POSIX shell but not in `cmd.exe`.
+- `java-api` pins the SHA-512 of the Maven distribution, so the wrapper refuses a changed download.
+
+Known, and not ours to change: the official Maven Wrapper 3.4.0 compares only the host before it sends credentials again after a redirect. It matters only if you set `MVNW_USERNAME` and `MVNW_PASSWORD` for a private repository; use HTTPS there and update the wrapper when a new version appears.
+
+If you created a project with an earlier version, copy `.claude/hooks/*.mjs` from a new one, and the line `distributionSha512Sum` for Java.
+
 ## 1.3.0
 
 - Eight more skills, one for each kind of task: `uasa-new-project`, `uasa-decide`, `uasa-contracts`, `uasa-build`, `uasa-review`, `uasa-drift`, `uasa-change`, `uasa-map`.

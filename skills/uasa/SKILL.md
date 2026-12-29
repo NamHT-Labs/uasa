@@ -4,7 +4,7 @@ description: Use when software is to be designed or planned from a brief, PDF, D
 license: MIT
 compatibility: Works with any agent that supports Agent Skills. Needs no runtime. With Node.js 22 or later it can also check blueprints and create project skeletons.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Universal AI Software Architect

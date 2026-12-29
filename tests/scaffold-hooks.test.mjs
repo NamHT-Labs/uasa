@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
@@ -81,6 +81,18 @@ test('reports a broken edit only for source files, and not before the installati
   assert.equal(hook('check-edit.mjs', { tool_input: { file_path: '/etc/hosts.ts' } }), null);
   setConfig({ ready: 'node_modules' });
   assert.equal(edit('src/app.ts'), null);
+});
+
+test('a hostile file name is a name and never a command', () => {
+  const names = ['src/$(touch PWNED).ts', 'src/`touch PWNED`.ts', "src/a'; touch PWNED; '.ts", 'src/a"; touch PWNED; ".ts', 'src/a;touch PWNED.ts', 'src/app/[id]/(group)/page.ts'];
+  for (const name of names) {
+    write(name);
+    const answer = hook('check-edit.mjs', { tool_input: { file_path: join(dir, name) } }); // onEdit asks whether {file} exists
+    assert.equal(answer, null, name);
+    setConfig({ protected: [{ pattern: '.', reason: 'x', onlyCommitted: true }] });
+    assert.equal(denied(name), undefined, name);
+  }
+  assert.equal(existsSync(join(dir, 'PWNED')), false);
 });
 
 test('stop: silent without changes, blocks on red, lets go after three failures, remembers green', () => {

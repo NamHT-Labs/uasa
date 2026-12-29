@@ -50,7 +50,7 @@ Folders that begin with `_` are shared: `_shared` by all, `_hexagonal` adds the 
 | `generator` | the official command that runs first, such as `rails new` |
 | `commands` | `setup` `dev` `test` `arch` `check`, and `build` if there is one |
 | `source` | which files the hooks look at |
-| `hooks` | `ready` (installed?), `onEdit` (fast, `{file}` is the file), `onStop` (default: `check`) |
+| `hooks` | `ready` (installed?), `onEdit` (fast; `{file}` is the file, passed as an argument, so do not put quotes around it), `onStop` (default: `check`) |
 | `protected` | files nobody edits by hand: `pattern`, `reason`, `onlyCommitted` |
 | `probes` | files that break one rule each: `path`, `content`, `expect` (words in the error message) |
 

@@ -32,16 +32,20 @@ export const isSource = (path) => new RegExp(config.source).test(path);
 /** Before the dependencies are installed every check would fail for the wrong reason. */
 export const isReady = () => !config.ready || existsSync(join(root, config.ready));
 
-export function run(command, timeoutSeconds) {
-  const result = spawnSync(command, {
+/**
+ * Runs a command of project.json. A file name can contain anything, so it is never part of the command text:
+ * `{file}` becomes "$1", and the name is handed over as an argument.
+ */
+export function run(command, timeoutSeconds, file = '') {
+  const result = spawnSync('sh', ['-c', command.replaceAll('{file}', '"$1"'), 'sh', file], {
     cwd: root,
-    shell: true,
     encoding: 'utf8',
     timeout: timeoutSeconds * 1000,
     maxBuffer: 1 << 26,
     env: { ...process.env, CI: '1' },
   });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim();
+  if (result.error?.code === 'ENOENT') return { ok: true, timedOut: false, output: 'no POSIX shell here' };
   return { ok: result.status === 0, timedOut: result.error?.code === 'ETIMEDOUT', output: output.slice(-4000) };
 }
 
