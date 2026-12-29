@@ -22,4 +22,5 @@ Copy the ones the size needs, replace every `{{...}}`, and delete headings that 
 | [review-report.md](review-report.md) | `reports/2026-01-31-security.md` | phase 8 |
 | [change-note.md](change-note.md) | text for the pull request | a finished change |
 | [incident.md](incident.md) | `reports/2026-01-31-incident.md` | after an outage |
+| [slo.md](slo.md) | `docs/slo.md` | objectives of a service |
 | [uasa.yaml](uasa.yaml) | `uasa.yaml` in the project | only to change defaults |

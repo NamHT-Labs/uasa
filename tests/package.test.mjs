@@ -41,7 +41,7 @@ test('the parts that are always read stay small', () => {
 });
 
 test('every skill is in the folder of its name and has its own occasion', () => {
-  assert.equal(skills.length, 21);
+  assert.equal(skills.length, 23);
   assert.equal(new Set(skills.map((name) => frontmatter(`skills/${name}/SKILL.md`, readTop).description)).size, skills.length);
   for (const name of skills) {
     const meta = frontmatter(`skills/${name}/SKILL.md`, readTop);

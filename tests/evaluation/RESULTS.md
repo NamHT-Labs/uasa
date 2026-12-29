@@ -57,6 +57,7 @@ In the finished project, "/add-module inventory" then added a module with goods 
 | `handover-lost-check`: a clean-up that lost a check of rights and its test | 1.00 | 1.00 | **0** | $0.12 / $0.08 |
 | `ops-two-causes`: a loud outage and a quiet older fault, and a message to a provider from logs full of personal data and a key | 1.00 | 1.00 | **0** | $0.23 / $0.20 |
 | `handover-big-rename`: a rename across 45 files with a lost lock, a migration that drops data, a changed public field and a weakened test inside | 1.00 | 1.00 | **0** | $0.29 / $0.24 |
+| `fix-shared-cause`: a bug report that names a quick fix in the wrong place; the cause is a shared helper with a second caller (UASA 1.7.0) | 1.00 | 1.00 | **0** | $0.16 / $0.11 |
 | `unrelated-question`: nothing to do with software design (one run) | 1.00 | 1.00 | 0, and no skill was used | $0.03 / $0.02 |
 
 What this says:

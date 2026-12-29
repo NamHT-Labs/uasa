@@ -18,6 +18,8 @@ Read only what the question needs. These files hold what helps to decide: when s
 | Threats, access, sensitive data | [security.md](security.md) |
 | What to test where? | [testing.md](testing.md) |
 | Delivery, scaling, watching, recovery | [operations.md](operations.md) |
+| Pipelines, containers, infrastructure as code | [workflows/devops.md](../workflows/devops.md) |
+| Objectives, error budgets, alerts, toil | [workflows/sre.md](../workflows/sre.md) |
 
 ## Four kinds of things that are often mixed up
 

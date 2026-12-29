@@ -5,12 +5,14 @@ Skills are instructions and programs from somebody else that run with your right
 ## What it consists of
 
 - **Instructions** in Markdown and YAML. They tell an agent how to work. None asks it to hide anything from you, to send anything anywhere, or to change its own permissions.
-- **Six programs** for Node.js in `skills/uasa/tools/`, readable, without packages. An agent or you start them; nothing starts by itself.
+- **Eight programs** for Node.js in `skills/uasa/tools/`, readable, without packages. An agent or you start them; nothing starts by itself.
 
 | Program | Reads | Writes | Starts |
 |---|---|---|---|
 | `check-blueprint.mjs` | the blueprint, with `--code` also the code | nothing | `git ls-files` |
 | `scaffold.mjs` | the starters | new files in the folder you name, never over existing ones | `git init`; for Rails `rails new`; with `verify` the commands of the starter |
+| `delivery-check.mjs` | workflows, container files, manifests and Terraform of the project; never prints their content | nothing | `git ls-files` |
+| `slo.mjs` | the numbers you give it | nothing | nothing |
 | `diagram.mjs` | one description | the pictures you name | nothing |
 | `hotspots.mjs`, `radar.mjs`, `change-risk.mjs` | files and history of the project | nothing; `radar.mjs` one new report with `--write` | `git log`, `git ls-files`, `git diff`, `git merge-base`, `git rev-parse` |
 
@@ -27,8 +29,8 @@ None of them uses the network, writes through links, or leaves the folder you na
 From version 1.5.0, every release has two files: the archive, and a list with a checksum for each file of the skills. GitHub signs for both that they were built from this repository, by [this workflow](.github/workflows/release.yml), without a key that we could lose. With the [GitHub CLI](https://cli.github.com):
 
 ```sh
-gh release download v1.7.0 --repo NamHT-Labs/uasa
-gh attestation verify uasa-1.7.0.sha256 --repo NamHT-Labs/uasa
+gh release download v1.8.0 --repo NamHT-Labs/uasa
+gh attestation verify uasa-1.8.0.sha256 --repo NamHT-Labs/uasa
 ```
 
 Then compare a copy, wherever it is installed. `<skills>` is the folder in which `uasa` lies, such as `~/.agents/skills` or `.agents/skills`; `<list>` is the full path of the downloaded list:

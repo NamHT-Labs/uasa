@@ -87,6 +87,8 @@ Stack khác (.NET, Laravel, Flutter...): UASA chỉ tới công cụ chính th�
 | Nói | Skill | Kết quả |
 |---|---|---|
 | "Repo này thật ra chạy thế nào?" | `uasa-map` | `docs/system-map.md`, có bảng README nói gì và đúng hay sai |
+| "Dựng CI/CD và Dockerfile cho project này" | `uasa-devops` | kiểm tra bằng công cụ, viết file, việc chạy thật thì hỏi bạn trước |
+| "Đặt SLO và cảnh báo cho hệ thống" | `uasa-sre` | cách đo, mục tiêu đề xuất, ngân sách lỗi, ngưỡng cảnh báo |
 | "Báo cáo ngày bị thiếu một lịch hẹn, sửa giúp" | `uasa-fix` | nguyên nhân gốc, test đỏ trước khi sửa, chỗ khác cùng lỗi, dữ liệu nào có thể đã sai |
 | "Thêm chức năng xuất CSV" | `uasa-feature` | tính năng mới, theo đúng kiểu của tính năng giống nó nhất trong repo |
 | "Thay SQLite bằng Postgres" | `uasa-stack` | chạy thật, đã thử tắt đi xem hỏng gì, có đường lùi |
@@ -115,7 +117,9 @@ Bình thường không cần chọn, AI tự chọn. Muốn gọi đích danh: `
 | `uasa-build` | viết code theo blueprint đã duyệt |
 | `uasa-review` | tìm lỗi trong thiết kế hoặc code |
 | `uasa-handover` | chuẩn bị thay đổi đã xong cho người review |
-| `uasa-ops` | phát hành, theo dõi, xử lý sự cố |
+| `uasa-ops` | phát hành, xử lý sự cố |
+| `uasa-devops` | pipeline, Docker, Kubernetes, Terraform |
+| `uasa-sre` | SLO, ngân sách lỗi, cảnh báo, giảm việc tay chân |
 | `uasa-drift` | so code với blueprint |
 | `uasa-change` | xem một thay đổi đụng tới đâu |
 | `uasa-map` | hiểu một hệ thống có sẵn |
@@ -206,6 +210,12 @@ node skills/uasa/tools/diagram.mjs docs/diagrams/dat-lich.json
 
 # Thay đổi này nên đọc kỹ chỗ nào trước (so với nhánh main)
 node skills/uasa/tools/change-risk.mjs <thư mục project>
+
+# Kiểm tra pipeline, Dockerfile, Kubernetes, Terraform
+node skills/uasa/tools/delivery-check.mjs <thư mục project>
+
+# 99,9 % cho phép hỏng bao lâu, cảnh báo ở ngưỡng nào
+node skills/uasa/tools/slo.mjs 99.9 --per-hour 500
 
 # File nào hay sửa và phức tạp nhất
 node skills/uasa/tools/hotspots.mjs <thư mục project>

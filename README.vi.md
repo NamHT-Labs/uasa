@@ -1,6 +1,6 @@
 # UASA: kiến trúc sư phần mềm cho AI viết code
 
-**21 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, phát hành, xử lý sự cố, và tìm ra việc đáng làm tiếp theo.**
+**23 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, phát hành, xử lý sự cố, và tìm ra việc đáng làm tiếp theo.**
 
 <p align="center"><img src="docs/diagrams/method.svg" width="480" alt="Từ bản yêu cầu, uasa thiết kế, bạn duyệt, rồi dựng project, tạo hợp đồng dữ liệu, viết code, soát lỗi và quay lại khi có thay đổi."></p>
 
@@ -66,6 +66,8 @@ Cứ nói điều bạn cần, AI tự chọn skill:
 | "Repo cũ này thật ra chạy thế nào?" | `uasa-map` | bản đồ hệ thống, dòng nào cũng chỉ tới file |
 | "File này không ai dám đụng vào" | `uasa-refactor` | từng bước nhỏ an toàn, hành vi giữ nguyên, có chứng minh |
 | "Viết test cho phần thanh toán" | `uasa-test` | test nào cũng đã từng thấy đỏ một lần |
+| "Dựng CI/CD", "Dockerfile này an toàn chưa?" | `uasa-devops` | danh sách lỗi, file pipeline và container, việc nào chờ bạn đồng ý |
+| "Hệ thống cần ổn định tới mức nào? Cảnh báo kêu suốt" | `uasa-sre` | mục tiêu SLO, ngân sách lỗi, ngưỡng cảnh báo tính sẵn |
 | "Báo cáo ngày bị thiếu một lịch hẹn" | `uasa-fix` | nguyên nhân gốc, test đỏ trước khi sửa, các chỗ khác cùng lỗi |
 | "Test như người dùng thật" | `uasa-e2e` | vài luồng quan trọng nhất, chạy trên trình duyệt |
 | "Viết pull request cho người review ít thời gian" | `uasa-handover` | một trang: nên xem chỗ nào trước, đã chứng minh gì, chưa chạy gì |
@@ -104,7 +106,7 @@ Các loại khác: [kiến trúc](examples/clinic-booking/diagrams/architecture.
 ## Giới hạn
 
 - UASA hướng dẫn AI chứ không ép được AI. Bộ kiểm tra tìm phần còn thiếu, không tìm được ý tưởng dở. Hãy tự đọc các quyết định.
-- Mới có Claude làm trọn vẹn các bài thử, và chỉ với `uasa` cùng phần dựng project. Có thêm sáu câu hỏi được đo, bốn câu không khác gì khi không dùng skill. Các skill còn lại: công cụ đã có test, phần hướng dẫn thì chưa được đo.
+- Mới có Claude làm trọn vẹn các bài thử, và chỉ với `uasa` cùng phần dựng project. Có thêm bảy câu hỏi được đo, năm câu không khác gì khi không dùng skill. Các skill còn lại: công cụ đã có test, phần hướng dẫn thì chưa được đo.
 - Radar có thể nhìn sót hoặc nhìn nhầm, nên skill luôn kiểm tra lại từng dữ kiện.
 - Không thay được tư vấn pháp lý, kiểm thử xâm nhập, hay việc nói chuyện với người dùng.
 

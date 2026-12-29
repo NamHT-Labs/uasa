@@ -1,6 +1,6 @@
 # The skills
 
-One skill holds the method, twenty are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
+One skill holds the method, twenty-two are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
 
 Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:uasa-review` with the Claude Code plugin, `$uasa` and a choice from the list in Codex.
 
@@ -19,6 +19,8 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 | code nobody can explain | to understand it | [uasa-map](#uasa-map) |
 | an application | a new function in it | [uasa-feature](#uasa-feature) |
 | a bug | it gone, for good | [uasa-fix](#uasa-fix) |
+| code that has to reach users | a safe, repeatable way there | [uasa-devops](#uasa-devops) |
+| a service people rely on | to know how reliable it must be | [uasa-sre](#uasa-sre) |
 | an application | another database, login, version | [uasa-stack](#uasa-stack) |
 | code everybody avoids | the same behaviour, easier to change | [uasa-refactor](#uasa-refactor) |
 | code without a net | tests that notice something | [uasa-test](#uasa-test) |
@@ -179,6 +181,22 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 - Say: "Production is down.", "Why is it slow since Monday?", "Are we ready to go live?", "Write up what happened yesterday."
 - Leaves behind: during an outage short messages with what is seen, what is concluded and who decides; afterwards a report with the cause as a chain, the explanations that were ruled out, and few measures.
 - On the live system it only reads. Every step that changes it needs the exact command, the way back and your yes.
+
+## uasa-devops
+
+**Builds and checks the way to production.**
+
+- Say: "Set up CI.", "Write a Dockerfile.", "Is our pipeline safe?", "Put this infrastructure into Terraform."
+- A tool counts what can be counted, see [tools](tools.md#delivery-checkmjs); the agent reads the rest.
+- Writing files is free; applying, deploying, permissions, secrets and costs need your yes each time.
+
+## uasa-sre
+
+**Decides how reliable is enough, and alerts on that.**
+
+- Say: "Which SLO should we have?", "We get too many alerts.", "How much downtime is 99.9 %?"
+- Leaves behind: measurements, objectives (proposed until you agree), the error budget, alerts with computed limits, see [tools](tools.md#slomjs).
+- For an outage that runs now, use `uasa-ops`.
 
 ## uasa-diagram
 

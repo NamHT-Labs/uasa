@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.8.0
+
+- `uasa-devops` builds and checks the way to production, with `delivery-check.mjs` for what can be counted in workflows, container files, manifests and Terraform.
+- `uasa-sre` decides how reliable a service must be, with `slo.mjs` for the error budget and the limits of its alerts. Twenty-three skills in total.
+- `uasa-ops` keeps releases and outages. The instructions of the two new skills have not been measured with an agent.
+- The case for `uasa-fix` has been run: the model alone did as well.
+
 ## 1.7.0
 
 - `uasa-fix` corrects a fault: see it, find its cause, a test that is red, the smallest change, the same mistake elsewhere, and the data it left wrong. Twenty-one skills in total. A case for it is in `evals/`; it has not been run yet.

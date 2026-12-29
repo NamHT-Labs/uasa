@@ -3,7 +3,7 @@ name: uasa-contracts
 description: Use when an approved data or API design has to become files - SQL migrations, a database schema, an OpenAPI specification, shared types - or when an existing schema or contract has to be proven against its rules on a real database.
 license: MIT
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
   requires: uasa
 ---
 

@@ -1,6 +1,6 @@
 # UASA: Universal AI Software Architect
 
-**Twenty-one skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, release, repair, and find out what is worth doing next.**
+**Twenty-three skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, release, repair, and find out what is worth doing next.**
 
 [Tiếng Việt](README.vi.md) · [Getting started](docs/getting-started.md) · [All skills](docs/skills.md) · [Example](examples/clinic-booking/README.md) · [Changelog](CHANGELOG.md)
 
@@ -76,6 +76,8 @@ Say what you need. The agent picks the skill, or you name it.
 | "How does this old codebase really work?" | [`uasa-map`](docs/skills.md#uasa-map) | a map in which every line leads to a file |
 | "Nobody dares to touch this file." | [`uasa-refactor`](docs/skills.md#uasa-refactor) | small safe steps, same behaviour, proven |
 | "Write tests for the billing." | [`uasa-test`](docs/skills.md#uasa-test) | tests that were each seen failing once |
+| "Set up CI." "Is our Dockerfile safe?" | [`uasa-devops`](docs/skills.md#uasa-devops) | findings, pipeline and container files, and what waits for your yes |
+| "How reliable must this be? Our alerts are noise." | [`uasa-sre`](docs/skills.md#uasa-sre) | objectives, error budget, alerts with computed limits |
 | "The daily report is missing a booking." | [`uasa-fix`](docs/skills.md#uasa-fix) | the cause, a test that was red, and the other places with the same mistake |
 | "Test it like a user." | [`uasa-e2e`](docs/skills.md#uasa-e2e) | the few journeys that must never break |
 | "Write the pull request, Marta has little time." | [`uasa-handover`](docs/skills.md#uasa-handover) | one page: where to look first, what is proven, what was not run |
@@ -144,7 +146,7 @@ language: en
 | [Skills](docs/skills.md) | what each skill does, when it is right, what it leaves behind |
 | [The method](docs/workflow.md) | phases, gates, roles, labels |
 | [Configuration](docs/configuration.md) | `uasa.yaml`, `status.yaml`, `traceability.yaml`, own profiles |
-| [Tools](docs/tools.md) | checker, scaffolder, diagrams, hotspots, change risk and radar on the command line and in CI |
+| [Tools](docs/tools.md) | checker, scaffolder, diagrams, hotspots, change risk, delivery check, error budgets and radar on the command line and in CI |
 | [Questions and problems](docs/faq.md) | when something does not work as expected |
 | [Design](docs/DESIGN.md) | why UASA is built this way |
 | [Radar](docs/radar.md) | what is proposed for UASA next, and what was turned down |
@@ -155,7 +157,7 @@ language: en
 
 ```text
 skills/uasa/        the core: principles, workflows, knowledge, templates, starters, tools
-skills/uasa-*/      twenty short entries into it, one for each kind of task
+skills/uasa-*/      twenty-two short entries into it, one for each kind of task
 examples/           a brief, its blueprint, its contracts
 docs/               this documentation
 tests/              tests, compatibility, evaluation with real agents
@@ -168,7 +170,7 @@ install.sh          installer for all agents
 ## Limits
 
 - It guides an agent; it cannot force one. The checker finds missing parts, not bad ideas. Read the decisions yourself.
-- Only Claude has worked through whole tasks so far, and only with `uasa` and new projects. Six more questions were measured, four of them without a difference to the model alone. For the other skills, the tools have tests and the instructions do not yet.
+- Only Claude has worked through whole tasks so far, and only with `uasa` and new projects. Seven more questions were measured, five of them without a difference to the model alone. For the other skills, the tools have tests and the instructions do not yet.
 - It does not replace legal advice, a penetration test, or a talk with your users.
 - Starters age. `node skills/uasa/tools/scaffold.mjs verify <id>` shows whether one still works.
 

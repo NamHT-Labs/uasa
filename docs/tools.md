@@ -1,6 +1,6 @@
 # Tools
 
-Six programs for Node.js 22 or later. They need no packages and no network. What each reads and writes: [SECURITY.md](../SECURITY.md). The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
+Eight programs for Node.js 22 or later. They need no packages and no network. What each reads and writes: [SECURITY.md](../SECURITY.md). The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
 
 ## check-blueprint.mjs
 
@@ -93,6 +93,22 @@ Read first
 ```
 
 Signs are: rights, stored data, money and pipelines by the name of the file; removed checks and locks; fewer tests or assertions; checks that are switched off; queries put together from pieces; errors that disappear; something that looks like a secret; new addresses outside. Files written by tools are listed apart, and content that it could not examine is named. It knows no meaning: most signs turn out to be fine, and a quiet file can hold the fault.
+
+## delivery-check.mjs
+
+```sh
+node <uasa>/tools/delivery-check.mjs [project folder] [--json]
+```
+
+What can be counted about the way to production: rights and unfixed actions in GitHub workflows, outside text in scripts; base images, root users and secrets in container files; readiness, resources and image versions in Kubernetes manifests; Terraform state and `.env` files that would be committed. `fix` is what official guides say never to do, `look` is for a person to decide; exit code 1 if there is a `fix`. It reads lines, not meaning, and sees nothing of cloud permissions or branch rules.
+
+## slo.mjs
+
+```sh
+node <uasa>/tools/slo.mjs 99.9 [--days 30] [--per-hour 500] [--json]
+```
+
+The error budget of an objective and the limits for its alerts, with the windows of the Site Reliability Workbook. With the traffic per hour it says where an alert would fire on a handful of failures.
 
 ## radar.mjs
 
