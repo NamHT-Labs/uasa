@@ -1,6 +1,6 @@
 # The skills
 
-One skill holds the method, nineteen are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
+One skill holds the method, twenty are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
 
 Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:uasa-review` with the Claude Code plugin, `$uasa` and a choice from the list in Codex.
 
@@ -18,6 +18,7 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 | a new wish for something existing | to know what it costs | [uasa-change](#uasa-change) |
 | code nobody can explain | to understand it | [uasa-map](#uasa-map) |
 | an application | a new function in it | [uasa-feature](#uasa-feature) |
+| a bug | it gone, for good | [uasa-fix](#uasa-fix) |
 | an application | another database, login, version | [uasa-stack](#uasa-stack) |
 | code everybody avoids | the same behaviour, easier to change | [uasa-refactor](#uasa-refactor) |
 | code without a net | tests that notice something | [uasa-test](#uasa-test) |
@@ -129,6 +130,15 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 - Say: "Add an export to CSV.", "Users should be able to change their address.", "Implement this ticket."
 - Leaves behind: the feature with tests, at least one of them a refusal, and a list of other things it saw and left alone.
 - If it turns out to be large, it says so and proposes a blueprint for that part.
+
+## uasa-fix
+
+**Removes the cause of a fault, not its symptom.**
+
+- Say: "Fix this ticket.", "The total is wrong.", "It worked before the last release."
+- Leaves behind: the cause with evidence, a test that was red before the fix, the other places with the same mistake, and which data may already be wrong.
+- Changes nothing it cannot explain. A quick fix named in the report is checked like any other explanation.
+- An outage that users feel right now is for `uasa-ops`; wrong data is only repaired after your yes.
 
 ## uasa-stack
 

@@ -3,7 +3,7 @@ name: uasa-feature
 description: Use when a new function, screen, endpoint, command, field or behaviour has to be added to an existing codebase, with or without documents - "add export to CSV", "users should be able to ...", "implement this ticket". Not for a whole new product, and not for tasks from an approved blueprint.
 license: MIT
 metadata:
-  version: "1.6.1"
+  version: "1.7.0"
   requires: uasa
 ---
 

@@ -4,7 +4,7 @@ description: Use when software is to be designed or planned from a brief, PDF, D
 license: MIT
 compatibility: Works with any agent that supports Agent Skills. Needs no runtime. With Node.js 22 or later it can also check blueprints and create project skeletons.
 metadata:
-  version: "1.6.1"
+  version: "1.7.0"
 ---
 
 # Universal AI Software Architect
@@ -37,6 +37,7 @@ Paths here are relative to the folder of this file, called **UASA home**. Read f
 | One decision ("should we use Kafka?") | phase 4 for that question, with one ADR |
 | A review | [workflows/08-verification.md](workflows/08-verification.md), only the parts asked for |
 | A feature in existing code | [workflows/feature.md](workflows/feature.md) |
+| A bug | [workflows/fix.md](workflows/fix.md) |
 | Cleaner structure, same behaviour | [workflows/refactoring.md](workflows/refactoring.md) |
 | To add, replace or upgrade a technology | [workflows/stack-change.md](workflows/stack-change.md) |
 | Tests, or tests like a user | [workflows/test-writing.md](workflows/test-writing.md), [workflows/e2e.md](workflows/e2e.md) |

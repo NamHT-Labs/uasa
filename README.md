@@ -1,6 +1,6 @@
 # UASA: Universal AI Software Architect
 
-**Twenty skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, release, repair, and find out what is worth doing next.**
+**Twenty-one skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, release, repair, and find out what is worth doing next.**
 
 [Tiếng Việt](README.vi.md) · [Getting started](docs/getting-started.md) · [All skills](docs/skills.md) · [Example](examples/clinic-booking/README.md) · [Changelog](CHANGELOG.md)
 
@@ -76,6 +76,7 @@ Say what you need. The agent picks the skill, or you name it.
 | "How does this old codebase really work?" | [`uasa-map`](docs/skills.md#uasa-map) | a map in which every line leads to a file |
 | "Nobody dares to touch this file." | [`uasa-refactor`](docs/skills.md#uasa-refactor) | small safe steps, same behaviour, proven |
 | "Write tests for the billing." | [`uasa-test`](docs/skills.md#uasa-test) | tests that were each seen failing once |
+| "The daily report is missing a booking." | [`uasa-fix`](docs/skills.md#uasa-fix) | the cause, a test that was red, and the other places with the same mistake |
 | "Test it like a user." | [`uasa-e2e`](docs/skills.md#uasa-e2e) | the few journeys that must never break |
 | "Write the pull request, Marta has little time." | [`uasa-handover`](docs/skills.md#uasa-handover) | one page: where to look first, what is proven, what was not run |
 | "Bookings fail since this morning!" "Are we ready to go live?" | [`uasa-ops`](docs/skills.md#uasa-ops) | the cause with evidence, one step at a time, and a report afterwards |
@@ -154,7 +155,7 @@ language: en
 
 ```text
 skills/uasa/        the core: principles, workflows, knowledge, templates, starters, tools
-skills/uasa-*/      nineteen short entries into it, one for each kind of task
+skills/uasa-*/      twenty short entries into it, one for each kind of task
 examples/           a brief, its blueprint, its contracts
 docs/               this documentation
 tests/              tests, compatibility, evaluation with real agents

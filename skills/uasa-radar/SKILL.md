@@ -3,7 +3,7 @@ name: uasa-radar
 description: Use when somebody asks what to improve, add or modernise next, which new skills, tools or features would fit, whether a project is ready for coding agents, what is new in AI that concerns it, or for a regular check of a project. Proposes with evidence and builds nothing.
 license: MIT
 metadata:
-  version: "1.6.1"
+  version: "1.7.0"
   requires: uasa
 ---
 

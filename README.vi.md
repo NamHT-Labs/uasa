@@ -1,6 +1,6 @@
 # UASA: kiến trúc sư phần mềm cho AI viết code
 
-**20 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, phát hành, xử lý sự cố, và tìm ra việc đáng làm tiếp theo.**
+**21 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, phát hành, xử lý sự cố, và tìm ra việc đáng làm tiếp theo.**
 
 <p align="center"><img src="docs/diagrams/method.svg" width="480" alt="Từ bản yêu cầu, uasa thiết kế, bạn duyệt, rồi dựng project, tạo hợp đồng dữ liệu, viết code, soát lỗi và quay lại khi có thay đổi."></p>
 
@@ -66,6 +66,7 @@ Cứ nói điều bạn cần, AI tự chọn skill:
 | "Repo cũ này thật ra chạy thế nào?" | `uasa-map` | bản đồ hệ thống, dòng nào cũng chỉ tới file |
 | "File này không ai dám đụng vào" | `uasa-refactor` | từng bước nhỏ an toàn, hành vi giữ nguyên, có chứng minh |
 | "Viết test cho phần thanh toán" | `uasa-test` | test nào cũng đã từng thấy đỏ một lần |
+| "Báo cáo ngày bị thiếu một lịch hẹn" | `uasa-fix` | nguyên nhân gốc, test đỏ trước khi sửa, các chỗ khác cùng lỗi |
 | "Test như người dùng thật" | `uasa-e2e` | vài luồng quan trọng nhất, chạy trên trình duyệt |
 | "Viết pull request cho người review ít thời gian" | `uasa-handover` | một trang: nên xem chỗ nào trước, đã chứng minh gì, chưa chạy gì |
 | "Khách đặt lịch bị lỗi từ sáng!", "sẵn sàng lên production chưa?" | `uasa-ops` | nguyên nhân kèm bằng chứng, từng bước một, có báo cáo sau sự cố |

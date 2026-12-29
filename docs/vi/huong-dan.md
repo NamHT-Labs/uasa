@@ -87,6 +87,7 @@ Stack khác (.NET, Laravel, Flutter...): UASA chỉ tới công cụ chính th�
 | Nói | Skill | Kết quả |
 |---|---|---|
 | "Repo này thật ra chạy thế nào?" | `uasa-map` | `docs/system-map.md`, có bảng README nói gì và đúng hay sai |
+| "Báo cáo ngày bị thiếu một lịch hẹn, sửa giúp" | `uasa-fix` | nguyên nhân gốc, test đỏ trước khi sửa, chỗ khác cùng lỗi, dữ liệu nào có thể đã sai |
 | "Thêm chức năng xuất CSV" | `uasa-feature` | tính năng mới, theo đúng kiểu của tính năng giống nó nhất trong repo |
 | "Thay SQLite bằng Postgres" | `uasa-stack` | chạy thật, đã thử tắt đi xem hỏng gì, có đường lùi |
 | "Chỗ nào nên refactor trước?" | `uasa-refactor` | điểm nóng theo lịch sử Git, rồi từng bước nhỏ, hành vi giữ nguyên |
@@ -119,6 +120,7 @@ Bình thường không cần chọn, AI tự chọn. Muốn gọi đích danh: `
 | `uasa-change` | xem một thay đổi đụng tới đâu |
 | `uasa-map` | hiểu một hệ thống có sẵn |
 | `uasa-feature` | thêm tính năng vào code có sẵn, không cần blueprint |
+| `uasa-fix` | sửa lỗi từ nguyên nhân gốc, có test chứng minh |
 | `uasa-stack` | thêm, thay hoặc nâng cấp công nghệ |
 | `uasa-refactor` | làm code dễ sửa hơn mà không đổi hành vi |
 | `uasa-test` | viết test phát hiện được lỗi thật |

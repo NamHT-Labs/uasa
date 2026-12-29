@@ -12,7 +12,7 @@ An agent that starts a project should first understand it, then decide, then bui
 
 | Decision | Reason | Price |
 |---|---|---|
-| One skill holds the method, nineteen short ones are entries for one kind of task | six platforms read this format; a narrow skill is found by its task and can be called by name; the method is not written twice | all nine have to be installed side by side, about 1,700 tokens in every session of Claude Code, the nine roles included |
+| One skill holds the method, twenty short ones are entries for one kind of task | six platforms read this format; a narrow skill is found by its task and can be called by name; the method is not written twice | all nine have to be installed side by side, about 1,700 tokens in every session of Claude Code, the nine roles included |
 | `skills/<name>/` and links between neighbours | the one layout that plugins and skill folders of all platforms understand | - |
 | Core in Markdown, tools optional | the method works in any agent, also without Node.js | without the tools, checks depend on diligence |
 | Guidance only where an agent failed without it | what a model does anyway costs context and gives nothing | every change needs a run to prove it |

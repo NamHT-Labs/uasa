@@ -1,5 +1,7 @@
 # Adding a feature to existing code
 
+If something is broken rather than missing: [fix.md](fix.md).
+
 **Goal:** it works, and it looks as if it had always been there.
 **For large features** (several modules, new data with rules, several weeks): a blueprint for that part first, [02-requirements.md](02-requirements.md) to [06-planning.md](06-planning.md).
 

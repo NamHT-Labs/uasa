@@ -41,7 +41,7 @@ test('the parts that are always read stay small', () => {
 });
 
 test('every skill is in the folder of its name and has its own occasion', () => {
-  assert.equal(skills.length, 20);
+  assert.equal(skills.length, 21);
   assert.equal(new Set(skills.map((name) => frontmatter(`skills/${name}/SKILL.md`, readTop).description)).size, skills.length);
   for (const name of skills) {
     const meta = frontmatter(`skills/${name}/SKILL.md`, readTop);
@@ -152,7 +152,7 @@ test('profiles and the templates with settings are valid', () => {
 
 test('every case for the evals is complete, and Git keeps its material', () => {
   const cases = readdirSync(join(repository, 'evals'), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'results').map(({ name }) => `evals/${name}`);
-  assert.equal(cases.length, 7);
+  assert.equal(cases.length, 8);
   for (const path of cases) {
     assert.ok(readdirSync(join(repository, path, 'graders')).length > 0, path);
     assert.doesNotMatch(readTop(`${path}/prompt.md`), /uasa/i, `${path} gives the skill away`);

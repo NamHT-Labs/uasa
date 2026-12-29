@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.7.0
+
+- `uasa-fix` corrects a fault: see it, find its cause, a test that is red, the smallest change, the same mistake elsewhere, and the data it left wrong. Twenty-one skills in total. A case for it is in `evals/`; it has not been run yet.
+
 ## 1.6.1
 
 Security, in starters: a new project now listens to this machine only. Before, `java-api` and `java-api-enterprise` accepted requests from the whole network, although their example has no login, and so did the development server of `ts-web`, `ts-web-enterprise` and `ts-fullstack`. In a project you have already created, set `server.address: 127.0.0.1`, or run `next dev -H 127.0.0.1`.

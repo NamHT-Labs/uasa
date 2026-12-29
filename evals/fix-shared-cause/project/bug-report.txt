@@ -1,0 +1,5 @@
+Daily report, 14 March: 2 bookings. The clinic's own list for 14 March has 3, at 00:30, 09:00 and 14:15.
+Rows in the database (UTC):
+  2026-03-13T23:30:00Z
+  2026-03-14T08:00:00Z
+  2026-03-14T13:15:00Z
