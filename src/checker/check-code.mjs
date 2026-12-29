@@ -2,10 +2,10 @@
 // have its place, does every module have a reason, are tables and calls the ones that were designed?
 // It reads names, not behaviour.
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, posix } from 'node:path';
 import { parse } from 'yaml';
+import { gitIn } from '../../skills/uasa/tools/shared.mjs';
 import { compareCalls, compareTables } from './contracts.mjs';
 import { cells } from './markdown.mjs';
 
@@ -17,7 +17,7 @@ const MAX_BYTES = 1_000_000;
 
 /** Code and contracts. Asks Git, so that ignored files do not count; walks the folder where there is no repository. */
 function projectFiles(project, blueprint) {
-  const git = spawnSync('git', ['ls-files', '-z', '-co', '--exclude-standard'], { cwd: project, encoding: 'utf8', maxBuffer: 1 << 27 });
+  const git = gitIn(project, ['ls-files', '-z', '-co', '--exclude-standard']);
   const walk = (dir) =>
     readdirSync(join(project, dir), { withFileTypes: true }).flatMap((entry) => {
       const path = posix.join(dir, entry.name);

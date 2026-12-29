@@ -1,7 +1,32 @@
-// Two things several tools need: writing without surprises, and showing names from a project as data.
+// What several tools need: reading Git and writing without surprises, and showing names from a project as data.
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
+
+/**
+ * A project may come from anybody, and its own Git configuration can name programs that Git then starts: a file
+ * system monitor, filters for files, a program that checks signatures, a transport. All of them are switched off here.
+ * Settings of the user (their own filters) stay.
+ */
+export function gitIn(cwd, args, options = {}) {
+  const settings = [['core.fsmonitor', 'false'], ['log.showSignature', 'false']];
+  const named = spawnSync('git', ['config', '--show-scope', '--name-only', '--get-regexp', '^filter\\.'], { cwd, encoding: 'utf8' }).stdout ?? '';
+  for (const line of named.split('\n')) {
+    const [scope, key] = line.split('\t');
+    if (!key || (scope !== 'local' && scope !== 'worktree')) continue;
+    const filter = key.slice(0, key.lastIndexOf('.'));
+    for (const [part, value] of [['clean', ''], ['smudge', ''], ['process', ''], ['required', 'false']]) settings.push([`${filter}.${part}`, value]);
+  }
+  const env = { ...process.env, GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1' };
+  const before = Number(env.GIT_CONFIG_COUNT) || 0;
+  settings.forEach(([key, value], i) => {
+    env[`GIT_CONFIG_KEY_${before + i}`] = key;
+    env[`GIT_CONFIG_VALUE_${before + i}`] = value;
+  });
+  env.GIT_CONFIG_COUNT = String(before + settings.length);
+  return spawnSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, ...options, cwd, env });
+}
 
 /** Is there anything at this path? A link counts, also one that leads nowhere. */
 export const isTaken = (path) => lstatSync(path, { throwIfNoEntry: false }) !== undefined;

@@ -3,12 +3,11 @@
 // the files by signs of risk: rights, stored data, money, removed checks, weaker tests, things switched off.
 // Signs, no verdict: a quiet file can hold the fault, and most signs turn out to be fine.
 
-import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { hotspots } from './hotspots.mjs';
-import { asData } from './shared.mjs';
+import { asData, gitIn } from './shared.mjs';
 
 const LOCK = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|Gemfile\.lock|composer\.lock|Cargo\.lock|go\.sum)$/;
 const MADE_BY_TOOLS = /(^|\/)(node_modules|vendor|dist|build|generated|__snapshots__)\/|\.min\.(js|css)$|\.(generated|g|pb)\.[a-z]+$|\.(snap|map)$|_snapshot\.json$/;
@@ -128,7 +127,7 @@ function signs({ path, status, binary, blocks }) {
 
 export function changeRisk(folder, { base } = {}) {
   const git = (...args) => {
-    const { status, stdout, stderr } = spawnSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: folder, encoding: 'utf8', maxBuffer: 1 << 28 });
+    const { status, stdout, stderr } = gitIn(folder, ['-c', 'core.quotePath=false', ...args]);
     return { ok: status === 0, out: stdout ?? '', error: stderr ?? '' };
   };
   /** For answers that must be complete: half a difference would look like a harmless one. */

@@ -16,6 +16,8 @@ Skills are instructions and programs from somebody else that run with your right
 | `diagram.mjs` | one description | the pictures you name | nothing |
 | `hotspots.mjs`, `radar.mjs`, `change-risk.mjs` | files and history of the project | nothing; `radar.mjs` one new report with `--write` | `git log`, `git ls-files`, `git diff`, `git merge-base`, `git rev-parse` |
 
+A project that a tool reads may come from anybody: programs that its own Git configuration names are switched off before Git is called (from 1.8.0).
+
 None of them uses the network, writes through links, or leaves the folder you name (`diagram.mjs` writes to exactly the file you give it). Names of files from a project are shown as data. Installing a new project downloads packages from the registry of its language, as always.
 
 - **One hook** in the plugin for Claude Code, `hooks/session-start.sh`. It looks at the names of the files in the folder and the age of `docs/radar.md`, and prints one line or nothing.

@@ -2,11 +2,10 @@
 // Where does change hurt? Files that change often AND are complicated, and files that always change together.
 // Reads only Git and the files themselves. A hint where to look, no verdict.
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { asData } from './shared.mjs';
+import { asData, gitIn } from './shared.mjs';
 
 const CODE = new Set('.c .cc .cpp .cs .dart .ex .go .java .js .jsx .kt .mjs .cjs .php .py .rb .rs .scala .swift .ts .tsx .vue .svelte .sql'.split(' '));
 const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|generated|migrations?|__snapshots__)\/|\.min\.js$|\.(generated|g|pb)\.[a-z]+$|\.d\.ts$/;
@@ -27,7 +26,7 @@ export function complexity(text) {
 
 export function hotspots(folder, { since = '12 months ago', limit = 12 } = {}) {
   // Without quotePath=false, Git writes names such as "đơn-hàng.ts" in codes, and they would be lost.
-  const git = (...args) => spawnSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: folder, encoding: 'utf8', maxBuffer: 1 << 28 });
+  const git = (...args) => gitIn(folder, ['-c', 'core.quotePath=false', ...args]);
   const top = git('rev-parse', '--show-toplevel');
   if (top.status !== 0) throw new Error('This is no Git repository, so there is no history to read');
   const root = top.stdout.trim();

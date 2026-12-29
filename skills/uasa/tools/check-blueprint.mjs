@@ -14906,9 +14906,29 @@ import { resolve as resolve2 } from "node:path";
 
 // src/checker/check-code.mjs
 var import_yaml2 = __toESM(require_dist(), 1);
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, posix as posix2 } from "node:path";
+
+// skills/uasa/tools/shared.mjs
+import { spawnSync } from "node:child_process";
+function gitIn(cwd, args2, options = {}) {
+  const settings = [["core.fsmonitor", "false"], ["log.showSignature", "false"]];
+  const named = spawnSync("git", ["config", "--show-scope", "--name-only", "--get-regexp", "^filter\\."], { cwd, encoding: "utf8" }).stdout ?? "";
+  for (const line of named.split("\n")) {
+    const [scope, key] = line.split("	");
+    if (!key || scope !== "local" && scope !== "worktree") continue;
+    const filter = key.slice(0, key.lastIndexOf("."));
+    for (const [part, value] of [["clean", ""], ["smudge", ""], ["process", ""], ["required", "false"]]) settings.push([`${filter}.${part}`, value]);
+  }
+  const env = { ...process.env, GIT_ALLOW_PROTOCOL: "", GIT_NO_LAZY_FETCH: "1" };
+  const before = Number(env.GIT_CONFIG_COUNT) || 0;
+  settings.forEach(([key, value], i) => {
+    env[`GIT_CONFIG_KEY_${before + i}`] = key;
+    env[`GIT_CONFIG_VALUE_${before + i}`] = value;
+  });
+  env.GIT_CONFIG_COUNT = String(before + settings.length);
+  return spawnSync("git", args2, { encoding: "utf8", maxBuffer: 1 << 28, ...options, cwd, env });
+}
 
 // src/checker/contracts.mjs
 var import_yaml = __toESM(require_dist(), 1);
@@ -15314,7 +15334,7 @@ var IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features)\/|[._-](test|spec|te
 var IS_CONTRACT = /^(openapi|swagger)([._-].*)?\.(ya?ml|json)$|[._-](openapi|swagger)\.(ya?ml|json)$/i;
 var MAX_BYTES = 1e6;
 function projectFiles(project, blueprint) {
-  const git = spawnSync("git", ["ls-files", "-z", "-co", "--exclude-standard"], { cwd: project, encoding: "utf8", maxBuffer: 1 << 27 });
+  const git = gitIn(project, ["ls-files", "-z", "-co", "--exclude-standard"]);
   const walk = (dir) => readdirSync(join(project, dir), { withFileTypes: true }).flatMap((entry) => {
     const path = posix2.join(dir, entry.name);
     if (IGNORED.test(`${path}/`)) return [];

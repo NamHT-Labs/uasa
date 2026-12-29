@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## 1.8.0
 
+Security, in all versions before this one: a project from somebody else, with its `.git` folder, could make `change-risk.mjs`, `hotspots.mjs`, `radar.mjs` and `check-blueprint.mjs --code` start a program named in its Git configuration. The tools now switch these programs off. A repository that you cloned yourself does not bring such settings; a copied or unpacked folder can.
+
 - `uasa-devops` builds and checks the way to production, with `delivery-check.mjs` for what can be counted in workflows, container files, manifests and Terraform.
 - `uasa-sre` decides how reliable a service must be, with `slo.mjs` for the error budget and the limits of its alerts. Twenty-three skills in total.
 - `uasa-ops` keeps releases and outages. The instructions of the two new skills have not been measured with an agent.

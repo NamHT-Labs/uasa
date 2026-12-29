@@ -3,11 +3,10 @@
 // secrets in the repository. It reads lines, not meaning: "fix" is what official guides say never to do, "look" is
 // for a person to decide.
 
-import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, posix, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { asData } from './shared.mjs';
+import { asData, gitIn } from './shared.mjs';
 
 const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|\.terraform)\//;
 const WORKFLOW = /(^|\/)\.github\/workflows\/[^/]+\.ya?ml$/;
@@ -120,7 +119,7 @@ function manifest(text, note) {
 }
 
 function filesOf(folder) {
-  const git = spawnSync('git', ['ls-files', '-z', '-co', '--exclude-standard'], { cwd: folder, encoding: 'utf8', maxBuffer: 1 << 27 });
+  const git = gitIn(folder, ['ls-files', '-z', '-co', '--exclude-standard']);
   if (git.status === 0) return { files: git.stdout.split('\0').filter(Boolean), isGit: true };
   const walk = (dir) =>
     readdirSync(join(folder, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -129,6 +128,12 @@ function filesOf(folder) {
       return entry.isDirectory() ? walk(path) : [path];
     });
   return { files: walk('.'), isGit: false };
+}
+
+/** The text of a file of the project; nothing for a link, a device or something huge. */
+function readSmall(folder, file) {
+  const stat = lstatSync(join(folder, file), { throwIfNoEntry: false });
+  return stat?.isFile() && stat.size <= MAX_BYTES ? readFileSync(join(folder, file), 'utf8') : null;
 }
 
 export function checkDelivery(folder) {
@@ -146,9 +151,8 @@ export function checkDelivery(folder) {
     if (file.endsWith('.tf')) terraform.add(dirname(file));
     const kind = WORKFLOW.test(file) ? workflow : CONTAINER.test(file) ? container : /\.ya?ml$/.test(file) ? manifest : null;
     if (!kind) continue;
-    const stat = lstatSync(join(folder, file), { throwIfNoEntry: false });
-    if (!stat?.isFile() || stat.size > MAX_BYTES) continue;
-    const text = readFileSync(join(folder, file), 'utf8');
+    const text = readSmall(folder, file);
+    if (text === null) continue;
     if (kind === manifest && !/^kind:\s*(Deployment|StatefulSet|DaemonSet)\s*$/m.test(text)) continue;
     seen.push(file);
     kind(text, note);
@@ -158,7 +162,7 @@ export function checkDelivery(folder) {
   }
   for (const dir of terraform) {
     const main = [...all].filter((file) => file.endsWith('.tf') && dirname(file) === dir);
-    const needs = main.some((file) => /required_providers/.test(readFileSync(join(folder, file), 'utf8')));
+    const needs = main.some((file) => /required_providers/.test(readSmall(folder, file) ?? ''));
     if (needs && !all.has(posix.join(dir, '.terraform.lock.hcl'))) findings.push({ level: 'look', file: main[0], line: 0, why: 'no ".terraform.lock.hcl" next to it: each run may take other versions of the providers' });
   }
   findings.sort((a, b) => a.level.localeCompare(b.level) || a.file.localeCompare(b.file) || a.line - b.line);

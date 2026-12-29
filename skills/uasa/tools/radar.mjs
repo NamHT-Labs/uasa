@@ -2,13 +2,12 @@
 // Looks at a project and proposes what is worth doing next, each time with the place that led to it.
 // The proposals are in radar/signals.json. Reads files, changes nothing, uses no network.
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { hotspots } from './hotspots.mjs';
-import { asData, createInside, isTaken } from './shared.mjs';
+import { asData, createInside, isTaken, gitIn } from './shared.mjs';
 
 const SIGNALS = join(dirname(fileURLToPath(import.meta.url)), '..', 'radar', 'signals.json');
 const STALE_DAYS = 90;
@@ -34,7 +33,7 @@ const LLM = new RegExp(
 const LLM_TOOLS = /\b(tool_choice|tool_use|toolChoice|input_schema|function_call|betaTool|tool_runner|toolRunner|createAgent|create_agent|ToolCall)\b|@tool\b|\btools\s*[:=]\s*[[{]/;
 
 function listFiles(project) {
-  const git = spawnSync('git', ['ls-files', '-z', '-co', '--exclude-standard'], { cwd: project, encoding: 'utf8', maxBuffer: 1 << 27 });
+  const git = gitIn(project, ['ls-files', '-z', '-co', '--exclude-standard']);
   const walk = (dir) => readdirSync(join(project, dir), { withFileTypes: true }).flatMap((entry) => {
     const path = posix.join(dir, entry.name);
     if (IGNORED.test(`${path}/`)) return [];
@@ -61,7 +60,7 @@ export function facts(project) {
   see('tests', files.find((path) => TEST.test(path) && CODE.test(path)));
   see('ci', first(/^\.github\/workflows\/.+\.ya?ml$|^\.gitlab-ci\.yml$|^Jenkinsfile$|^\.circleci\/|^azure-pipelines\.yml$|^bitbucket-pipelines\.yml$/));
   see('check_command', packages.find(([path, text]) => path.endsWith('package.json') && /"(check|verify|ci|validate|test)"\s*:/.test(text))?.[0] ?? files.find((path) => /^(Makefile|justfile|Taskfile\.ya?ml)$/.test(path) && /^(check|test|ci|verify)\s*:/m.test(read(path))) ?? first(/^(bin\/ci|mvnw|gradlew|noxfile\.py|tox\.ini)$/));
-  see('env_committed', spawnSync('git', ['ls-files', '--', '.env', '.env.local', '.env.production', '*/.env', '*/.env.production'], { cwd: project, encoding: 'utf8' }).stdout.split('\n')[0]);
+  see('env_committed', gitIn(project, ['ls-files', '--', '.env', '.env.local', '.env.production', '*/.env', '*/.env.production']).stdout.split('\n')[0]);
   see('dependency_updates', first(/^(\.github\/dependabot\.ya?ml|renovate\.json5?|\.renovaterc(\.json)?|\.github\/renovate\.json5?)$/));
   see('openapi', first(/(^|\/)(openapi|swagger)[\w.-]*\.(ya?ml|json)$/i) ?? uses(/fastapi|springdoc|@nestjs\/swagger|@fastify\/swagger|rswag|swashbuckle/i));
   see('ui', uses(/"(react|vue|svelte|@angular\/core|next|nuxt|solid-js|react-native)"\s*:/) ?? first(/\.(vue|svelte|tsx|jsx|dart)$|(^|\/)app\/views\//));
