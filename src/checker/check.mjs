@@ -27,7 +27,7 @@ export function normalize(text) {
     .replace(/[“”„«»]/g, '"')
     .replace(/[‘’‚]/g, "'")
     .replace(/[–—]/g, '-')
-    .replace(/^\s*(?:[-*+>#]+|\d+\.)\s+/gm, '')
+    .replace(/^[ \t]*(?:[-*+>#]+|\d+\.)[ \t]+/gm, '')
     .replace(/[*_`]/g, '')
     .replace(/\s+/g, ' ')
     .trim()

@@ -15179,7 +15179,7 @@ var validators = {
   "traceability.yaml": ajv.compile(traceability_schema_default)
 };
 function normalize(text) {
-  return text.normalize("NFKC").replace(/[“”„«»]/g, '"').replace(/[‘’‚]/g, "'").replace(/[–—]/g, "-").replace(/^\s*(?:[-*+>#]+|\d+\.)\s+/gm, "").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  return text.normalize("NFKC").replace(/[“”„«»]/g, '"').replace(/[‘’‚]/g, "'").replace(/[–—]/g, "-").replace(/^[ \t]*(?:[-*+>#]+|\d+\.)[ \t]+/gm, "").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 }
 function containsQuote(source, quote) {
   let from = 0;
@@ -15390,9 +15390,10 @@ ${HELP}` : HELP);
   const project = resolve2(args.find((arg) => !arg.startsWith("-")) ?? ".");
   const results = [checkBlueprint(project), ...args.includes("--code") ? [checkCode(project)] : []];
   const [errors, warnings, notes] = ["errors", "warnings", "notes"].map((kind) => results.flatMap((result) => result[kind]));
-  for (const line of errors) console.log(`error    ${line}`);
-  for (const line of warnings) console.log(`warning  ${line}`);
-  for (const line of notes) console.log(`note     ${line}`);
+  const show = (kind, lines) => lines.forEach((line) => console.log(`${kind.padEnd(8)} ${line.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ")}`));
+  show("error", errors);
+  show("warning", warnings);
+  show("note", notes);
   console.log(errors.length ? `
 ${errors.length} to fix.` : "The parts fit together. Whether the design is good is for a reviewer to say.");
   process.exitCode = errors.length ? 1 : 0;

@@ -14,7 +14,7 @@ Skills are instructions and programs from somebody else that run with your right
 | `diagram.mjs` | one description | the pictures you name | nothing |
 | `hotspots.mjs`, `radar.mjs` | files and history of the project | nothing, or one new report with `--write` | `git log`, `git ls-files` |
 
-None of them uses the network. Installing a new project downloads packages from the registry of its language, as always.
+None of them uses the network, writes through links, or leaves the folder you name (`diagram.mjs` writes to exactly the file you give it). Names of files from a project are shown as data. Installing a new project downloads packages from the registry of its language, as always.
 
 - **One hook** in the plugin for Claude Code, `hooks/session-start.sh`. It looks at the names of the files in the folder and the age of `docs/radar.md`, and prints one line or nothing.
 - **Hooks in projects created from a starter.** They belong to the project: `.claude/hooks`. They run the checks of the project and refuse edits to `.env`, lock files and text with secrets.

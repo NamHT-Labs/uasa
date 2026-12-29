@@ -3,11 +3,12 @@
 // The proposals are in radar/signals.json. Reads files, changes nothing, uses no network.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { hotspots } from './hotspots.mjs';
+import { asData, createInside, isTaken } from './shared.mjs';
 
 const SIGNALS = join(dirname(fileURLToPath(import.meta.url)), '..', 'radar', 'signals.json');
 const STALE_DAYS = 90;
@@ -22,9 +23,9 @@ const SDKS = String.raw`@anthropic-ai/sdk|openai|@openai/agents|@google/genai|@g
 /** Real use: an import of an SDK, or the address of a provider. A name in some text is not enough. */
 const LLM = new RegExp(
   [
-    String.raw`(?:from|import|require\(|import\()\s*["'](?:${SDKS})["']`,
-    String.raw`^\s*(?:from|import)\s+(?:anthropic|openai|langchain\w*|litellm|google\.genai|google\.generativeai|ollama|llama_index|pydantic_ai|dspy)\b`,
-    String.raw`^\s*import\s+(?:static\s+)?(?:com\.anthropic|com\.openai|dev\.langchain4j|org\.springframework\.ai)\b`,
+    String.raw`(?:from|import|require\(|import\()[ \t]{0,20}["'](?:${SDKS})["']`,
+    String.raw`^[ \t]*(?:from|import)[ \t]+(?:anthropic|openai|langchain\w*|litellm|google\.genai|google\.generativeai|ollama|llama_index|pydantic_ai|dspy)\b`,
+    String.raw`^[ \t]*import[ \t]+(?:static[ \t]+)?(?:com\.anthropic|com\.openai|dev\.langchain4j|org\.springframework\.ai)\b`,
     String.raw`"github\.com/(?:anthropics|openai|sashabaranov|tmc/langchaingo)`,
     String.raw`(?:api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.mistral\.ai|openrouter\.ai/api|:11434)`,
   ].join('|'),
@@ -120,11 +121,11 @@ export function propose(found, signals, today = Date.now()) {
 
 export function report(project, found, proposals, signals, today) {
   const date = new Date(today).toLocaleDateString('sv-SE');
-  const lines = [`# Radar: ${basename(project)}, ${date}`, '', 'Proposals from what was found in the files. Each is a suggestion with its reason, not a duty. "Not found" can also mean "found elsewhere".', ''];
+  const lines = [`# Radar: ${asData(basename(project)).slice(1, -1)}, ${date}`, '', 'Proposals from what was found in the files. Each is a suggestion with its reason, not a duty. "Not found" can also mean "found elsewhere".', ''];
   if (proposals.length === 0) lines.push('Nothing to propose. That is a good result.');
   else {
     lines.push('| | Proposal | Seen | Value | Effort | With | State |', '|---|---|---|---|---|---|---|');
-    proposals.forEach((p, i) => lines.push(`| ${i + 1} | ${p.title} | ${p.evidence} | ${'●'.repeat(p.value)}${'○'.repeat(5 - p.value)} | ${{ S: 'hours', M: 'days', L: 'weeks' }[p.effort]} | \`${p.skill}\` | open |`));
+    proposals.forEach((p, i) => lines.push(`| ${i + 1} | ${p.title} | ${asData(p.evidence, 160)} | ${'●'.repeat(p.value)}${'○'.repeat(5 - p.value)} | ${{ S: 'hours', M: 'days', L: 'weeks' }[p.effort]} | \`${p.skill}\` | open |`));
     lines.push('', '## Why', '');
     proposals.forEach((p, i) => lines.push(`${i + 1}. **${p.title}.** ${p.why}${p.source ? ` [${p.source.title}](${p.source.url}), looked at on ${p.checked}${p.stale ? ' **(old, look again)**' : ''}.` : ''}`));
   }
@@ -145,14 +146,18 @@ function main() {
   if (values.json) return console.log(JSON.stringify({ facts: found, proposals }, null, 2));
   const text = report(project, found, proposals, signals, today);
   if (!values.write) return console.log(text);
-  const target = join(project, values.write);
-  if (existsSync(target)) {
+  if (isTaken(join(project, values.write))) {
     console.error(`${values.write} exists and may contain your notes. Compare it with this output and update it by hand:\n\n${text}`);
     process.exitCode = 1;
     return;
   }
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, text);
+  try {
+    createInside(project, values.write, text);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+    return;
+  }
   console.log(`wrote ${values.write}: ${proposals.length} proposals`);
 }
 if (process.argv[1]?.endsWith('radar.mjs')) main();

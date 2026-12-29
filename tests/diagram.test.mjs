@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -10,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { settle } from '../skills/uasa/tools/diagram/layout.mjs';
 import { TYPES } from '../skills/uasa/tools/diagram/spec.mjs';
 import { wrap } from '../skills/uasa/tools/diagram/theme.mjs';
+import { drawFlow } from '../skills/uasa/tools/diagram/flow.mjs';
+import { drawSequence } from '../skills/uasa/tools/diagram/sequence.mjs';
 import { draw } from '../skills/uasa/tools/diagram.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,6 +60,25 @@ test('text is text: nothing in a label becomes markup', () => {
   assert.equal(html.match(/<script/g).length, 1, 'only the script of the page itself');
   assert.match(html, /Content-Security-Policy" content="default-src 'none'/);
   assert.doesNotMatch(html, /(?:src|href)="https?:/);
+});
+
+test('a step cannot be two things, and an unknown tone never reaches the page', () => {
+  const evil = '"/><script>alert(1)</script>';
+  const people = { type: 'sequence', title: 'T', participants: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] };
+  const hidden = { ...people, steps: [{ from: 'a', to: 'b', label: 'x' }, { note: 'n', steps: [{ from: 'a', to: 'b', label: 'x', tone: evil }] }] };
+  assert.match(refusal(hidden), /step 2: unknown field "steps"/);
+  assert.match(refusal({ ...people, steps: [{ frame: 'alt', label: 'l', steps: [{ from: 'a', to: 'b', label: 'x', tone: evil }] }] }), /unknown tone/);
+  // Also without the check in front.
+  assert.doesNotMatch(drawSequence({ ...people, steps: [{ from: 'a', to: 'b', label: 'x', tone: evil }] }).svg, /<script/);
+  assert.doesNotMatch(drawFlow(flow({ edges: [{ from: 'a', to: 'b', tone: evil }, { from: 'b', to: 'b', tone: evil }] })).svg, /<script/);
+});
+
+test('the page allows exactly its own script', () => {
+  const { html } = draw(flow());
+  const [, script] = html.match(/<script>([\s\S]*?)<\/script>/);
+  const hash = createHash('sha256').update(script).digest('base64');
+  assert.ok(html.includes(`script-src 'sha256-${hash}'`));
+  assert.doesNotMatch(html, /script-src[^;]*unsafe-inline/);
 });
 
 test('loops, circles and lines in both directions are drawn', () => {

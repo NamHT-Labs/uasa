@@ -1,8 +1,9 @@
 // Plans the files of a project, then writes them. Planning touches nothing, so --dry-run is the same code.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { createInside, isInside, isTaken } from '../shared.mjs';
 import { STARTERS_DIR, loadStarter, missingTools } from './catalog.mjs';
 import { nameTokens, renderPath, renderText } from './render.mjs';
 
@@ -174,10 +175,13 @@ export function generate({ starterId, dir, name, description, options, date, git
   if (starter.generator && present.length > 0) {
     throw new GenerateError(`${starter.id} needs a folder without code; ${dir} contains ${present.join(', ')}`);
   }
-  const conflicts = files.filter((file) => existsSync(join(dir, file.path))).map((file) => file.path);
+  const conflicts = files.filter((file) => isTaken(join(dir, file.path))).map((file) => file.path);
   if (conflicts.length > 0) {
     throw new GenerateError(`Nothing was written: these files already exist in ${dir}:\n  ${conflicts.join('\n  ')}`);
   }
+  // A folder that is a link would carry the files somewhere else.
+  const astray = existsSync(dir) ? files.filter((file) => !isInside(dir, file.path)).map((file) => file.path) : [];
+  if (astray.length > 0) throw new GenerateError(`Nothing was written: a link in ${dir} leads these files outside of it:\n  ${astray.join('\n  ')}`);
   if (dryRun) return { starter, tokens, files };
 
   const missing = missingTools(starter);
@@ -187,9 +191,8 @@ export function generate({ starterId, dir, name, description, options, date, git
   mkdirSync(dir, { recursive: true });
   if (starter.generator) run(renderText(starter.generator, tokens, {}, 'generator'), dir);
   for (const file of files) {
-    const target = join(dir, file.path);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, file.content, { mode: file.executable ? 0o755 : 0o644 });
+    // Only what the generator of the framework has just made may be replaced.
+    createInside(dir, file.path, file.content, { mode: file.executable ? 0o755 : 0o644, replace: Boolean(starter.generator) });
   }
   const inRepository = spawnSync('git', ['rev-parse', '--git-dir'], { cwd: dir }).status === 0;
   if (git && !inRepository) run('git init -q -b main', dir);

@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { asData } from './shared.mjs';
 
 const CODE = new Set('.c .cc .cpp .cs .dart .ex .go .java .js .jsx .kt .mjs .cjs .php .py .rb .rs .scala .swift .ts .tsx .vue .svelte .sql'.split(' '));
 const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|generated|migrations?|__snapshots__)\/|\.min\.js$|\.(generated|g|pb)\.[a-z]+$|\.d\.ts$/;
@@ -14,17 +15,19 @@ const BRANCH = /\b(if|else if|elif|elsif|for|foreach|while|case|when|catch|excep
 
 /** Branches, weighted by how deeply they are nested. Works for any language, precise in none. */
 export function complexity(text) {
+  text = text.split('\n').filter((line) => line.length < 2000).join('\n'); // longer lines are data or machine output
   const indents = text.split('\n').map((line) => line.match(/^[\t ]*/)[0].replace(/\t/g, '    ').length).filter((n) => n > 0);
   const unit = Math.max(2, Math.min(8, indents.length ? indents.reduce((a, b) => Math.min(a, b)) : 4));
   return text.split('\n').reduce((sum, line) => {
-    const code = line.replace(/(\/\/|#(?!\[)).*$/, '').replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '');
+    const code = line.replace(/(\/\/|#(?!\[)).*$/, '').replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, '');
     const depth = Math.min(8, line.match(/^[\t ]*/)[0].replace(/\t/g, '    ').length / unit);
     return sum + (code.match(BRANCH)?.length ?? 0) * (1 + depth * 0.35);
   }, 0);
 }
 
 export function hotspots(folder, { since = '12 months ago', limit = 12 } = {}) {
-  const git = (...args) => spawnSync('git', args, { cwd: folder, encoding: 'utf8', maxBuffer: 1 << 28 });
+  // Without quotePath=false, Git writes names such as "đơn-hàng.ts" in codes, and they would be lost.
+  const git = (...args) => spawnSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: folder, encoding: 'utf8', maxBuffer: 1 << 28 });
   const top = git('rev-parse', '--show-toplevel');
   if (top.status !== 0) throw new Error('This is no Git repository, so there is no history to read');
   const root = top.stdout.trim();
@@ -76,8 +79,8 @@ function main() {
     const result = hotspots(resolve(positionals[0] ?? '.'), { ...(values.since && { since: values.since }), ...(values.limit && { limit: Number(values.limit) }) });
     if (values.json) return console.log(JSON.stringify(result, null, 2));
     console.log(`${result.commits} commits since ${result.since}\n\n| Heat | File | Changes | Lines | Complexity | A test by name |\n|---:|---|---:|---:|---:|---|`);
-    result.files.forEach((f) => console.log(`| ${f.score} | ${f.file} | ${f.changes} | ${f.lines} | ${f.complexity} | ${f.tested ? 'yes' : '**no**'} |`));
-    if (result.pairs.length) console.log(`\nIn different folders, but changed together:\n${result.pairs.map((p) => `- ${p.a} + ${p.b}: ${p.together} times, ${Math.round(p.share * 100)} %`).join('\n')}`);
+    result.files.forEach((f) => console.log(`| ${f.score} | ${asData(f.file)} | ${f.changes} | ${f.lines} | ${f.complexity} | ${f.tested ? 'yes' : '**no**'} |`));
+    if (result.pairs.length) console.log(`\nIn different folders, but changed together:\n${result.pairs.map((p) => `- ${asData(p.a)} + ${asData(p.b)}: ${p.together} times, ${Math.round(p.share * 100)} %`).join('\n')}`);
     if (result.commits < 30) console.log('\nThe history is short. Treat this as a guess.');
   } catch (error) {
     console.error(error.message);

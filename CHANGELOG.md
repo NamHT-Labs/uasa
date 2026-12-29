@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.1
+
+Security, in the tools:
+
+- `diagram.mjs`: a note in a sequence could carry steps that nobody checked, and text from them became part of the page. Each step now has one meaning, unknown tones are never written, and the page allows exactly its own script.
+- `radar.mjs` and `scaffold.mjs` do not write through links, nor outside of the folder you name.
+- `hotspots.mjs`: a line full of backslashes could keep it busy for a very long time.
+- Names of files are shown as data, on one line, so that they cannot pass for instructions to an agent. The operating principles say the same about everything an agent reads.
+
+Also: `hotspots.mjs` finds files with accents in their names.
+
 ## 1.4.0
 
 - Eight more skills: `uasa-feature`, `uasa-stack`, `uasa-refactor`, `uasa-test`, `uasa-e2e`, `uasa-diagram`, `uasa-ai`, `uasa-radar`. Seventeen in total.

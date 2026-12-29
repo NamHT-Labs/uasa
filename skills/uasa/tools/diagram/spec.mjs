@@ -10,6 +10,9 @@ const FIELDS = {
   group: ['id', 'label'],
   participant: ['id', 'label', 'sub', 'kind'],
   message: ['from', 'to', 'label', 'kind', 'tone'],
+  frame: ['frame', 'label', 'steps', 'else'],
+  branch: ['label', 'steps'],
+  note: ['note', 'over'],
 };
 
 export function specProblems(spec) {
@@ -51,12 +54,15 @@ export function specProblems(spec) {
       if (!Array.isArray(steps) || steps.length === 0) return say(`${where} has no steps`);
       steps.forEach((step, i) => {
         const at = `${where}, step ${i + 1}`;
-        if (step.frame) {
+        if (!step || typeof step !== 'object') return say(`${at} has to be an object`);
+        if (step.frame !== undefined) {
+          known(step, FIELDS.frame, at);
           if (!['alt', 'opt', 'loop', 'par'].includes(step.frame)) say(`${at}: frame has to be alt, opt, loop or par`);
           text(step.label, `${at}: label`, 70);
           walk(step.steps, at);
-          (step.else ?? []).forEach((branch, b) => walk(branch.steps, `${at}, else ${b + 1}`));
+          (step.else ?? []).forEach((branch, b) => [known(branch, FIELDS.branch, `${at}, else ${b + 1}`), branch.label !== undefined && text(branch.label, `${at}, else ${b + 1}: label`, 70), walk(branch.steps, `${at}, else ${b + 1}`)]);
         } else if (step.note !== undefined) {
+          known(step, FIELDS.note, at);
           text(step.note, `${at}: note`, 160);
           (step.over ?? []).forEach((id) => ids.has(id) || say(`${at}: nobody is called "${id}"`));
         } else {

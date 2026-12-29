@@ -1,7 +1,7 @@
 // Boxes and lines: architecture, workflow, data flow, states, tables.
 
 import { layout, placeLabels, problems } from './layout.mjs';
-import { KINDS, TONES, chip, escape, page, round, textWidth, wrap } from './theme.mjs';
+import { KINDS, TONES, chip, escape, page, round, textWidth, toneClass, wrap } from './theme.mjs';
 
 const arrowHead = ([x, y], [fromX, fromY], tone) => {
   const angle = (Math.atan2(y - fromY, x - fromX) * 180) / Math.PI;
@@ -49,7 +49,7 @@ function drawNode(node) {
 const d = (curves) => curves.map(([a, b, c, e], i) => `${i === 0 ? `M${round(a[0])} ${round(a[1])}` : ''}C${[b, c, e].map((p) => `${round(p[0])} ${round(p[1])}`).join(' ')}`).join('');
 
 function drawEdge(edge) {
-  const tone = edge.tone ?? 'normal';
+  const tone = toneClass(edge.tone);
   const last = edge.curves.at(-1);
   // The line stops a little before the box, so that the tip of the arrow is sharp.
   const end = last[3];
@@ -76,7 +76,7 @@ const drawLabel = (edge) => {
 const drawLoop = (edge, node) => {
   const [x, y] = [node.x + node.width - 34, node.y];
   const text = edge.label ? `<text class="edge-label soft" text-anchor="middle" x="${round(x + 9)}" y="${round(y - 27)}">${escape(edge.label)}</text>` : '';
-  return `<g class="link" data-from="${escape(node.id)}" data-to="${escape(node.id)}"><path class="edge ${edge.tone ?? 'normal'}" d="M${round(x)} ${round(y)}C${round(x - 6)} ${round(y - 28)} ${round(x + 26)} ${round(y - 28)} ${round(x + 19)} ${round(y - 7)}"/>${arrowHead([x + 18, y], [x + 21, y - 12], edge.tone ?? 'normal')}${text}</g>`;
+  return `<g class="link" data-from="${escape(node.id)}" data-to="${escape(node.id)}"><path class="edge ${toneClass(edge.tone)}" d="M${round(x)} ${round(y)}C${round(x - 6)} ${round(y - 28)} ${round(x + 26)} ${round(y - 28)} ${round(x + 19)} ${round(y - 7)}"/>${arrowHead([x + 18, y], [x + 21, y - 12], toneClass(edge.tone))}${text}</g>`;
 };
 
 export function drawFlow(spec) {

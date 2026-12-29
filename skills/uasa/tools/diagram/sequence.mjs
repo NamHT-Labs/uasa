@@ -1,6 +1,6 @@
 // Who says what to whom, and in which order.
 
-import { KINDS, chip, escape, page, round, textWidth, wrap } from './theme.mjs';
+import { KINDS, chip, escape, page, round, textWidth, toneClass, wrap } from './theme.mjs';
 
 const HEAD = 58;
 const ROW = 46;
@@ -16,7 +16,7 @@ export function drawSequence(spec) {
   // Distances: enough for the boxes, and for the text of every message.
   const gaps = people.slice(1).map((p, i) => (people[i].width + p.width) / 2 + 34);
   const messages = [];
-  const collect = (steps) => steps.forEach((step) => (step.steps ? [collect(step.steps), ...(step.else ?? []).map((branch) => collect(branch.steps))] : step.from && messages.push(step)));
+  const collect = (steps) => steps.forEach((step) => (step.frame ? [collect(step.steps), ...(step.else ?? []).map((branch) => collect(branch.steps))] : step.from && messages.push(step)));
   collect(spec.steps);
   const need = (message) => {
     const lines = wrap(message.label, 230, 12, 500, 3).lines;
@@ -52,7 +52,7 @@ export function drawSequence(spec) {
 
   const draw = (steps, depth) => {
     for (const step of steps) {
-      if (step.steps) {
+      if (step.frame) {
         const inset = 8 + depth * 9;
         const top = y;
         const parts = [{ label: step.label, steps: step.steps }, ...(step.else ?? [])];
@@ -80,7 +80,7 @@ export function drawSequence(spec) {
         continue;
       }
       const [a, b] = [x[at.get(step.from)], x[at.get(step.to)]];
-      const tone = step.tone ?? (step.kind === 'async' ? 'async' : 'normal');
+      const tone = toneClass(step.tone ?? (step.kind === 'async' ? 'async' : 'normal'));
       const lines = wrap(step.label, 230, 12, 500, 3).lines;
       const dash = step.kind === 'return' ? ' style="stroke-dasharray:3 4"' : '';
       if (a === b) {

@@ -3,7 +3,7 @@ name: uasa-map
 description: Use when an existing codebase or system has to be understood or documented - what it consists of, how it really runs, who depends on whom, where the data is, what is dead, whether the README is still true - for onboarding, before a larger change, or when no documentation exists.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.4.1"
   requires: uasa
 ---
 

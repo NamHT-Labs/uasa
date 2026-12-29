@@ -56,6 +56,9 @@ export const KINDS = {
 
 export const TONES = { normal: 'Call or flow', async: 'Later, by event', danger: 'Refusal or failure', success: 'Success' };
 
+/** Only a known tone becomes part of an attribute. */
+export const toneClass = (tone) => (Object.hasOwn(TONES, tone ?? '') ? tone : 'normal');
+
 export const escape = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -152,7 +155,7 @@ export function page({ title, subtitle, width, height, body, legend = [] }) {
     x += w;
     return item.kind
       ? `<g transform="translate(${round(at.x)} ${at.y})">${chip(item.kind, 0, 0, 18)}<text class="sub soft" x="24" y="13">${escape(item.text)}</text></g>`
-      : `<g transform="translate(${round(at.x)} ${at.y})"><path class="edge ${item.tone}" d="M0 9H24"/><path class="arrow ${item.tone}" d="M28 9l-7-3.6v7.2z"/><text class="sub soft" x="34" y="13">${escape(item.text)}</text></g>`;
+      : `<g transform="translate(${round(at.x)} ${at.y})"><path class="edge ${toneClass(item.tone)}" d="M0 9H24"/><path class="arrow ${toneClass(item.tone)}" d="M28 9l-7-3.6v7.2z"/><text class="sub soft" x="34" y="13">${escape(item.text)}</text></g>`;
   });
   const foot = items.length ? (row + 1) * 24 + 18 : 0;
   const W = Math.ceil(inner + margin * 2);

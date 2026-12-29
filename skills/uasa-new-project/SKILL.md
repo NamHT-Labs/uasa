@@ -3,7 +3,7 @@ name: uasa-new-project
 description: Use when a new project, repository, API, website, service or command line tool has to be started and needs a stack, folder structure or runnable skeleton, or when somebody asks which structure a new project should have. Not for designing the product itself from a brief.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.4.1"
   requires: uasa
 ---
 

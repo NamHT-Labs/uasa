@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
@@ -27,6 +27,19 @@ test('never overwrites: one conflict means nothing is written', () => {
   assert.throws(() => make(), /README\.md/);
   assert.equal(readFileSync(join(dir, 'shop/README.md'), 'utf8'), 'mine');
   assert.deepEqual(readdirSync(join(dir, 'shop')), ['README.md']);
+});
+
+test('a link in the folder never carries files somewhere else', () => {
+  const outside = join(dir, 'outside');
+  mkdirSync(outside);
+  mkdirSync(join(dir, 'shop'));
+  symlinkSync(join(outside, 'x.md'), join(dir, 'shop/README.md')); // leads to a file that does not exist
+  assert.throws(() => make(), /already exist[\s\S]*README\.md/);
+  unlinkSync(join(dir, 'shop/README.md')); // rmSync leaves a link that leads nowhere
+  symlinkSync(outside, join(dir, 'shop/src'));
+  assert.throws(() => make(), /leads these files outside[\s\S]*src\/main\.ts/);
+  assert.deepEqual(readdirSync(outside), []);
+  assert.deepEqual(readdirSync(join(dir, 'shop')), ['src']);
 });
 
 test('dry run writes nothing', () => {

@@ -1,31 +1,9 @@
 // One file that opens anywhere: zoom, focus on a box, light and dark, export. No network, no libraries.
 
+import { createHash } from 'node:crypto';
 import { escape } from './theme.mjs';
 
-export const wrapHtml = (spec, svg) => `<!doctype html>
-<html lang="${escape(spec.language ?? 'en')}">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
-<title>${escape(spec.title)}</title>
-<style>
-:root{color-scheme:light dark}
-html,body{height:100%;margin:0}
-body{background:light-dark(#fbfcfe,#0f141b);font:13px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-#stage{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
-#stage.moving{cursor:grabbing}
-#stage svg{position:absolute;left:0;top:0;transform-origin:0 0;background:none}
-nav{position:fixed;right:14px;top:14px;display:flex;gap:6px}
-button{font:inherit;color:light-dark(#16202e,#e8edf4);background:light-dark(#fff,#171e28);border:1px solid light-dark(#dbe1ea,#2c3645);border-radius:8px;padding:6px 11px;cursor:pointer}
-button:hover{border-color:light-dark(#8290a3,#7d8ba0)}
-button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-@media print{nav{display:none}body{overflow:visible}#stage,#stage svg{position:static;transform:none!important}}
-</style>
-</head>
-<body>
-<div id="stage">${svg}</div>
-<nav aria-label="Diagram"><button id="fit">Fit</button><button id="theme">Light / dark</button><button id="svg">SVG</button><button id="png">PNG</button></nav>
-<script>
+const SCRIPT = `
 const stage = document.getElementById('stage');
 const svg = stage.querySelector('svg');
 const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number);
@@ -77,7 +55,34 @@ document.getElementById('png').onclick = () => {
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(source().replace('class="uasa"', 'class="uasa" data-theme="' + (isDark() ? 'dark' : 'light') + '"').replace(/( data-theme="[a-z]+")(.*?) data-theme="[a-z]+"/, '$1$2'));
 };
 fit();
-</script>
+`;
+/** The browser runs exactly this script and nothing else, whatever a description contains. */
+const ALLOWED = `sha256-${createHash('sha256').update(SCRIPT).digest('base64')}`;
+
+export const wrapHtml = (spec, svg) => `<!doctype html>
+<html lang="${escape(spec.language ?? 'en')}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src '${ALLOWED}'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>${escape(spec.title)}</title>
+<style>
+:root{color-scheme:light dark}
+html,body{height:100%;margin:0}
+body{background:light-dark(#fbfcfe,#0f141b);font:13px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+#stage.moving{cursor:grabbing}
+#stage svg{position:absolute;left:0;top:0;transform-origin:0 0;background:none}
+nav{position:fixed;right:14px;top:14px;display:flex;gap:6px}
+button{font:inherit;color:light-dark(#16202e,#e8edf4);background:light-dark(#fff,#171e28);border:1px solid light-dark(#dbe1ea,#2c3645);border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:light-dark(#8290a3,#7d8ba0)}
+button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media print{nav{display:none}body{overflow:visible}#stage,#stage svg{position:static;transform:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">${svg}</div>
+<nav aria-label="Diagram"><button id="fit">Fit</button><button id="theme">Light / dark</button><button id="svg">SVG</button><button id="png">PNG</button></nav>
+<script>${SCRIPT}</script>
 </body>
 </html>
 `;
