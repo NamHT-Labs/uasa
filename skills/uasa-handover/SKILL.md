@@ -3,7 +3,7 @@ name: uasa-handover
 description: Use when a finished change has to be read or approved by a person - "write the pull request description", "prepare this for review", "what should the reviewer look at?", "is this ready to hand over?" - above all when an agent wrote the code and somebody else has to answer for it.
 license: MIT
 metadata:
-  version: "1.5.3"
+  version: "1.6.0"
   requires: uasa
 ---
 

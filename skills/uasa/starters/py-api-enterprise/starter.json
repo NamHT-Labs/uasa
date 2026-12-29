@@ -1,0 +1,76 @@
+{
+  "title": "Python HTTP API, enterprise folders",
+  "type": "api",
+  "language": "python",
+  "stack": [
+    "Python 3.14",
+    "FastAPI",
+    "Pydantic 2",
+    "pytest",
+    "Ruff",
+    "mypy",
+    "import-linter",
+    "uv"
+  ],
+  "pattern": "Feature modules with classic layer folders (controllers, services, repositories, entities, DTOs, mappers, validators)",
+  "whenToUse": "the team expects the folders of a classic enterprise project, and the API will grow in features.",
+  "whenNotToUse": "the API is small. Then py-api is enough.",
+  "requires": [
+    "uv",
+    "make"
+  ],
+  "bases": [
+    "_shared",
+    "_layered"
+  ],
+  "commands": {
+    "setup": "uv sync",
+    "dev": "make dev",
+    "test": "make test",
+    "arch": "make arch",
+    "check": "make check"
+  },
+  "source": "^(src|tests)/.*\\.py$",
+  "hooks": {
+    "ready": ".venv",
+    "onEdit": "uv run --no-sync ruff check --quiet {file} && uv run --no-sync lint-imports"
+  },
+  "protected": [
+    {
+      "pattern": "^uv\\.lock$",
+      "reason": "Change dependencies with uv add or uv remove."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/__nameSnake__/modules/tasks/entities/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks.services import task_service as task_service\n",
+      "expect": "Layers depend one way BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/modules/tasks/controllers/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks.repositories import memory as memory\n",
+      "expect": "Controllers call services, never a repository BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/modules/tasks/services/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks.repositories import memory as memory\n",
+      "expect": "Services know the repository interface, not its implementation BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/modules/tasks/services/probe.py",
+      "content": "import fastapi as fastapi\n",
+      "expect": "Business code knows no framework BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks.entities import task as task\n",
+      "expect": "Modules use each other only through their package"
+    },
+    {
+      "path": "src/__nameSnake__/common/probe.py",
+      "content": "import {{nameSnake}}.modules.tasks as tasks\n",
+      "expect": "Common code does not know the modules BROKEN"
+    }
+  ]
+}

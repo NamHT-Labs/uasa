@@ -5,6 +5,7 @@ Read only what the question needs. These files hold what helps to decide: when s
 | Question | File |
 |---|---|
 | Which language, which starter, or none at all? | [stack-selection.md](stack-selection.md) |
+| Which folders, and where do DTO, entity, validator or util go? | [structure-backend.md](structure-backend.md), [structure-frontend.md](structure-frontend.md) |
 | One deployable or many? What inside? Events, CQRS, serverless? | [architecture-styles.md](architecture-styles.md) |
 | Is this principle being applied or only quoted? | [principles.md](principles.md) |
 | How to build with a language model? | [workflows/ai-features.md](../workflows/ai-features.md) |

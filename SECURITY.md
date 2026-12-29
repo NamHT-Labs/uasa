@@ -27,8 +27,8 @@ None of them uses the network, writes through links, or leaves the folder you na
 From version 1.5.0, every release has two files: the archive, and a list with a checksum for each file of the skills. GitHub signs for both that they were built from this repository, by [this workflow](.github/workflows/release.yml), without a key that we could lose. With the [GitHub CLI](https://cli.github.com):
 
 ```sh
-gh release download v1.5.3 --repo NamHT-Labs/uasa
-gh attestation verify uasa-1.5.3.sha256 --repo NamHT-Labs/uasa
+gh release download v1.6.0 --repo NamHT-Labs/uasa
+gh attestation verify uasa-1.6.0.sha256 --repo NamHT-Labs/uasa
 ```
 
 Then compare a copy, wherever it is installed. `<skills>` is the folder in which `uasa` lies, such as `~/.agents/skills` or `.agents/skills`; `<list>` is the full path of the downloaded list:

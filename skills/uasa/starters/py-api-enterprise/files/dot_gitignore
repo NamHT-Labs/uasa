@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.import_linter_cache/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
+.env
+.env.*
+!.env.example
+.claude/.state/
+.claude/settings.local.json
+.DS_Store
+*.log

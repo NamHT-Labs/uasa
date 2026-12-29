@@ -3,7 +3,7 @@ name: uasa-decide
 description: Use when one technical decision has to be made, questioned or written down - whether to use microservices, Kafka, a certain database, framework, cloud service or pattern, build or buy, or when somebody asks for an ADR. Not for a complete system design.
 license: MIT
 metadata:
-  version: "1.5.3"
+  version: "1.6.0"
   requires: uasa
 ---
 

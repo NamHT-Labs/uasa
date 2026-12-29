@@ -1,0 +1,80 @@
+{
+  "title": "Next.js web application, enterprise folders",
+  "type": "web",
+  "language": "typescript",
+  "stack": [
+    "Next.js 16",
+    "React 19",
+    "TypeScript 6",
+    "Tailwind CSS 4",
+    "Vitest",
+    "Testing Library",
+    "ESLint",
+    "npm"
+  ],
+  "pattern": "Feature folders with components, hooks, services, DTOs, mappers, validators, types and constants; server-first data flow",
+  "whenToUse": "a team builds a web product with several areas and expects a fixed set of folders in each of them.",
+  "whenNotToUse": "it has a few screens. Then ts-web is easier to read.",
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "bases": [
+    "_shared"
+  ],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(src|test)/.*\\.(ts|tsx|css)$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "case {file} in *.css) ;; *) npx --no eslint {file} ;; esac"
+  },
+  "protected": [
+    {
+      "pattern": "^package-lock\\.json$",
+      "reason": "Change dependencies with npm install or npm uninstall."
+    },
+    {
+      "pattern": "^(\\.next/|next-env\\.d\\.ts$)",
+      "reason": "Next.js writes this."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/features/tasks/validators/probe.ts",
+      "content": "export { useState } from 'react';\n",
+      "expect": "Types, rules and mappers are pure"
+    },
+    {
+      "path": "src/features/tasks/components/probe.tsx",
+      "content": "export { taskService } from '../services/task.service.ts';\n",
+      "expect": "Components and hooks get data"
+    },
+    {
+      "path": "src/features/tasks/services/probe.ts",
+      "content": "export { TaskList } from '../components/task-list.tsx';\n",
+      "expect": "Data access knows nothing about the interface"
+    },
+    {
+      "path": "src/features/probe/components/probe.ts",
+      "content": "export { parseTitle } from '@/features/tasks/validators/task.validator.ts';\n",
+      "expect": "Use another feature only through its index.ts"
+    },
+    {
+      "path": "src/app/probe/page.tsx",
+      "content": "export { taskService as default } from '@/features/tasks/services/task.service.ts';\n",
+      "expect": "Pages use a feature only through its index.ts"
+    },
+    {
+      "path": "src/common/probe.ts",
+      "content": "export { TaskBoard } from '@/features/tasks/index.ts';\n",
+      "expect": "Common code does not know the features"
+    }
+  ]
+}

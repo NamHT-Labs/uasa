@@ -17,7 +17,7 @@ Documentation says what should work. This table says what did, on 29 December 20
 
 | Starter | Where |
 |---|---|
-| `ts-api`, `ts-web`, `ts-cli`, `ts-fullstack`, `py-api`, `java-api`, `ts-mcp`, `ts-assistant` | macOS, tools of the machine |
+| `ts-api`, `ts-web`, `ts-cli`, `ts-fullstack`, `py-api`, `java-api`, `ts-mcp`, `ts-assistant`, `java-api-enterprise`, `ts-api-enterprise`, `py-api-enterprise`, `ts-web-enterprise` | macOS, tools of the machine |
 | `go-api` | macOS, Go 1.27.5 unpacked in a temporary folder |
 | `rails-api` | container with Ruby 4.0.10. On Ruby 4.0.0 its check is red on purpose: Brakeman reports CVE-2026-132825 |
 

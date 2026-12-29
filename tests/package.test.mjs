@@ -41,7 +41,7 @@ test('the parts that are always read stay small', () => {
 });
 
 test('every skill is in the folder of its name and has its own occasion', () => {
-  assert.equal(skills.length, 19);
+  assert.equal(skills.length, 20);
   assert.equal(new Set(skills.map((name) => frontmatter(`skills/${name}/SKILL.md`, readTop).description)).size, skills.length);
   for (const name of skills) {
     const meta = frontmatter(`skills/${name}/SKILL.md`, readTop);
@@ -208,7 +208,7 @@ test('the example is proven: every case of the script has a result', () => {
 
 test('the lists of starters are complete', () => {
   const ids = readdirSync(join(root, 'starters')).filter((id) => existsSync(join(root, 'starters', id, 'starter.json')));
-  assert.equal(ids.length, 10);
+  assert.equal(ids.length, 14);
   for (const path of ['skills/uasa/starters/README.md', 'README.md', 'README.vi.md', 'docs/vi/huong-dan.md', 'tests/COMPATIBILITY.md']) {
     assert.deepEqual(ids.filter((id) => !readTop(path).includes(`\`${id}\``)), [], path);
   }

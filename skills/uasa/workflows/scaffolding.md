@@ -22,6 +22,7 @@ node <UASA home>/tools/scaffold.mjs list --json
 Each entry says when it fits, when it does not, its options, and which tools this machine lacks.
 
 - Take `whenNotToUse` seriously. If it describes this project, propose the simpler way, even without a starter.
+- A starter ending in `-enterprise` has the classic folders (DTO, entity, validator ...). When a team names folders it needs, or the choice is open, see [structure-backend.md](../knowledge/structure-backend.md) or [structure-frontend.md](../knowledge/structure-frontend.md) and say which you take.
 - One recommendation with its reason, and the strongest alternative.
 - **No starter fits, or there is no Node.js:** say so plainly. Then follow "No starter for it?" in [stack-selection.md](../knowledge/stack-selection.md). Never pretend that a structure typed from memory is a tested one.
 

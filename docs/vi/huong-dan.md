@@ -73,6 +73,8 @@ UASA chọn starter, sinh project, cài thư viện, chạy kiểm tra và báo 
 | `java-api` | API bằng Java (Spring Boot) |
 | `rails-api` | API bằng Ruby on Rails |
 | `go-api` | API bằng Go |
+| `java-api-enterprise`, `ts-api-enterprise`, `py-api-enterprise` | API có folder kiểu enterprise: controller, service, repository, entity, dto, mapper, validator, constant |
+| `ts-web-enterprise` | web Next.js có components, hooks, services, dto, mappers, validators, types |
 | `ts-mcp` | máy chủ MCP: cho Claude, ChatGPT... dùng dữ liệu của ứng dụng, đúng quyền của từng người |
 | `ts-assistant` | trợ lý trả lời từ tài liệu của bạn, có trích dẫn, giới hạn chi phí và bộ câu hỏi đo chất lượng |
 
@@ -106,6 +108,7 @@ Bình thường không cần chọn, AI tự chọn. Muốn gọi đích danh: `
 |---|---|
 | `uasa` | thiết kế trọn bộ từ bản yêu cầu |
 | `uasa-new-project` | bắt đầu project từ bộ khung đã kiểm thử |
+| `uasa-structure` | chọn cấu trúc folder, mỗi thứ để đâu |
 | `uasa-decide` | trả lời một câu hỏi kỹ thuật và ghi lại quyết định |
 | `uasa-contracts` | biến thiết kế thành migration, OpenAPI, và chứng minh |
 | `uasa-build` | viết code theo blueprint đã duyệt |

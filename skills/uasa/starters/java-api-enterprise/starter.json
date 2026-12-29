@@ -1,0 +1,82 @@
+{
+  "title": "Java HTTP API, enterprise folders",
+  "type": "api",
+  "language": "java",
+  "stack": [
+    "Java 21",
+    "Spring Boot 4",
+    "JUnit",
+    "ArchUnit",
+    "Maven Wrapper"
+  ],
+  "pattern": "Feature modules with classic layer folders (controller, service, repository, entity, DTO, mapper, validator, constant)",
+  "whenToUse": "the team expects the folders of a classic enterprise Spring project, and the service will grow in features.",
+  "whenNotToUse": "the service is small, or its rules are the hard part and should stay free of the framework. Then java-api is enough.",
+  "requires": [
+    "java"
+  ],
+  "bases": [
+    "_shared",
+    "_layered"
+  ],
+  "options": {
+    "group": {
+      "description": "Maven group and start of the Java package, such as com.acme",
+      "default": "com.example",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$"
+    }
+  },
+  "derived": {
+    "package": "{{group}}.{{nameFlat}}"
+  },
+  "commands": {
+    "setup": "./mvnw -q test-compile",
+    "dev": "./mvnw spring-boot:run",
+    "test": "./mvnw -q test",
+    "arch": "./mvnw -q test -Dtest=ArchitectureTest",
+    "check": "./mvnw -q verify"
+  },
+  "source": "^(src/.*\\.java|pom\\.xml)$",
+  "protected": [
+    {
+      "pattern": "^target/",
+      "reason": "This folder is build output."
+    },
+    {
+      "pattern": "^(mvnw|mvnw\\.cmd)$",
+      "reason": "The Maven Wrapper is generated. Update it with ./mvnw wrapper:wrapper."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/main/java/__package__/tasks/controller/Probe.java",
+      "content": "package {{package}}.tasks.controller;\n\nclass Probe {\n    Object repository = new {{package}}.tasks.repository.InMemoryTaskRepository();\n}\n",
+      "expect": "Layers depend one way"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/entity/Probe.java",
+      "content": "package {{package}}.tasks.entity;\n\n@org.springframework.stereotype.Component\nclass Probe {}\n",
+      "expect": "Entities are plain Java"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/service/Probe.java",
+      "content": "package {{package}}.tasks.service;\n\nclass Probe {\n    Object status = org.springframework.http.HttpStatus.OK;\n}\n",
+      "expect": "Business code knows no HTTP and no database"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/controller/Probe.java",
+      "content": "package {{package}}.tasks.controller;\n\nclass Probe {\n    {{package}}.tasks.entity.Task task() {\n        return null;\n    }\n}\n",
+      "expect": "Controllers answer with DTOs"
+    },
+    {
+      "path": "src/main/java/__package__/probe/Probe.java",
+      "content": "package {{package}}.probe;\n\nclass Probe {\n    {{package}}.tasks.repository.TaskRepository repository;\n}\n",
+      "expect": "Modules use each other only through service, dto and entity"
+    },
+    {
+      "path": "src/main/java/__package__/common/Probe.java",
+      "content": "package {{package}}.common;\n\nclass Probe {\n    {{package}}.tasks.entity.Task task;\n}\n",
+      "expect": "Common code does not know the modules"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ name: uasa-ai
 description: Use when a product gets or has a feature with a language model - chatbot, assistant, summary, extraction, classification, retrieval over documents (RAG), an agent with tools, an MCP server - to design, build, measure, secure or repair it. Also for wrong or varying answers, prompt injection, evals, cost, and the choice between one call and an agent.
 license: MIT
 metadata:
-  version: "1.5.3"
+  version: "1.6.0"
   requires: uasa
 ---
 

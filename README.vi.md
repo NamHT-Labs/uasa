@@ -1,6 +1,6 @@
 # UASA: kiến trúc sư phần mềm cho AI viết code
 
-**19 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, phát hành, xử lý sự cố, và tìm ra việc đáng làm tiếp theo.**
+**20 skill giúp AI làm việc như một kiến trúc sư phần mềm: thiết kế từ bản yêu cầu, dựng project, thêm tính năng và công nghệ, refactor, viết test, soát lỗi, vẽ sơ đồ, phát hành, xử lý sự cố, và tìm ra việc đáng làm tiếp theo.**
 
 <p align="center"><img src="docs/diagrams/method.svg" width="480" alt="Từ bản yêu cầu, uasa thiết kế, bạn duyệt, rồi dựng project, tạo hợp đồng dữ liệu, viết code, soát lỗi và quay lại khi có thay đổi."></p>
 
@@ -52,6 +52,7 @@ Cứ nói điều bạn cần, AI tự chọn skill:
 
 | Bạn nói | Skill | Nhận được |
 |---|---|---|
+| "Nên có folder nào? DTO, entity, validator để đâu?" | `uasa-structure` | cây thư mục, mỗi thứ để đâu, và công cụ kiểm tra giữ đúng |
 | "Dựng project API Python quản lý kho" | `uasa-new-project` | project chạy được, kiểm tra xanh ngay lần đầu |
 | "Làm mốc 1" | `uasa-build` | code theo blueprint, có test, từng việc một |
 | "Thêm chức năng xuất CSV" | `uasa-feature` | tính năng mới, viết đúng kiểu của code có sẵn |
@@ -83,7 +84,7 @@ Cứ nói điều bạn cần, AI tự chọn skill:
 ## Hai khái niệm dễ nhầm
 
 - **Blueprint** là bộ tài liệu thiết kế: yêu cầu, kiến trúc, dữ liệu, API, kế hoạch.
-- **Starter** là bộ khung code có sẵn: `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`, và hai bộ cho AI: `ts-mcp` (máy chủ MCP, đúng quyền từng người dùng), `ts-assistant` (trợ lý trả lời từ tài liệu, có trích dẫn, giới hạn và bộ đo chất lượng).
+- **Starter** là bộ khung code có sẵn: `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`, và hai bộ cho AI: `ts-mcp` (máy chủ MCP, đúng quyền từng người dùng), `ts-assistant` (trợ lý trả lời từ tài liệu, có trích dẫn, giới hạn và bộ đo chất lượng). Bốn bộ có folder kiểu enterprise (controller, service, repository, entity, dto, mapper, validator, constant): `java-api-enterprise`, `ts-api-enterprise`, `py-api-enterprise`, và cho web `ts-web-enterprise`.
 
 ## Đọc tiếp
 

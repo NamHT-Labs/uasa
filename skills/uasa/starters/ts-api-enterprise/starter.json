@@ -1,0 +1,85 @@
+{
+  "title": "TypeScript HTTP API, enterprise folders",
+  "type": "api",
+  "language": "typescript",
+  "stack": [
+    "Node.js 24",
+    "TypeScript 6",
+    "Fastify 5",
+    "Zod 4",
+    "Vitest",
+    "ESLint",
+    "npm"
+  ],
+  "pattern": "Feature modules with classic layer folders (controllers, services, repositories, entities, DTOs, mappers, validators, constants)",
+  "whenToUse": "the team expects the folders of a classic enterprise project, as known from NestJS or Spring, and the API will grow in features.",
+  "whenNotToUse": "the API is small, or its rules are the hard part and should stay free of everything else. Then ts-api is enough.",
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "bases": [
+    "_shared",
+    "_layered"
+  ],
+  "commands": {
+    "setup": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "arch": "npm run lint",
+    "build": "npm run build",
+    "check": "npm run check"
+  },
+  "source": "^(src|test)/.*\\.ts$",
+  "hooks": {
+    "ready": "node_modules",
+    "onEdit": "npx --no eslint {file}"
+  },
+  "protected": [
+    {
+      "pattern": "^package-lock\\.json$",
+      "reason": "Change dependencies with npm install or npm uninstall."
+    },
+    {
+      "pattern": "^dist/",
+      "reason": "This folder is build output."
+    }
+  ],
+  "probes": [
+    {
+      "path": "src/modules/tasks/entities/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../repositories/in-memory-task.repository.ts';\n",
+      "expect": "Entities are pure"
+    },
+    {
+      "path": "src/modules/tasks/services/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../repositories/in-memory-task.repository.ts';\n",
+      "expect": "not its implementation"
+    },
+    {
+      "path": "src/modules/tasks/controllers/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../repositories/in-memory-task.repository.ts';\n",
+      "expect": "Controllers call services"
+    },
+    {
+      "path": "src/modules/tasks/dto/probe.ts",
+      "content": "export { createTask } from '../entities/task.entity.ts';\n",
+      "expect": "DTOs describe the wire"
+    },
+    {
+      "path": "src/modules/probe/services/probe.ts",
+      "content": "export { completeTask } from '../../tasks/entities/task.entity.ts';\n",
+      "expect": "Use another module only through its index.ts"
+    },
+    {
+      "path": "src/modules/probe/index.ts",
+      "content": "export { completeTask } from '../tasks/entities/task.entity.ts';\n",
+      "expect": "Use a module only through its index.ts"
+    },
+    {
+      "path": "src/common/probe.ts",
+      "content": "export { tasksModule } from '../modules/tasks/index.ts';\n",
+      "expect": "Common code does not know the modules"
+    }
+  ]
+}

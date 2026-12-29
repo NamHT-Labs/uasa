@@ -1,6 +1,6 @@
 # UASA: Universal AI Software Architect
 
-**Nineteen skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, release, repair, and find out what is worth doing next.**
+**Twenty skills that give a coding agent the working method of a principal software architect: design from a brief, start projects, add features and technologies, refactor, test, review, draw, release, repair, and find out what is worth doing next.**
 
 [Tiếng Việt](README.vi.md) · [Getting started](docs/getting-started.md) · [All skills](docs/skills.md) · [Example](examples/clinic-booking/README.md) · [Changelog](CHANGELOG.md)
 
@@ -62,6 +62,7 @@ Say what you need. The agent picks the skill, or you name it.
 
 | You say | Skill | You get |
 |---|---|---|
+| "Which folders should we have? Where do DTOs go?" | [`uasa-structure`](docs/skills.md#uasa-structure) | the tree, where each thing goes, and a check that keeps it |
 | "Start a Python API for our warehouse here." | [`uasa-new-project`](docs/skills.md#uasa-new-project) | a project whose first check is green |
 | "Build milestone 1." | [`uasa-build`](docs/skills.md#uasa-build) | tested code from the blueprint, one task at a time |
 | "Users should be able to export to CSV." | [`uasa-feature`](docs/skills.md#uasa-feature) | the feature, built like the ones that exist |
@@ -110,7 +111,7 @@ More: [who may book the same time](examples/clinic-booking/diagrams/same-time.sv
 
 ## What a new project looks like
 
-Ten tested [starters](skills/uasa/starters/README.md): `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`, and for AI `ts-mcp` (tools for assistants, with the rights of each user) and `ts-assistant` (answers from your documents, with quotes, limits and evals). Each new project has
+Fourteen tested [starters](skills/uasa/starters/README.md): `ts-api`, `ts-web`, `ts-fullstack`, `ts-cli`, `py-api`, `java-api`, `rails-api`, `go-api`, and for AI `ts-mcp` (tools for assistants, with the rights of each user) and `ts-assistant` (answers from your documents, with quotes, limits and evals). With the classic enterprise folders (controller, service, repository, entity, DTO, mapper, validator, constant): `java-api-enterprise`, `ts-api-enterprise`, `py-api-enterprise`, and for the web `ts-web-enterprise`. Each new project has
 
 - a small example through all layers, with tests, and one command that checks everything;
 - `docs/ARCHITECTURE.md`: what belongs where and who may import whom, checked by a tool of that language;
@@ -153,7 +154,7 @@ language: en
 
 ```text
 skills/uasa/        the core: principles, workflows, knowledge, templates, starters, tools
-skills/uasa-*/      eighteen short entries into it, one for each kind of task
+skills/uasa-*/      nineteen short entries into it, one for each kind of task
 examples/           a brief, its blueprint, its contracts
 docs/               this documentation
 tests/              tests, compatibility, evaluation with real agents

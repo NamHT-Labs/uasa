@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.6.0
+
+- `uasa-structure` decides folders for backend, web and mobile, with what the official documents say and do not say: [backend](skills/uasa/knowledge/structure-backend.md), [frontend](skills/uasa/knowledge/structure-frontend.md). Twenty skills in total. Its instructions have not been measured with an agent yet.
+- Four starters with the classic enterprise folders: `java-api-enterprise`, `ts-api-enterprise`, `py-api-enterprise`, `ts-web-enterprise`. Their import rules are checked by a tool. Fourteen starters in total.
+
 ## 1.5.3
 
 Security, in the starter `ts-assistant`: the check for links no longer lists the letters a name may have, so that names in every script are found.

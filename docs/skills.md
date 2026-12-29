@@ -1,6 +1,6 @@
 # The skills
 
-One skill holds the method, eighteen are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
+One skill holds the method, nineteen are short entries for one kind of task. All need the skill `uasa` next to them; the installers take care of that.
 
 Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:uasa-review` with the Claude Code plugin, `$uasa` and a choice from the list in Codex.
 
@@ -8,6 +8,7 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 |---|---|---|
 | a brief or an idea | a design and a plan | [uasa](#uasa) |
 | a stack, or not even that | a project that runs | [uasa-new-project](#uasa-new-project) |
+| a question about folders | a structure and where each thing goes | [uasa-structure](#uasa-structure) |
 | one technical question | an answer that holds | [uasa-decide](#uasa-decide) |
 | an approved design | schema and API as files | [uasa-contracts](#uasa-contracts) |
 | an approved design | code | [uasa-build](#uasa-build) |
@@ -36,6 +37,15 @@ Agents choose by themselves. To name one: `/uasa-review` in most agents, `/uasa:
 - Leaves behind: `project-blueprint/`, or one page for small projects.
 - In a hurry: with "just start coding" it writes one page instead of a folder, thinks through the critical rules, records that you waived the approval, and builds.
 - Covers everything the other skills do, if only this one is installed.
+
+## uasa-structure
+
+**Decides the folders**, for backend, web or mobile.
+
+- Say: "Which folders should this have?", "Where do DTOs and validators go?", "Set up the enterprise structure."
+- Leaves behind: the tree, a table of where each kind of thing goes and who may import whom, and how that is checked.
+- An existing project keeps its habit, and a list of folders from your team comes before any recommendation. Moving files is a refactoring and needs your yes.
+- What the official documents say and do not say: [backend](../skills/uasa/knowledge/structure-backend.md), [frontend](../skills/uasa/knowledge/structure-frontend.md).
 
 ## uasa-new-project
 

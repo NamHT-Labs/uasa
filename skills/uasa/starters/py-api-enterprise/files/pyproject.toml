@@ -1,0 +1,85 @@
+[project]
+name = "{{packageName}}"
+version = "0.1.0"
+description = "{{description}}"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.170.1",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.4",
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.21,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "{{nameSnake}}"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "PT", "DTZ"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+# The import rules of docs/ARCHITECTURE.md. That modules use each other only through their package is in tests/.
+[tool.importlinter]
+root_package = "{{nameSnake}}"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers depend one way"
+type = "layers"
+containers = ["{{nameSnake}}.modules.*"]
+layers = ["controllers", "mappers | services", "dto | repositories | validators", "entities", "constants"]
+
+[[tool.importlinter.contracts]]
+name = "Controllers call services, never a repository"
+type = "forbidden"
+source_modules = ["{{nameSnake}}.modules.*.controllers"]
+forbidden_modules = ["{{nameSnake}}.modules.*.repositories"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Services know the repository interface, not its implementation"
+type = "forbidden"
+source_modules = ["{{nameSnake}}.modules.*.services"]
+forbidden_modules = ["{{nameSnake}}.modules.*.repositories.memory"]
+
+[[tool.importlinter.contracts]]
+name = "Business code knows no framework"
+type = "forbidden"
+source_modules = [
+    "{{nameSnake}}.modules.*.entities",
+    "{{nameSnake}}.modules.*.validators",
+    "{{nameSnake}}.modules.*.services",
+    "{{nameSnake}}.modules.*.repositories",
+]
+forbidden_modules = ["fastapi", "starlette", "pydantic", "uvicorn"]
+
+[[tool.importlinter.contracts]]
+name = "Common code does not know the modules"
+type = "forbidden"
+source_modules = ["{{nameSnake}}.common", "{{nameSnake}}.config"]
+forbidden_modules = ["{{nameSnake}}.modules"]

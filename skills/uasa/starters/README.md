@@ -4,6 +4,8 @@ A starter is a tested project skeleton for one type of software and one language
 
 | Starter | Type, language | Pattern | Borders are checked by |
 |---|---|---|---|
+| `java-api-enterprise`, `ts-api-enterprise`, `py-api-enterprise` | the same kinds of API with classic folders: controller, service, repository, entity, DTO, mapper, validator, constant | feature modules, layer folders | ArchUnit, ESLint, import-linter |
+| `ts-web-enterprise` | web, TypeScript (Next.js) with components, hooks, services, DTOs, mappers, validators, types | feature folders, layer folders | ESLint |
 | `ts-api` | API, TypeScript (Fastify, Zod) | feature modules, ports and adapters | ESLint |
 | `ts-web` | web, TypeScript (Next.js, React) | feature folders, data loaded on the server | ESLint |
 | `ts-fullstack` | API, web and contracts, TypeScript | contract-first monorepo, composed of the two above | ESLint |
