@@ -111,7 +111,8 @@ export function checkSql(sql, dialect) {
 
 /** The migration files of a project; with `since`, only those that are new after that commit. */
 function migrationsOf(folder, since) {
-  const inRepository = gitIn(folder, ['rev-parse', '--git-dir']).status === 0;
+  // A repository that Git cannot read is an error, not a plain folder.
+  const inRepository = gitIn(folder, ['rev-parse', '--git-dir'], { must: true }).status === 0;
   let files;
   if (since) {
     if (!inRepository || since.startsWith('-')) throw new Error('--since needs a Git repository and the name of a branch, tag or commit');

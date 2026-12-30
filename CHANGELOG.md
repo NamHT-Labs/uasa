@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.9.1
+
+Measured: which skill is picked, and two questions with commands allowed ([results](tests/evaluation/RESULTS.md#e-which-skill-is-picked)).
+
+- A question about dangerous migrations loaded no skill. `uasa-review` covers it and runs `migration-check`; its description begins with the words people use.
+- Where `git` itself does not run, `migration-check`, `change-risk` and `hotspots` say so, instead of treating the repository as a plain folder.
+- 26 cases in `evals/routing`, to run after every change of a description.
+
 ## 1.9.0
 
 Faults found by four agents that reviewed and researched the package, each one reproduced by a test first.

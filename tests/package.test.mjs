@@ -151,13 +151,21 @@ test('profiles and the templates with settings are valid', () => {
 });
 
 test('every case for the evals is complete, and Git keeps its material', () => {
-  const cases = readdirSync(join(repository, 'evals'), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'results').map(({ name }) => `evals/${name}`);
-  assert.equal(cases.length, 8);
+  // A folder with a prompt is a case; a folder without one is a group of cases.
+  const casesIn = (dir) => readdirSync(join(repository, dir), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'results')
+    .flatMap(({ name }) => (existsSync(join(repository, dir, name, 'prompt.md')) ? [`${dir}/${name}`] : casesIn(`${dir}/${name}`)));
+  const cases = casesIn('evals');
+  assert.equal(cases.filter((path) => path.startsWith('evals/routing/')).length, 26);
+  assert.equal(cases.length, 36);
   for (const path of cases) {
     assert.ok(readdirSync(join(repository, path, 'graders')).length > 0, path);
     assert.doesNotMatch(readTop(`${path}/prompt.md`), /uasa/i, `${path} gives the skill away`);
     if (existsSync(join(repository, path, 'case.yaml'))) assert.ok(existsSync(join(repository, path, parse(readTop(`${path}/case.yaml`)).context.scaffold_script)), path);
   }
+  // Each skill that is an entry is the answer to at least one request.
+  const picked = cases.filter((path) => existsSync(join(repository, path, 'graders/picked.md'))).map((path) => readTop(`${path}/graders/picked.md`).match(/\)\?(uasa[\w-]*)"/)?.[1]);
+  assert.deepEqual(narrow.filter((name) => !picked.includes(name)), []);
   if (!existsSync(join(repository, '.git'))) return;
   const ignored = execFileSync('git', ['ls-files', '-o', '-i', '--exclude-standard', 'evals'], { cwd: repository, encoding: 'utf8' });
   assert.deepEqual(ignored.split('\n').filter((path) => path && !path.startsWith('evals/results/')), []);

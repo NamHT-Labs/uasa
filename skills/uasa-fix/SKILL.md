@@ -3,7 +3,7 @@ name: uasa-fix
 description: Use when something in existing software behaves wrongly and has to be corrected - a bug report or ticket, "this total is wrong", "fix this error", a test that fails, something that worked before the last release, wrong data on a screen. Not for an outage that users feel right now, and not for a new wish.
 license: MIT
 metadata:
-  version: "1.9.0"
+  version: "1.9.1"
   requires: uasa
 ---
 

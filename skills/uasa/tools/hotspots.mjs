@@ -27,6 +27,7 @@ export function complexity(text) {
 export function hotspots(folder, { since = '12 months ago', limit = 12 } = {}) {
   // Without quotePath=false, Git writes names such as "đơn-hàng.ts" in codes, and they would be lost.
   const git = (...args) => gitIn(folder, ['-c', 'core.quotePath=false', ...args]);
+  gitIn(folder, ['rev-parse', '--git-dir'], { must: true });
   const top = git('rev-parse', '--show-toplevel');
   if (top.status !== 0) throw new Error('This is no Git repository, so there is no history to read');
   const root = top.stdout.trim();

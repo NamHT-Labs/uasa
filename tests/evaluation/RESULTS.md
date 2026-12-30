@@ -70,6 +70,29 @@ What this says:
 
 The first eight runs of the two cases with files were worthless: the material was not where the agent could see it, on either side. All scored low, and the skills were not to blame. Read the answers before you believe a score.
 
+## E: which skill is picked
+
+30 December 2026, UASA 1.9.0, `claude plugin eval`, model `claude-sonnet-5-6`, cases in [evals/routing](../../evals/routing). One short request each, in a small project, with only UASA installed. A case passes if the right skill is loaded and its closest neighbour is not.
+
+- 25 requests, one run each: all passed. A question that has nothing to do with the skills loaded none.
+- A request about dangerous migrations, added after it was seen to load **no** skill at all: no description mentioned migrations. `uasa-review` now does.
+- With two runs each, the two review requests loaded no skill once in two: the agent did the work itself. After the description began with the words people use, 8 of 8.
+- When a skill was loaded, it was never the wrong one.
+
+Not measured: the same with other plugins installed, which compete for the same requests; more than one run for most cases.
+
+## F: the same questions when agents may run commands
+
+Cases `tools-delivery` (six faults spread over 56 files of pipelines, container files and manifests) and `tools-migrations` (four dangerous migrations among 36). Both sides may run `node` and `git` in the sandbox. Two runs for each side.
+
+| Case | With UASA | Without | Cost with / without |
+|---|---|---|---|
+| `tools-delivery` | 1.00 | 1.00 | $0.23 / $0.19 |
+| `tools-migrations` | 1.00 | 1.00 | $0.14 / $0.12 |
+
+- **No difference**, and UASA cost 10 to 25 % more. The model read all the files and found every planted fault by itself. The material was too small and too plain for a tool to matter.
+- One run was kept to see what happened: `git` does not run inside this sandbox on macOS, so the tools could not compare with a branch. `migration-check` then read the whole folder **and did not say why**. It and two other tools now report the failure.
+
 ## What we changed because of it
 
 | Seen | Change |

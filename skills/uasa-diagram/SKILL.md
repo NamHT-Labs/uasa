@@ -3,7 +3,7 @@ name: uasa-diagram
 description: Use when something should be shown as a picture - architecture, workflow, data flow, sequence, states, database tables, plan or timeline - from a description, code, a blueprint or a Mermaid text, for a README, documentation or a presentation, or when an existing diagram is unreadable.
 license: MIT
 metadata:
-  version: "1.9.0"
+  version: "1.9.1"
   requires: uasa
 ---
 

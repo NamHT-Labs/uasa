@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tools-delivery
+context:
+  scaffold_script: put-files.sh # needs --scaffold

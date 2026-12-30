@@ -143,6 +143,7 @@ export function changeRisk(folder, { base } = {}) {
     if (!ok) throw new Error(`Git could not show the difference${error ? `: ${asData(error)}` : ', it may be too large'}`);
     return out;
   };
+  gitIn(folder, ['rev-parse', '--git-dir'], { must: true });
   const top = git('rev-parse', '--show-toplevel');
   if (!top.ok) throw new Error('This is no Git repository, so there is nothing to compare with');
   const root = top.out.trim();

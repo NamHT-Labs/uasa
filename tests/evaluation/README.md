@@ -31,10 +31,12 @@ One run costs roughly one to four US dollars and takes several minutes.
 
 ## Single questions
 
-[evals](../../evals) has small cases with graders for `claude plugin eval`, which runs each with and without the plugin and shows the difference. Needs Claude Code 2.1.269 or later. **Every run costs money or counts against your plan**: all cases, twice on each side, cost about $4.40.
+[evals](../../evals) has small cases with graders for `claude plugin eval`, which runs each with and without the plugin and shows the difference. Needs Claude Code 2.1.269 or later. **Every run costs money or counts against your plan**: the single questions, twice on each side, cost about $6, and the selection cases in `routing/`, once each, about $2.
 
 ```sh
 claude plugin eval . --scaffold --ablation with-without --runs 2 --max-cost-usd 6 --no-publish
+# which skill is picked; after every change of a description
+claude plugin eval . --case 'route-*' --scaffold --ablation none --runs 1 --max-cost-usd 3 --no-publish
 ```
 
 `--scaffold` runs `put-files.sh` of a case, which copies its material into the empty folder of the run. The agents may only read. A new case needs a trap that an agent without the skill falls into; if both sides get full points, it measures nothing.

@@ -1,7 +1,7 @@
 // Faults of the tools that a review of 30 December 2026 found: each gave a wrong result in an ordinary project.
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -231,4 +231,21 @@ test('names dependencies that nothing watches, and a missing lock file', () => {
   const manifest = { 'package.json': '{"dependencies": {"a": "1"}}' };
   assert.match(found(manifest), /look package\.json nothing watches[\s\S]*look package\.json no lock file/);
   assert.equal(found({ '.github/dependabot.yml': 'version: 2\n', 'package-lock.json': '{}', 'packages/x/package.json': '{"devDependencies": {"b": "1"}}', 'lib/package.json': '{"dependencies": {}}' }), '');
+});
+
+test('where git itself does not run, the tools say so instead of treating a repository as none', () => {
+  git('init', '-q', '-b', 'main');
+  commit({ 'db/migrations/1.sql': 'DROP TABLE a;' });
+  const bin = join(project, '..', `${project.split('/').pop()}-bin`);
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'git'), '#!/bin/sh\necho "git: error: could not create cache file" >&2\nexit 72\n', { mode: 0o755 });
+  try {
+    for (const tool of ['migration-check', 'change-risk', 'hotspots']) {
+      const run = spawnSync(process.execPath, [join(import.meta.dirname, '..', 'skills/uasa/tools', `${tool}.mjs`), project], { encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+      assert.notEqual(run.status, 0, tool);
+      assert.match(run.stderr, /Git could not read this repository[\s\S]*cache file/, `${tool}: ${run.stdout}${run.stderr}`);
+    }
+  } finally {
+    rmSync(bin, { recursive: true, force: true });
+  }
 });
