@@ -146,7 +146,7 @@ language: en
 | [Skills](docs/skills.md) | what each skill does, when it is right, what it leaves behind |
 | [The method](docs/workflow.md) | phases, gates, roles, labels |
 | [Configuration](docs/configuration.md) | `uasa.yaml`, `status.yaml`, `traceability.yaml`, own profiles |
-| [Tools](docs/tools.md) | checker, scaffolder, diagrams, hotspots, change risk, delivery check, error budgets and radar on the command line and in CI |
+| [Tools](docs/tools.md) | checker, scaffolder, diagrams, hotspots, change risk, delivery check, migration check, error budgets and radar on the command line and in CI |
 | [Questions and problems](docs/faq.md) | when something does not work as expected |
 | [Design](docs/DESIGN.md) | why UASA is built this way |
 | [Radar](docs/radar.md) | what is proposed for UASA next, and what was turned down |

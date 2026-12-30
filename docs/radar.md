@@ -12,12 +12,17 @@ The tool also proposed limits and traces for "the agent in your product". That w
 | 2 | **Cases for the skills that were never measured** | most of them: tools have tests, instructions do not (UASA 1.8) | days | one case for each, beginning with `uasa-feature` and `uasa-refactor`, which are used most and need rights to write and run | a skill that does not beat "no skill" is changed or removed | open, costs money |
 | 3 | **Run the evals of `ts-assistant` with real models** | the starter promises that its evals tell models apart; that was only shown with a fake one | hours | an API key, `npm run eval -- --runs 3` with two models | the results are in its documentation | open, needs a key and costs a little |
 | 4 | **`--code` for schemas that are not SQL files** | Rails and Alembic projects only get a note that nothing was compared | hours | read a dump of the schema given with an option | the Rails starter with a planted column is found | open |
-| 6 | **`migration-check`**: statements that lock or lose data in a migration | the method is in the knowledge, nothing checks it (research of 30 December 2026) | hours | PostgreSQL first: index without CONCURRENTLY, constraint without NOT VALID, type change, no lock_timeout | a planted locking statement is found | open |
-| 7 | **Supply chain in `delivery-check` and the starters** | no starter has update proposals, a dependency audit or a secret scan | hours | a check for lock file, update bot and audit step; add them to the starters | a project without them is named | open |
 | 8 | **Measure which skill gets picked** | 24 descriptions, some close to each other; never measured | hours, costs money | should and should-not sentences for each close pair | the right skill in most of the runs | open, needs a yes |
 | 9 | **Evals that let agents run commands** | all cases so far were read-only, and most showed no difference | days, costs money | `--allow-tools` in a sandbox, cases from real faults | a case where the tools of a skill decide the result | open, needs a yes |
 | 10 | **Shorten or remove** the textbook pages (patterns, principles, styles) and merge close skills | studies of 2026 found compact skills help more than long ones | hours | measure with and without one page | nothing gets worse and less is loaded | open, the owner decides |
 | 5 | **More starters:** .NET, Laravel, Flutter | asked for by nobody yet; the guide names them as missing | weeks each | wait for the first real project | - | open, on demand |
+
+## Done in 1.9.0
+
+| Proposal | What came out |
+|---|---|
+| Check migrations | `migration-check.mjs` |
+| Watch the supply chain | checks in `delivery-check`, Dependabot in the starters; no secret scanner of our own |
 
 ## Done in 1.5.0
 

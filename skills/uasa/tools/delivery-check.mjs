@@ -15,6 +15,11 @@ const KIND = /^kind:\s*(Deployment|StatefulSet|DaemonSet|Job|CronJob|Pod)\s*(#.*
 const CONTAINER = /(^|\/)((Dockerfile|Containerfile)(\.[\w-]+)?|[\w-]+\.Dockerfile)$/i;
 const ENV_FILE = /^\.env(\.(?!example$|sample$|template$|dist$)[\w-]+)?$/;
 const MAX_BYTES = 1_000_000;
+const DEPENDS = /(^|\/)(package\.json|requirements[\w.-]*\.txt|pyproject\.toml|go\.mod|Gemfile|pom\.xml|build\.gradle(\.kts)?|Cargo\.toml|composer\.json)$/;
+const UPDATE_BOT = /^(\.github\/dependabot\.ya?ml|(\.github\/)?renovate\.json5?|\.renovaterc(\.json)?)$/;
+/** A step that looks for dependencies with known faults. */
+const AUDIT = /\b(audit|dependency-review|trivy|grype|osv-scanner|snyk|dependency-?check|govulncheck|pip-audit|bundler-audit)\b/i;
+const LOCKS = ['package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb'];
 const MAX_LINE = 2000;
 
 /** Does an expression bring in text that somebody outside controls? Names that the repository owns are fine. */
@@ -86,26 +91,50 @@ function workflow(text, note, isAction = false) {
   }
 }
 
+/** The words of a command as a shell splits them; what stands in quotes belongs to one word. */
+function shellWords(text) {
+  const words = [];
+  let word = null;
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    const sign = text[i];
+    if (!quote && /\s/.test(sign)) {
+      if (word !== null) words.push(word);
+      word = null;
+      continue;
+    }
+    word = (word ?? '') + sign;
+    if (sign === '\\' && quote !== "'") word += text[++i] ?? '';
+    else if (sign === quote) quote = null;
+    else if (!quote && (sign === '"' || sign === "'")) quote = sign;
+  }
+  return word === null ? words : [...words, word];
+}
+
 function container(text, note) {
   const instructions = [];
-  let until = null; // the word that ends the text of a "<<WORD"
+  const waiting = []; // the words that end the heredocs which are open, in their order
   const lines = linesOf(text);
   const lastAt = new Map(lines.map((line, i) => [line.trim(), i]));
   lines.forEach((line, i) => {
-    const last = instructions.at(-1);
     const code = line.trim();
-    if (until) {
-      if (code === until) until = null;
+    if (waiting.length > 0) {
+      if (code === waiting[0]) waiting.shift();
       return;
     }
     if (code.startsWith('#')) return;
+    const last = instructions.at(-1);
     if (last?.open) Object.assign(last, { text: `${last.text} ${code.replace(/\\$/, '')}`, open: code.endsWith('\\') });
     else if (code) instructions.push({ line: i + 1, text: code.replace(/\\$/, ''), open: code.endsWith('\\') });
-    if (!code || !/^(RUN|COPY|ADD)\b/i.test(instructions.at(-1)?.text ?? '')) return;
-    // A heredoc, not a text in quotes, a "<<<" or a shift; and only if its end is really there.
-    const plain = code.replace(/(?<!<<-?)(["'])(?:(?!\1).)*\1/g, '');
-    const word = plain.match(/(?<![<\w$(])<<-?(["']?)([A-Za-z_]\w*)\1(?=\s|$)/)?.[2];
-    if (word && lastAt.get(word) > i) until = word;
+    else return;
+    const current = instructions.at(-1);
+    if (current.open) return;
+    const [, name, rest] = current.text.match(/^(\S+)\s*(.*)$/s);
+    if (!/^(RUN|COPY|ADD)$/i.test(name) || rest.startsWith('[')) return;
+    for (const word of shellWords(rest)) {
+      const end = word.match(/^\d*<<-?([^<]+)$/)?.[1].replace(/["'\\]/g, '');
+      if (end && lastAt.get(end) > i) waiting.push(end);
+    }
   });
   const stages = new Map(); // name of a stage → its user
   let stage = null;
@@ -210,6 +239,20 @@ export function checkDelivery(folder) {
     if (/(^|\/)modules\//.test(dir)) continue; // a module takes the lock of whoever uses it
     const needs = main.some((file) => /required_providers/.test(readSmall(folder, file) ?? ''));
     if (needs && !all.has(posix.join(dir, '.terraform.lock.hcl'))) findings.push({ level: 'look', file: main[0], line: 0, why: 'no ".terraform.lock.hcl" next to it: each run may take other versions of the providers' });
+  }
+  const manifests = files.filter((file) => DEPENDS.test(file) && !IGNORED.test(file));
+  if (manifests.length > 0) {
+    const workflows = files.filter((file) => WORKFLOW.test(file));
+    if (!files.some((file) => UPDATE_BOT.test(file)) && !workflows.some((file) => AUDIT.test(readSmall(folder, file) ?? ''))) {
+      findings.push({ level: 'look', file: manifests[0], line: 0, why: 'nothing watches the dependencies: no bot that proposes updates, no step that looks for known faults' });
+    }
+    for (const file of manifests.filter((name) => basename(name) === 'package.json')) {
+      if (!/"(dev)?[dD]ependencies"\s*:\s*\{\s*"/.test(readSmall(folder, file) ?? '')) continue;
+      // In a workspace, one lock file at a level above covers the packages below.
+      const above = [dirname(file)];
+      while (above.at(-1) !== '.') above.push(dirname(above.at(-1)));
+      if (!above.some((dir) => LOCKS.some((lock) => all.has(posix.join(dir, lock))))) findings.push({ level: 'look', file, line: 0, why: 'no lock file: two installations can get two different programs' });
+    }
   }
   findings.sort((a, b) => a.level.localeCompare(b.level) || a.file.localeCompare(b.file) || a.line - b.line);
   return { files: seen, findings };

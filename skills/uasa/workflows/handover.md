@@ -16,7 +16,7 @@ Read the task and the whole difference. Two purposes in one change, such as a fe
 node <UASA home>/tools/change-risk.mjs <project folder>
 ```
 
-It ranks files by signs: rights, stored data, money, removed checks, weaker tests, things switched off. Without Node.js, look for these signs yourself. Open **every** place it names and decide: real, or fine and why. Then add what no tool can see:
+It ranks files by signs: rights, stored data, money, removed checks, weaker tests, things switched off. With a migration in the change, also run `tools/migration-check.mjs --since <main branch>`. Without Node.js, look for these signs yourself. Open **every** place it names and decide: real, or fine and why. Then add what no tool can see:
 
 - a rule that now behaves differently, for whom, and whether anybody asked for it
 - data that already exists and does not fit the new code

@@ -5,13 +5,14 @@ Skills are instructions and programs from somebody else that run with your right
 ## What it consists of
 
 - **Instructions** in Markdown and YAML. They tell an agent how to work. None asks it to hide anything from you, to send anything anywhere, or to change its own permissions.
-- **Eight programs** for Node.js in `skills/uasa/tools/`, readable, without packages. An agent or you start them; nothing starts by itself.
+- **Nine programs** for Node.js in `skills/uasa/tools/`, readable, without packages. An agent or you start them; nothing starts by itself.
 
 | Program | Reads | Writes | Starts |
 |---|---|---|---|
 | `check-blueprint.mjs` | the blueprint, with `--code` also the code | nothing | `git ls-files` |
 | `scaffold.mjs` | the starters | new files in the folder you name, never over existing ones | `git init`; for Rails `rails new`; with `verify` the commands of the starter |
 | `delivery-check.mjs` | workflows, container files, manifests and Terraform of the project; never prints their content | nothing | `git ls-files` |
+| `migration-check.mjs` | SQL migrations of the project | nothing | `git ls-files`, `git diff`, `git rev-parse` |
 | `slo.mjs` | the numbers you give it | nothing | nothing |
 | `diagram.mjs` | one description | the pictures you name | nothing |
 | `hotspots.mjs`, `radar.mjs`, `change-risk.mjs` | files and history of the project | nothing; `radar.mjs` one new report with `--write` | `git log`, `git ls-files`, `git diff`, `git merge-base`, `git rev-parse` |

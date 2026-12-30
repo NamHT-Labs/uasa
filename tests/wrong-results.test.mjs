@@ -212,3 +212,23 @@ test('a test file that is moved out of the tests is gone', () => {
   const gone = ['test/one.test.ts', 'test/two.test.ts'].filter((path) => /a whole file of tests is gone/.test(found[path]));
   assert.equal(gone.length, 1, 'one arrival excuses one deletion, and only among tests');
 });
+
+test('a heredoc is read as BuildKit reads it: quotes, escapes, continued lines, any end word', () => {
+  git('init', '-q');
+  const root = (body) => /runs as root/.test(found({ Dockerfile: `FROM node:24\n${body}\n`, '.dockerignore': '' }));
+  // Not a heredoc: what follows are real instructions.
+  assert.ok(root('USER node\nRUN echo "say \\" <<EOF here"\nUSER root\nEOF'), 'an escaped quote');
+  assert.ok(root('USER node\nRUN echo "x \\\n<<EOF"\nUSER root\nEOF'), 'a text over two lines');
+  assert.ok(root('USER node\nRUN ["echo", "<<EOF"]\nUSER root\nEOF'), 'the form without a shell');
+  // A heredoc: a USER inside it is only text.
+  assert.ok(root('COPY <<END-OF /x\nUSER app\nEND-OF'), 'a word with a hyphen');
+  assert.ok(root('RUN 3<<-"my.end" cat\nUSER app\nmy.end'), 'with a number and quotes');
+  assert.ok(root('RUN <<A <<B\nUSER a\nA\nUSER b\nB'), 'two of them');
+});
+
+test('names dependencies that nothing watches, and a missing lock file', () => {
+  git('init', '-q');
+  const manifest = { 'package.json': '{"dependencies": {"a": "1"}}' };
+  assert.match(found(manifest), /look package\.json nothing watches[\s\S]*look package\.json no lock file/);
+  assert.equal(found({ '.github/dependabot.yml': 'version: 2\n', 'package-lock.json': '{}', 'packages/x/package.json': '{"devDependencies": {"b": "1"}}', 'lib/package.json': '{"dependencies": {}}' }), '');
+});

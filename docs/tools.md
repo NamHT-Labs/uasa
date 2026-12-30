@@ -1,6 +1,6 @@
 # Tools
 
-Eight programs for Node.js 22 or later. They need no packages and no network. What each reads and writes: [SECURITY.md](../SECURITY.md). The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
+Nine programs for Node.js 22 or later. They need no packages and no network. What each reads and writes: [SECURITY.md](../SECURITY.md). The agent runs them for you; this page is for the command line and CI. `<uasa>` is the folder of the skill, for example `~/.agents/skills/uasa` or `skills/uasa` in this repository.
 
 ## check-blueprint.mjs
 
@@ -100,7 +100,15 @@ Signs are: rights, stored data, money and pipelines by the name of the file; rem
 node <uasa>/tools/delivery-check.mjs [project folder] [--json]
 ```
 
-What can be counted about the way to production: rights and unfixed actions in GitHub workflows, outside text in scripts; base images, root users and secrets in container files; readiness, resources and image versions in Kubernetes manifests; Terraform state and `.env` files that would be committed. `fix` is what official guides say never to do, `look` is for a person to decide; exit code 1 if there is a `fix`. It reads lines, not meaning, and sees nothing of cloud permissions or branch rules.
+What can be counted about the way to production: rights and unfixed actions in GitHub workflows, outside text in scripts; base images, root users and secrets in container files; readiness, resources and image versions in Kubernetes manifests; dependencies that nothing watches; Terraform state and `.env` files that would be committed. `fix` is what official guides say never to do, `look` is for a person to decide; exit code 1 if there is a `fix`. It reads lines, not meaning, and sees nothing of cloud permissions or branch rules.
+
+## migration-check.mjs
+
+```sh
+node <uasa>/tools/migration-check.mjs [project folder] [--since main] [--dialect postgres|mysql] [--json]
+```
+
+Statements in `.sql` migrations that lock a busy table, lose data, or break the version that still runs: indexes built under a lock, constraints checked at once, new types, dropped and renamed columns, updates of every row, and no lock timeout. Tables made in the same file are left alone. It reads statements, not your data: on a small table a warning may not matter. `--since` reads only the new files, which is what a review needs. Migrations written in Ruby, Python or TypeScript are not read.
 
 ## slo.mjs
 

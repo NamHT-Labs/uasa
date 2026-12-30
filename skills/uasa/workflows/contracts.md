@@ -39,6 +39,12 @@ What is missing goes back into the blueprint, labelled like everything else, and
 
 ## 4. Prove it
 
+For changes to a schema that already holds data, first what locks, loses or breaks (PostgreSQL and MySQL, see [data.md](../knowledge/data.md)):
+
+```sh
+node <UASA home>/tools/migration-check.mjs <project> --since main
+```
+
 **The schema**, on an empty throwaway database of the same product and version as in production, never on one with data:
 
 ```sh

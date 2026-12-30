@@ -214,6 +214,9 @@ node skills/uasa/tools/change-risk.mjs <thư mục project>
 # Kiểm tra pipeline, Dockerfile, Kubernetes, Terraform
 node skills/uasa/tools/delivery-check.mjs <thư mục project>
 
+# Migration nào làm khoá bảng, mất dữ liệu hoặc làm hỏng bản đang chạy
+node skills/uasa/tools/migration-check.mjs <thư mục project> --since main
+
 # 99,9 % cho phép hỏng bao lâu, cảnh báo ở ngưỡng nào
 node skills/uasa/tools/slo.mjs 99.9 --per-hour 500
 

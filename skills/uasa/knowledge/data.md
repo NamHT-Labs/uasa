@@ -42,7 +42,7 @@ Each piece of data has **one** owner. Everything else is a copy that knows how i
 
 ## Changing a live schema
 
-Expand, move, contract (above). And know what locks:
+Expand, move, contract (above). `tools/migration-check.mjs` names the statements below in the files of a project. And know what locks:
 
 - **PostgreSQL** ([ALTER TABLE](https://www.postgresql.org/docs/current/sql-altertable.html)): many changes lock the whole table. Add a constraint as `NOT VALID` and validate it later; build indexes `CONCURRENTLY` and check that the build did not leave an invalid one; set a `lock_timeout`, so that a waiting change does not block everybody behind it.
 - **MySQL** ([online DDL](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html)): some changes, such as a new column type, copy the table and block writes. Ask for the cheap way explicitly (`ALGORITHM=INSTANT` or `INPLACE`), so that it fails instead of copying.

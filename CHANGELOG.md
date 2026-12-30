@@ -9,6 +9,8 @@ Faults found by four agents that reviewed and researched the package, each one r
 - Tools that gave wrong results: `check-blueprint --code` took a folder `features/` for tests; `change-risk` skipped `build/` and `vendor/` entirely, missed several kinds of queries, keys and commands, and blamed a branch for others' work in a shallow clone; `delivery-check` had false alarms and misses in workflows, container files and manifests; `slo` could let a ticket fire while the objective was met; a split Git index made a committed `.env` invisible.
 - Skills that contradicted each other: `autonomous` could never reach code, commands did not work from the folder of the project, and several descriptions claimed the same request.
 - The hook at the start of a session is one command string, which Codex needs.
+- New tool `migration-check.mjs`: statements in SQL migrations that lock, lose data or break the running version.
+- `delivery-check` names dependencies that nothing watches and missing lock files; the starters (except Rails, which brings its own) propose updates with Dependabot.
 - New knowledge: personal data (GDPR, Vietnam), checking security against ASVS and the OWASP Top 10, changing a live schema, retiring an API, load and accessibility.
 
 ## 1.8.0
