@@ -33,12 +33,15 @@ const touch = (path, seconds) => {
   utimesSync(join(dir, path), time, time);
 };
 
+// "npm run coverage" gives the project, so that it can measure the hooks where they run.
+const given = process.env.UASA_HOOKS_PROJECT;
 before(() => {
+  if (given) return void (dir = given);
   parent = mkdtempSync(join(tmpdir(), "uasa hooks'-")); // a space and a quote, as in real folder names
   dir = join(parent, 'shop');
   generate({ starterId: 'ts-api', dir, name: 'shop', date: '2026-01-02' });
 });
-after(() => rmSync(parent, { recursive: true, force: true }));
+after(() => parent && rmSync(parent, { recursive: true, force: true }));
 beforeEach(() => {
   rmSync(join(dir, '.claude/.state'), { recursive: true, force: true });
   setConfig({ ready: null, onEdit: 'test ! -f BROKEN && test -f {file}', onStop: 'echo why; test ! -f BROKEN' });
@@ -120,10 +123,57 @@ test('stop: silent without changes, blocks on red, lets go after three failures,
   assert.equal(stop(), null, 'an untracked file that disappeared was never part of the project');
 });
 
+test('stop: a red check that is repaired is remembered as green', () => {
+  const stop = () => hook('check-before-stop.mjs', {});
+  hook('check-before-stop.mjs', {}, '--baseline');
+  write('BROKEN');
+  touch('src/app.ts', 5);
+  assert.equal(stop().decision, 'block');
+  rmSync(join(dir, 'BROKEN'));
+  touch('src/app.ts', 10);
+  assert.equal(stop(), null);
+  touch('src/app.ts', -5); // as before the green run
+  write('BROKEN');
+  assert.equal(stop(), null);
+});
+
+test('refuses a secret in each edit of a series', () => {
+  const answer = hook('protect-files.mjs', { tool_input: { file_path: join(dir, 'src/a.ts'), edits: [{ new_string: 'ok' }, { new_string: `k = 'AKIA${'A'.repeat(16)}'` }] } });
+  assert.match(answer.hookSpecificOutput.permissionDecisionReason, /AWS access key/);
+  assert.equal(hook('protect-files.mjs', {}), null);
+});
+
+test('stop: a deleted file counts as a change, and without Git or a shell nothing is held up', () => {
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: dir });
+  const stop = () => hook('check-before-stop.mjs', {});
+  write('src/gone.ts');
+  git('add', '-A');
+  git('commit', '-qm', 'gone');
+  hook('check-before-stop.mjs', {}, '--baseline');
+  hook('check-before-stop.mjs', {}, '--baseline'); // a second session keeps the first mark
+  write('BROKEN');
+  rmSync(join(dir, 'src/gone.ts'));
+  assert.equal(stop().decision, 'block');
+  rmSync(join(dir, '.claude/.state'), { recursive: true, force: true });
+  assert.equal(stop().decision, 'block', 'without a mark every source file is new');
+
+  // No "git" and no "sh" on the path: the hooks stay out of the way.
+  const bare = (name) => spawnSync(process.execPath, [join(dir, '.claude/hooks', name)], { input: JSON.stringify({ tool_input: { file_path: join(dir, 'src/a.ts') } }), encoding: 'utf8', env: { PATH: '' } });
+  rmSync(join(dir, '.claude/.state'), { recursive: true, force: true });
+  const mark = spawnSync(process.execPath, [join(dir, '.claude/hooks/check-before-stop.mjs'), '--baseline'], { encoding: 'utf8', env: { PATH: '' } });
+  assert.equal(mark.status, 0, mark.stderr); // a mark is also made where Git is missing
+  for (const name of ['check-before-stop.mjs', 'check-edit.mjs']) assert.deepEqual([bare(name).status, bare(name).stdout], [0, ''], name);
+  git('checkout', '-q', '--', 'src/gone.ts');
+  git('rm', '-qr', '--cached', '.');
+  git('commit', '-qm', 'reset');
+  git('add', '-A');
+  git('commit', '-qm', 'again');
+});
+
 test('the plugin hook speaks only in a folder without code, and needs no Node.js', () => {
   const script = join(dirname(fileURLToPath(import.meta.url)), '../hooks/session-start.sh');
   const start = (cwd) => execFileSync('/bin/sh', [script], { cwd, encoding: 'utf8', env: { PATH: '' } });
-  const empty = join(parent, 'empty');
+  const empty = join(mkdtempSync(join(tmpdir(), 'uasa-empty-')), 'empty');
   mkdirSync(join(empty, '.git'), { recursive: true });
   assert.match(start(empty), /uasa:uasa/);
   writeFileSync(join(empty, 'brief for you.pdf'), '');

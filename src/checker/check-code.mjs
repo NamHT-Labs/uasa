@@ -11,10 +11,13 @@ import { cells } from './markdown.mjs';
 
 const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|__pycache__)\//;
 const CODE = new Set('.c .cc .cpp .cs .dart .ex .exs .feature .go .java .js .jsx .kt .kts .mjs .cjs .php .py .rb .rs .scala .sql .swift .ts .tsx .vue .svelte'.split(' '));
-const IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features\/(step_definitions|support))\/|\.feature$|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+const IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|\.maestro|integration_test|androidTest|\w+Tests|features\/(step_definitions|support))\/|\.feature$|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+const IS_FLOW = /(^|\/)\.maestro\/.+\.ya?ml$/; // a Maestro journey is a test written in YAML
 const IS_CONTRACT = /^(openapi|swagger)([._-].*)?\.(ya?ml|json)$|[._-](openapi|swagger)\.(ya?ml|json)$/i;
 const TEST_FOLDER = /^(__tests__|__mocks__|tests?|specs?|fixtures)$/;
 const MAX_BYTES = 1_000_000;
+
+const isSource = (path) => CODE.has(extname(path).toLowerCase()) || IS_FLOW.test(path);
 
 /** Code and contracts. Asks Git, so that ignored files do not count; walks the folder where there is no repository. */
 function projectFiles(project, blueprint) {
@@ -28,7 +31,7 @@ function projectFiles(project, blueprint) {
   const all = git.status === 0 ? git.stdout.split('\0').filter(Boolean) : walk('.');
   return all.filter((path) => {
     if (path.startsWith(`${blueprint}/`) || IGNORED.test(path)) return false;
-    if (!CODE.has(extname(path).toLowerCase()) && !IS_CONTRACT.test(basename(path))) return false;
+    if (!isSource(path) && !IS_CONTRACT.test(basename(path))) return false;
     const stat = statSync(join(project, path), { throwIfNoEntry: false });
     return stat?.isFile() && stat.size <= MAX_BYTES;
   });
@@ -54,14 +57,23 @@ export function checkCode(project) {
   const errors = [];
   const warnings = [];
   const notes = [];
-  const settings = existsSync(join(project, 'uasa.yaml')) ? parse(readFileSync(join(project, 'uasa.yaml'), 'utf8')) : {};
+  const load = (path, name) => {
+    try {
+      return parse(readFileSync(path, 'utf8'));
+    } catch (error) {
+      errors.push(`${name} cannot be read: ${error.message.split('\n')[0]}`);
+      return null;
+    }
+  };
+  const settings = existsSync(join(project, 'uasa.yaml')) ? load(join(project, 'uasa.yaml'), 'uasa.yaml') : {};
   const folder = settings?.output ?? 'project-blueprint';
   const read = (name) => (existsSync(join(project, folder, name)) ? readFileSync(join(project, folder, name), 'utf8') : '');
   if (!read('traceability.yaml')) return { errors: [`${folder}/traceability.yaml is missing, so there is nothing to compare`], warnings, notes };
 
-  const trace = parse(read('traceability.yaml'));
+  const trace = load(join(project, folder, 'traceability.yaml'), 'traceability.yaml');
+  if (!Array.isArray(trace?.requirements)) return { errors: errors.length ? errors : ['traceability.yaml has no list of requirements'], warnings, notes };
   const found = projectFiles(project, folder);
-  const files = found.filter((path) => CODE.has(extname(path).toLowerCase()));
+  const files = found.filter(isSource);
   const code = files.map((path) => ({ path, isTest: IS_TEST.test(path), text: readFileSync(join(project, path), 'utf8') }));
   const tests = code.filter((file) => file.isTest);
   notes.push(`${files.length} code files, ${tests.length} of them tests`);

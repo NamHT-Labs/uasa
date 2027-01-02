@@ -3,7 +3,7 @@ name: uasa-build
 description: Use when code has to be written from an approved blueprint - building the next milestone or task from plan.md, continuing work on a project that has project-blueprint/ with a status, or implementing requirements such as FR-01 or tasks such as T-05.
 license: MIT
 metadata:
-  version: "1.9.1"
+  version: "1.10.0"
   requires: uasa
 ---
 
@@ -15,7 +15,7 @@ First read [operating-principles.md](../uasa/core/operating-principles.md), if y
 
 ## Do
 
-1. Read `status.yaml` in the blueprint folder (`project-blueprint/`, or what `output` in `uasa.yaml` says). G3 has to be `approved` or `waived` (with `policy: autonomous` in `uasa.yaml` also `not-required`); if not, show what waits, and stop. No blueprint: a wish is for `uasa-feature`, a fault for `uasa-fix`, a new piece with nothing to follow takes the fast lane in [execution-policies.md](../uasa/core/execution-policies.md).
+1. Read `status.yaml` in the blueprint folder (`project-blueprint/`, or what `output` in `uasa.yaml` says). G3 has to be `approved` or `waived` (with `policy: autonomous` in `uasa.yaml` also `not-required`); if not, show what waits, and stop. A waiver opens only what its note names. No blueprint: a wish is for `uasa-feature`, a fault for `uasa-fix`, a new piece with nothing to follow takes the fast lane in [execution-policies.md](../uasa/core/execution-policies.md).
 2. Take the first task in `plan.md` that is open and whose needs are met, or the one the user names. Say which one, and which tests it makes pass.
 3. Follow [07-implementation.md](../uasa/workflows/07-implementation.md). Before the first task that needs data or an API, follow [contracts.md](../uasa/workflows/contracts.md). Before the first milestone, [scaffolding.md](../uasa/workflows/scaffolding.md).
 4. Name the test identifiers in the tests (`AT-03`), so that they can be found again.

@@ -8,7 +8,7 @@ A *starter* is a tested project skeleton in [starters/](../starters/README.md). 
 
 ## 1. What is decided?
 
-- **There is a blueprint:** take language, type and structure from `architecture.md` and `decisions/`. G3 must be approved or waived. Do not reopen anything.
+- **There is a blueprint:** take language, type and structure from `architecture.md` and `decisions/`. G3 must be open, as in [07-implementation.md](07-implementation.md). Do not reopen anything.
 - **There is none:** find out what it does and for whom, type, language, folder, name, and what is fixed (company stack, hosting, team). Ask only what would change the result, in one round; decide the rest and say so. If the language is open, recommend one from *their* case: look at neighbouring projects first, then at the task.
 
 A new skeleton contains no business decisions, so it needs no blueprint. If the user describes several features, sensitive data or a contradiction, say in one sentence that phases 1 to 6 would pay off first, and let them choose.

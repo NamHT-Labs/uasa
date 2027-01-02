@@ -20,7 +20,7 @@ internal/
 
 | Package | May import | Must not import |
 |---|---|---|
-| `<feature>` | `platform/apperr`, the top package of another feature | `net/http`, `database/*`, its own adapters |
+| `<feature>` | the standard library, `platform/apperr`, the top package of another feature | `net/http`, `database/*`, its own adapters, anything else |
 | `<feature>/<adapter>` | its feature, `platform` | another adapter |
 | a feature | the top package of another | anything below it |
 | `platform`, `config` | the standard library | features |
@@ -32,7 +32,7 @@ internal/
 
 `POST /tasks/{id}/complete` → `httpapi` → `Service.Complete` → `Store.Update` loads the task and calls `Task.Complete`,
 which applies the rule → the store saves in the same step → `httpapi` maps the task to a response.
-A handler returns an error; `httpx.Handle` answers `{"error": {"code", "message"}}`.
+A handler returns an error; `httpx.Handle` answers `{"error": {"code", "message"}}`, and does the same for a panic.
 
 ## Where does it go?
 

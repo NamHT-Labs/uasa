@@ -65,6 +65,41 @@
       "path": "src/shared/probe.ts",
       "content": "export { assistantModule } from '../modules/assistant/index.ts';\n",
       "expect": "Shared code does not know the modules"
+    },
+    {
+      "path": "src/modules/assistant/domain/probe.ts",
+      "content": "import 'fs';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/assistant/domain/probe.ts",
+      "content": "export { readConfig } from '../../../config/config.ts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/assistant/domain/probe.ts",
+      "content": "export { buildApp } from '../../../app.ts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/assistant/application/probe.ts",
+      "content": "export { SearchOnlyModel } from '../index.ts';\n",
+      "expect": "Application code knows ports"
+    },
+    {
+      "path": "src/modules/assistant/http/probe.ts",
+      "content": "export { SearchOnlyModel } from '../index.ts';\n",
+      "expect": "Routes call the application layer"
+    },
+    {
+      "path": "src/modules/assistant/application/probe.ts",
+      "content": "export const load = () => import('../infrastructure/search-only-model.ts');\n",
+      "expect": "the border rules do not see import()"
+    },
+    {
+      "path": "src/jobs/probe.ts",
+      "content": "export { SearchOnlyModel } from '../modules/assistant/infrastructure/search-only-model.ts';\n",
+      "expect": "Use a module only through its index.ts"
     }
   ]
 }

@@ -33,7 +33,7 @@ Coverage shows what no test touches. It does not show what is tested. Do not cha
 
 ## 4. Prove each test
 
-**Break the rule in the code on purpose, see the test fail with an understandable message, restore the code.** A test you never saw red may test nothing. For critical modules, a mutation testing tool does it for all lines, if one exists for the language.
+**Break the rule in the code on purpose, see the test fail with an understandable message, restore the code.** Undo it by hand, never with `git checkout`, which also takes work that was not committed. A test you never saw red may test nothing. For critical modules, a mutation testing tool does it for all lines, if one exists for the language.
 
 Then run everything twice, and in another order if the tool can do that. A test that is sometimes red is a fault: find the cause, never repeat until green.
 

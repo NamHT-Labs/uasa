@@ -4,7 +4,7 @@ description: Use when software is to be designed or planned from a brief, PDF, D
 license: MIT
 compatibility: Works with any agent that supports Agent Skills. Needs no runtime. With Node.js 22 or later it can also check blueprints and create project skeletons.
 metadata:
-  version: "1.9.1"
+  version: "1.10.0"
 ---
 
 # Universal AI Software Architect
@@ -32,7 +32,7 @@ Paths here are relative to the folder of this file, called **UASA home**. Read f
 |---|---|
 | A design, blueprint or plan for something new | phases 1 to 6, then stop at the gate |
 | A new project or skeleton, a stack, a folder structure | [workflows/scaffolding.md](workflows/scaffolding.md) |
-| Code, and an approved blueprint exists | phase 7, then 8 |
+| Code, and a blueprint exists | phase 7, then 8, once G3 is open |
 | Code, and there is no blueprint | the fast lane in [core/execution-policies.md](core/execution-policies.md) |
 | One decision ("should we use Kafka?") | phase 4 for that question, with one ADR |
 | A review | [workflows/08-verification.md](workflows/08-verification.md), only the parts asked for |

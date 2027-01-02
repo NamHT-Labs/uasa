@@ -83,6 +83,36 @@
       "path": "app/serializers/probe_serializer.rb",
       "content": "class ProbeSerializer\n  def as_json = Task.new.save!\nend\n",
       "expect": "app/serializers/probe_serializer.rb:2 calls save!"
+    },
+    {
+      "path": "app/controllers/probe_controller.rb",
+      "content": "class ProbeController < ApplicationController\n  def index = render(json: Task.limit(1))\nend\n",
+      "expect": "app/controllers/probe_controller.rb:2 calls limit"
+    },
+    {
+      "path": "app/controllers/probe_controller.rb",
+      "content": "class ProbeController < ApplicationController\n  def index = render(json: Task.lease_connection.select_all(\"select 1\"))\nend\n",
+      "expect": "app/controllers/probe_controller.rb:2 calls select_all"
+    },
+    {
+      "path": "app/serializers/probe_serializer.rb",
+      "content": "class ProbeSerializer\n  def as_json = Task.new.touch\nend\n",
+      "expect": "app/serializers/probe_serializer.rb:2 calls touch"
+    },
+    {
+      "path": "app/models/probe.rb",
+      "content": "class Probe < ApplicationRecord\n  def tell(mail) = mail.deliver_now\nend\n",
+      "expect": "app/models/probe.rb:2 calls deliver_now"
+    },
+    {
+      "path": "app/models/probe.rb",
+      "content": "class Probe < ApplicationRecord\n  def fetch = Net::HTTP.get(URI(\"https://example.com\"))\nend\n",
+      "expect": "app/models/probe.rb:2 uses Net::HTTP"
+    },
+    {
+      "path": "app/helpers/probe_helper.rb",
+      "content": "module ProbeHelper\nend\n",
+      "expect": "app/helpers has no rule"
     }
   ]
 }

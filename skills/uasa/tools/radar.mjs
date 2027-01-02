@@ -2,7 +2,7 @@
 // Looks at a project and proposes what is worth doing next, each time with the place that led to it.
 // The proposals are in radar/signals.json. Reads files, changes nothing, uses no network.
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -16,7 +16,7 @@ const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.v
 /** Not the product itself: what lies here says nothing about how it is built. */
 const ASIDE = /(^|\/)(examples?|samples?|fixtures?|testdata|templates|starters|__mocks__)\//;
 const CODE = /\.(c|cc|cpp|cs|dart|ex|go|java|js|jsx|kt|mjs|cjs|php|py|rb|rs|scala|swift|ts|tsx|vue|svelte)$/;
-const TEST = /(^|\/)(tests?|specs?|__tests__)\/.*\.[a-z]+$|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]+\.py$|(Test|Tests|IT)\.(java|kt|cs)$|_test\.go$/;
+const TEST = /(^|\/)(tests?|specs?|__tests__)\/.*\.[a-z]+$|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]+\.py$|(Test|Tests|IT)\.(java|kt|cs|swift|m)$|_test\.(go|dart)$|(^|\/)(\w+Tests|androidTest|integration_test)\//;
 
 const SDKS = String.raw`@anthropic-ai/sdk|openai|@openai/agents|@google/genai|@google/generative-ai|ai|@ai-sdk/[\w-]+|langchain|@langchain/[\w-]+|ollama|@mistralai/mistralai|llamaindex`;
 /** Real use: an import of an SDK, or the address of a provider. A name in some text is not enough. */
@@ -45,7 +45,11 @@ function listFiles(project) {
 /** Facts, each with the place where it was seen. A fact that is missing is not proof of absence. */
 export function facts(project) {
   const files = listFiles(project).filter((path) => !ASIDE.test(path));
-  const read = (path) => (statSync(join(project, path)).size < 1_000_000 ? readFileSync(join(project, path), 'utf8') : '');
+  // A link is not read: it may lead out of the project, or to a device that never ends.
+  const read = (path) => {
+    const stat = lstatSync(join(project, path), { throwIfNoEntry: false });
+    return stat?.isFile() && stat.size < 1_000_000 ? readFileSync(join(project, path), 'utf8') : '';
+  };
   const found = {};
   const see = (name, place) => { if (place) found[name] ??= place; };
   const first = (pattern) => files.find((path) => pattern.test(path));
@@ -64,7 +68,7 @@ export function facts(project) {
   see('dependency_updates', first(/^(\.github\/dependabot\.ya?ml|renovate\.json5?|\.renovaterc(\.json)?|\.github\/renovate\.json5?)$/));
   see('openapi', first(/(^|\/)(openapi|swagger)[\w.-]*\.(ya?ml|json)$/i) ?? uses(/fastapi|springdoc|@nestjs\/swagger|@fastify\/swagger|rswag|swashbuckle/i));
   see('ui', uses(/"(react|vue|svelte|@angular\/core|next|nuxt|solid-js|react-native)"\s*:/) ?? first(/\.(vue|svelte|tsx|jsx|dart)$|(^|\/)app\/views\//));
-  see('e2e', uses(/@playwright\/test|"cypress"|"webdriverio"|selenium|capybara|playwright/i) ?? first(/(^|\/)(playwright|cypress)\.config\.|(^|\/)e2e\//));
+  see('e2e', uses(/@playwright\/test|"cypress"|"webdriverio"|selenium|capybara|playwright|"detox"|appium|patrol/i) ?? first(/(^|\/)(playwright|cypress)\.config\.|(^|\/)(e2e|\.maestro|integration_test|androidTest|\w+UITests)\//));
   see('tracing', uses(/opentelemetry|langfuse|langsmith|helicone|braintrust|arize|mlflow/i));
   see('evals', first(/(^|\/)(evals?|evaluations?)\/|(^|[\/._-])(evals?|golden|quality[-_]cases|check[-_]ai|prompt[-_]tests?)([._-][\w-]*)?\.(m?[jt]s|py|rb|java|go|ya?ml|jsonl?|md)$/i) ?? uses(/promptfoo|deepeval|braintrust|ragas|inspect[-_]ai|langsmith|mlflow|"(ai:check|evals?(:\w+)?|check:ai)"\s*:/i));
   see('decisions', first(/(^|\/)(decisions|adrs?)\/\d{3,4}/i));

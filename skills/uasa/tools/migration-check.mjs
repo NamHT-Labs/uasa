@@ -13,17 +13,35 @@ const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|\.git|\.venv)\//;
 const MIGRATION = /(^|\/)[^/]*(migrat|alembic|flyway|drizzle)[^/]*\/.*\.sql$|(^|\/)db\/.*\.sql$|(^|\/)V\d[\w.]*__[^/]*\.sql$/i;
 const WAY_BACK = /[._-]down\.sql$|(^|\/)(down|rollback|undo)\/|(^|\/)U[\d._]+__/i;
 const DOWN_PART = /^--\s*(\+goose|\+migrate|migrate:)\s*down\b/im;
-const MAX_BYTES = 1_000_000;
+const MAX_BYTES = 20_000_000;
 const NAME = String.raw`((?:[\w$]+\.)?[\w$]+)`;
 
+// A text in quotes ends differently: MySQL and E'...' know "\'", PostgreSQL does not. Where the database is not known,
+// a quote after a backslash ends the text when what follows it could not continue one.
+const QUOTED = {
+  postgres: String.raw`'(?:''|[^'])*(?:'|$)`,
+  mysql: String.raw`'(?:''|\\[\s\S]|[^'\\])*(?:'|$)`,
+  unknown: String.raw`'(?:''|\\(?='(?:[\s,);]|$))|\\[\s\S]|[^'\\])*(?:'|$)`,
+};
+const COMMENT = String.raw`--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|(?<=^[ \t]*)#(?![>-])[^\n]*`;
+const BODY = String.raw`\$(?<tag>[A-Za-z_]\w*)?\$[\s\S]*?(?:\$\k<tag>\$|$)`;
+const skipping = (dialect) => [COMMENT, ...(dialect === 'mysql' ? [String.raw`#[^\n]*`] : []), String.raw`(?<![\w$])[Ee]${QUOTED.mysql}`, QUOTED[dialect ?? 'unknown'], BODY].join('|');
+
+/** Is this written for MySQL? Asked of the statements only: a comment or a text does not say it. */
+const looksLikeMysql = (sql) => /`|\bENGINE\s*=|\bAUTO_INCREMENT\b|\bALGORITHM\s*=/i.test(sql.replace(new RegExp(skipping(), 'gm'), ' '));
+
+// Names in other letters than a to z are written in a code the patterns know, and decoded for the report.
+const encode = (sql) => sql.replace(/(?![\x00-\x7f])[\p{L}\p{M}\p{N}]/gu, (sign) => `zZu${sign.codePointAt(0).toString(36)}Zz`); // no "$": it would look like the start of a body
+const decode = (name) => name.replace(/zZu([0-9a-z]+)Zz/g, (_, code) => String.fromCodePoint(parseInt(code, 36)));
+
 /** Statements with their first line. Comments, texts and the bodies of functions are blanked, not searched. */
-export function statements(sql) {
+export function statements(sql, dialect) {
   const found = [];
   let text = '';
   let line = 1;
   let start = 1;
   let empty = true; // asked for every sign, so it must not cost the length of the statement
-  const blank = /--[^\n]*|\/\*[\s\S]*?(\*\/|$)|'(?:''|\\[\s\S]|[^'\\])*('|$)|\$([A-Za-z_]\w*)?\$[\s\S]*?(\$\3\$|$)/y;
+  const blank = new RegExp(skipping(dialect), 'my');
   for (let i = 0; i < sql.length; ) {
     blank.lastIndex = i;
     const skipped = blank.exec(sql)?.[0];
@@ -37,7 +55,7 @@ export function statements(sql) {
         start = line;
         empty = false;
       }
-      text += skipped ? (piece.startsWith("'") ? "''" : ' ') : piece.replace(/["`]/g, '');
+      text += skipped ? (/^[Ee]?'/.test(piece) ? "''" : ' ') : piece.replace(/["`]/g, '');
     }
     line += piece.length === 1 ? Number(piece === '\n') : piece.split('\n').length - 1;
     i += piece.length;
@@ -59,11 +77,12 @@ function clauses(text) {
 }
 
 export function checkSql(sql, dialect) {
-  const all = statements(sql.split(DOWN_PART)[0]);
-  const mysql = dialect === 'mysql' || (!dialect && /`|\bENGINE\s*=|\bAUTO_INCREMENT\b|\bALGORITHM\s*=/i.test(sql));
+  const up = sql.split(DOWN_PART)[0];
+  const mysql = dialect === 'mysql' || (!dialect && looksLikeMysql(up));
+  const all = statements(encode(up), dialect ?? (mysql ? 'mysql' : undefined));
   const findings = [];
   const created = new Set(); // a table made in this file is empty and nobody uses it yet
-  const note = (level, line, table, why) => findings.push({ level, line, table, why });
+  const note = (level, line, table, why) => findings.push({ level, line, table: decode(table), why });
   let inTransaction = false;
   let lockTimeout = false;
   let waits = null;
@@ -73,8 +92,8 @@ export function checkSql(sql, dialect) {
     if (/^(BEGIN|START TRANSACTION)\b/i.test(text)) inTransaction = true;
     if (/^(COMMIT|ROLLBACK)\b/i.test(text)) inTransaction = false;
     if (/^SET\b.*\b(lock_timeout|lock_wait_timeout)\b/i.test(text)) lockTimeout = true;
-    if ((match = text.match(new RegExp(`^CREATE (?:UNLOGGED )?TABLE (?:IF NOT EXISTS )?${NAME}`, 'i')))) {
-      created.add(match[1].toLowerCase());
+    if ((match = text.match(new RegExp(`^CREATE (?:UNLOGGED )?TABLE (IF NOT EXISTS )?${NAME}`, 'i')))) {
+      if (!match[1]) created.add(match[2].toLowerCase()); // with "IF NOT EXISTS" the table may be old and full
       continue;
     }
     const old = (table) => !created.has(table.toLowerCase());
@@ -99,8 +118,10 @@ export function checkSql(sql, dialect) {
         } else if (!mysql && /^ADD (CONSTRAINT [\w$]+ )?(FOREIGN KEY|CHECK)\b/i.test(clause) && !/\bNOT VALID\b/i.test(clause)) say('fix', 'all rows are checked while writes wait; add it "NOT VALID" and "VALIDATE CONSTRAINT" in a later step');
         else if (!mysql && /^ADD (CONSTRAINT [\w$]+ )?(UNIQUE|PRIMARY KEY)\b/i.test(clause) && !/\bUSING INDEX\b/i.test(clause)) say('fix', 'the index is built under a lock; build it "CONCURRENTLY" first and add the constraint "USING INDEX"');
       }
-    } else if ((match = text.match(new RegExp(`^(?:DROP TABLE(?: IF EXISTS)?|TRUNCATE(?: TABLE)?) ${NAME}`, 'i'))) && old(match[1])) {
-      note('fix', line, match[1], 'the data of the table is gone; is it copied, and does no running version use it?');
+    } else if ((match = text.match(/^(?:DROP TABLE(?: IF EXISTS)?|TRUNCATE(?: TABLE)?) (?:ONLY )?(.+?)(?: (?:CASCADE|RESTRICT|RESTART IDENTITY|CONTINUE IDENTITY))*$/i))) {
+      for (const table of match[1].split(',').map((name) => name.trim()).filter(old)) note('fix', line, table, 'the data of the table is gone; is it copied, and does no running version use it?');
+    } else if ((match = text.match(new RegExp(`^DROP (SCHEMA|DATABASE) (?:IF EXISTS )?${NAME}`, 'i')))) {
+      note('fix', line, match[2], `the whole ${match[1].toLowerCase()} is gone with all its data`);
     } else if ((match = text.match(new RegExp(`^(?:UPDATE|DELETE FROM) ${NAME}`, 'i'))) && old(match[1]) && !/\bWHERE\b/i.test(text)) {
       note('fix', line, match[1], 'every row in one transaction: rows stay locked until the end; work in batches');
     }
@@ -138,7 +159,11 @@ export function checkMigrations(folder, { since, dialect } = {}) {
   const files = [];
   for (const file of migrationsOf(folder, since)) {
     const stat = lstatSync(join(folder, file), { throwIfNoEntry: false });
-    if (!stat?.isFile() || stat.size > MAX_BYTES) continue;
+    if (!stat?.isFile()) continue;
+    if (stat.size > MAX_BYTES) {
+      findings.push({ file, level: 'fix', line: 0, table: '?', why: 'too large: NOT read. Read it by hand' });
+      continue;
+    }
     files.push(file);
     findings.push(...checkSql(readFileSync(join(folder, file), 'utf8'), dialect).map((finding) => ({ file, ...finding })));
   }

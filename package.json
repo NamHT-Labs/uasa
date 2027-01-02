@@ -1,6 +1,6 @@
 {
   "name": "uasa",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "private": true,
   "description": "Development tools and tests of UASA. Using UASA needs none of this.",
   "license": "MIT",
@@ -8,6 +8,7 @@
   "scripts": {
     "build": "esbuild src/checker/cli.mjs --bundle --platform=node --format=esm --target=node20 --legal-comments=eof --log-level=warning --banner:js=\"// Generated from src/checker by npm run build. Do not edit.\nimport { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=skills/uasa/tools/check-blueprint.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
+    "coverage": "node tests/coverage.mjs",
     "verify": "node skills/uasa/tools/scaffold.mjs verify --all",
     "check:example": "node skills/uasa/tools/check-blueprint.mjs examples/clinic-booking"
   },

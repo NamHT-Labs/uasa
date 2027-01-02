@@ -3,15 +3,19 @@ package {{package}};
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.modules.syntax.ModuleRuleDefinition.modules;
 
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.regex.Pattern;
 
 /** The import rules of docs/ARCHITECTURE.md. Change both together, with a decision record. */
@@ -56,9 +60,16 @@ class ArchitectureTest {
             .as("Business code knows no HTTP and no database");
 
     @ArchTest
-    static final ArchRule ANSWERS = noMethods()
+    static final ArchRule ANSWERS = methods()
             .that().areDeclaredInClassesThat().resideInAPackage(ROOT + ".*.controller..")
-            .should().haveRawReturnType(resideInAPackage(ROOT + ".*.entity.."))
+            .should(new ArchCondition<JavaMethod>("return no entity, also not inside a List or a ResponseEntity") {
+                @Override
+                public void check(JavaMethod method, ConditionEvents events) {
+                    boolean entity = method.getReturnType().getAllInvolvedRawTypes().stream()
+                            .anyMatch(resideInAPackage(ROOT + ".*.entity.."));
+                    events.add(new SimpleConditionEvent(method, !entity, method.getFullName() + " returns an entity"));
+                }
+            })
             .as("Controllers answer with DTOs");
 
     @ArchTest

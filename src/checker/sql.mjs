@@ -24,9 +24,10 @@ function tokenize(sql) {
     word.lastIndex = dollar.lastIndex = i;
     if (sql.startsWith('/*', i)) i = after('*/', i + 2);
     else if (`'"\``.includes(char)) {
-      const isBackslash = sql.startsWith(`'\\'`, i); // a text that is only this sign, as in ESCAPE '\'
       let end = i + 1;
-      while (end < sql.length && sql[end] !== char) end += sql[end] === '\\' && !isBackslash ? 2 : 1;
+      // A quote after a backslash ends the text when what follows it could not continue one, as in 'C:\'.
+      const escapes = () => sql[end] === '\\' && !(sql[end + 1] === char && /^([\s,);]|$)/.test(sql[end + 2] ?? ''));
+      while (end < sql.length && sql[end] !== char) end += escapes() ? 2 : 1;
       tokens.push({ kind: char === "'" ? 'text' : 'name', value: sql.slice(i + 1, end) });
       i = end + 1;
     } else if (dollar.test(sql)) i = after(sql.slice(i, dollar.lastIndex), dollar.lastIndex);
@@ -139,8 +140,11 @@ export function schemaAfter(files) {
       return;
     }
     if (!isWord(read.peek(), 'table')) return;
-    read.skip('table', 'if', 'not', 'exists');
+    read.skip('table');
+    const onlyIfNew = isWord(read.peek(), 'if');
+    read.skip('if', 'not', 'exists');
     const name = read.name();
+    if (onlyIfNew && tables.has(name)) return; // the table is there: the database does nothing
     if (!isSign(read.peek(), '(')) return; // a partition, or a copy of a query
     const columns = new Map();
     addItems(columns, split(bracket(read.rest(), 0), ','));

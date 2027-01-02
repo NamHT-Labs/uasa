@@ -1,5 +1,5 @@
 {
-  "description": "Points to UASA in a folder without code, and reminds of an old docs/radar.md",
+  "description": "Keeps code back while gate G3 of a UASA blueprint is closed; points to UASA in a folder without code; reminds of an old docs/radar.md",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,18 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"",
             "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/uasa/tools/check-blueprint.mjs\" --hook",
+            "timeout": 15
           }
         ]
       }

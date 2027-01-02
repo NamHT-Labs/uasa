@@ -59,12 +59,27 @@
     },
     {
       "path": "src/__nameSnake__/modules/tasks/services/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks.repositories import postgres as postgres\n",
+      "expect": "Services know the repository interface, not its implementation BROKEN"
+    },
+    {
+      "path": "src/__nameSnake__/modules/tasks/services/probe.py",
       "content": "import fastapi as fastapi\n",
       "expect": "Business code knows no framework BROKEN"
     },
     {
       "path": "src/__nameSnake__/probe.py",
       "content": "from {{nameSnake}}.modules.tasks.entities import task as task\n",
+      "expect": "Modules use each other only through their package"
+    },
+    {
+      "path": "src/__nameSnake__/probe.py",
+      "content": "from {{nameSnake}}.modules.tasks import repositories as repositories\n",
+      "expect": "Modules use each other only through their package"
+    },
+    {
+      "path": "src/__nameSnake__/probe.py",
+      "content": "import {{nameSnake}}.modules.tasks.entities as entities\n",
       "expect": "Modules use each other only through their package"
     },
     {

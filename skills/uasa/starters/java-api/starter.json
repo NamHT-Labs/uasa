@@ -72,6 +72,16 @@
       "path": "src/main/java/__package__/shared/Probe.java",
       "content": "package {{package}}.shared;\n\nclass Probe {\n    {{package}}.tasks.domain.Task task;\n}\n",
       "expect": "Shared code does not know the modules"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/application/Probe.java",
+      "content": "package {{package}}.tasks.application;\n\nclass Probe {\n    Probe(@org.springframework.beans.factory.annotation.Value(\"x\") String value) {}\n}\n",
+      "expect": "Use cases use only @Service and @Transactional of Spring, and no Jackson"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/application/Probe.java",
+      "content": "package {{package}}.tasks.application;\n\nclass Probe {\n    @com.fasterxml.jackson.annotation.JsonProperty(\"name\")\n    String name;\n}\n",
+      "expect": "Use cases use only @Service and @Transactional of Spring, and no Jackson"
     }
   ]
 }

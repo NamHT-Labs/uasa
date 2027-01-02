@@ -19,6 +19,10 @@ while [ $# -gt 0 ]; do
     --project)
       [ $# -ge 2 ] && [ -d "$2" ] || { echo "--project needs an existing folder" >&2; exit 2; }
       target="$(cd "$2" && pwd)/.agents/skills"
+      if [ -L "$(dirname "$target")" ] || [ -L "$target" ]; then
+        echo "$target is reached through a link, so nothing is copied there" >&2
+        exit 1
+      fi
       mode=copy
       shift
       ;;

@@ -17,5 +17,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run coverage # all tests, and every file of code at 90 % or more
       - run: npm run check:example

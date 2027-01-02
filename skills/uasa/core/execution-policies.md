@@ -28,7 +28,7 @@ G5 covers deleting or migrating data, deploying, changing access rights, spendin
 
 ## Fast lane
 
-For "just build it", with no blueprint. Speed changes the amount of paper, not the thinking:
+For "just build it", with no blueprint: the user has said to go without the documents. If they only asked for something to be built, ask that once. Speed changes the amount of paper, not the thinking:
 
 1. Read the sources. Write one page, `project-blueprint/blueprint.md`, from [templates/fast-lane.md](../templates/fast-lane.md): goal, requirements this piece touches, contradictions, the rule cases of principle 5, what is left out.
 2. If a contradiction decides what the code must do, ask that one question. If nobody can answer, build the written requirement, as a setting.
@@ -36,7 +36,7 @@ For "just build it", with no blueprint. Speed changes the amount of paper, not t
 4. Build the smallest version that works, with tests for the rules. Use the language and tools the team knows, even if they cannot run here: a constraint from the sources outranks your convenience. Find out early what can run, tell the user at once if the tests cannot, and fill in "What ran" afterwards, with copied output. A case that does not hold is repaired before you hand over, or it is the first thing you tell the user.
 5. Name what the full blueprint would still have to settle.
 
-`project-blueprint/` stands for the folder that `output` in `uasa.yaml` names, if it names one. The user has then waived G3 for this piece only, so name the piece in the note. Record it in `project-blueprint/status.yaml` ([template](../templates/status.yaml)): size `small`, G3 `waived`, with their words. The fast lane needs no `traceability.yaml`.
+`project-blueprint/` stands for the folder that `output` in `uasa.yaml` names, if it names one. The user has then waived G3 for this piece only, so name the piece in the note. The gate has one state for the whole project: where a blueprint is already waiting, keep its size and phase, and when the piece is done set G3 back to what it was. Record it in `project-blueprint/status.yaml` ([template](../templates/status.yaml)): size `small`, G3 `waived`, with their words. The fast lane needs no `traceability.yaml`.
 
 ## Size
 

@@ -38,7 +38,8 @@ export function manifestProblems(manifest) {
 export function loadStarter(id, root = STARTERS_DIR) {
   const dir = join(root, id);
   const file = join(dir, 'starter.json');
-  if (id.startsWith('_') || !existsSync(file)) {
+  // Only a name from the list: a path would let any folder bring its own commands.
+  if (!listIds(root).includes(id) || !existsSync(file)) {
     throw new CatalogError(`Unknown starter "${id}". Known: ${listIds(root).join(', ')}`);
   }
   const manifest = JSON.parse(readFileSync(file, 'utf8'));

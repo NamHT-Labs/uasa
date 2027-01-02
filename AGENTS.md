@@ -6,6 +6,7 @@ This file is for people and agents that change this repository. Using UASA begin
 |---|---|
 | Set up | `npm install` |
 | All tests, a few seconds, no network | `npm test` |
+| The tests with coverage; fails under 90 % for any file | `npm run coverage` |
 | After a change in `src/checker` or `schemas` | `npm run build` |
 | Check the example blueprint | `npm run check:example` |
 | Create, build and test one starter, and break each of its rules | `node skills/uasa/tools/scaffold.mjs verify <id>` |

@@ -38,3 +38,11 @@ def test_failures_have_a_stable_code(
 ) -> None:
     response = client.post(path, json=body)
     assert (response.status_code, response.json()["error"]["code"]) == (status, code)
+
+
+def test_refuses_text_that_no_answer_could_hold(client: TestClient) -> None:
+    # A lone surrogate is valid JSON. Once stored, it would break every later list of tasks.
+    body = b'{"title": "\\ud800"}'
+    response = client.post("/tasks", content=body, headers={"content-type": "application/json"})
+    assert (response.status_code, response.json()["error"]["code"]) == (400, "invalid_request")
+    assert client.get("/tasks").json() == {"items": []}

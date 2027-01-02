@@ -10,4 +10,7 @@ export const taskResponse = z.object({
   completedAt: z.iso.datetime().nullable(),
 });
 
+export const taskListResponse = z.object({ items: z.array(taskResponse) });
+
 export type TaskResponse = z.infer<typeof taskResponse>;
+export type TaskListResponse = z.infer<typeof taskListResponse>;

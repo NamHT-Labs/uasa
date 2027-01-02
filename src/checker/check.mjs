@@ -2,7 +2,7 @@
 // It proves that the parts fit together. It cannot prove that the design is good.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import Ajv from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import configSchema from '../../skills/uasa/schemas/uasa.schema.json' with { type: 'json' };
@@ -39,11 +39,13 @@ export function normalize(text) {
 /** An ellipsis in a quote leaves something out, so each part has to appear, in order. */
 export function containsQuote(source, quote) {
   let from = 0;
-  return normalize(quote)
+  const parts = normalize(quote)
     .split(/\s*(?:\[?\.\.\.\]?|\[?…\]?)\s*/)
     .map((part) => part.replace(/[.,;:]+$/, ''))
-    .filter(Boolean)
-    .every((part) => {
+    .filter(Boolean);
+  // A quote of signs only is found in every text, so it is evidence of nothing.
+  if (parts.join('').replace(/[^\p{L}\p{N}]/gu, '').length < 2) return false;
+  return parts.every((part) => {
       const at = source.indexOf(part, from);
       from = at + part.length;
       return at >= 0;
@@ -161,7 +163,8 @@ export function checkBlueprint(project) {
       if (requirement.source) {
         const { file, quote } = requirement.source;
         const content = source(file);
-        if (content === null) uncheckable++;
+        if (isAbsolute(file) || relative(project, resolve(project, file)).startsWith('..')) errors.push(`${requirement.id} quotes ${file}, which is outside the project`);
+        else if (content === null) uncheckable++;
         else if (!containsQuote(content, quote)) errors.push(`${requirement.id} quotes words that are not in ${file}: "${quote}"`);
         if (!status.sources.some((known) => known.file === file)) errors.push(`${requirement.id} quotes ${file}, which is not listed under sources in status.yaml`);
       }
@@ -217,7 +220,11 @@ export function checkBlueprint(project) {
       }
       for (const [, target] of content.replace(/```[\s\S]*?```/g, '').matchAll(/\]\(([^)\s]+)\)/g)) {
         if (/^([a-z]+:|#)/i.test(target)) continue;
-        if (!existsSync(resolve(dirname(path), decodeURI(target.split('#')[0])))) errors.push(`${name} links to ${target}, which does not exist`);
+        let file = target.split('#')[0];
+        try {
+          file = decodeURI(file);
+        } catch { /* "100%.md" is a name, not a code */ }
+        if (!existsSync(resolve(dirname(path), file))) errors.push(`${name} links to ${target}, which does not exist`);
       }
     }
   }

@@ -21,6 +21,16 @@ export function buildApp({ logger = false, users, library, model, perDay }: AppO
   const app = Fastify({ logger });
   app.setErrorHandler(handleError);
   app.setNotFoundHandler(handleNotFound);
+  // An answer is data: no browser may guess another type for it, put it in a frame or pass its address on.
+  app.addHook('onRequest', (_request, reply, done) => {
+    reply.headers({
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+      'content-security-policy': "frame-ancestors 'none'",
+      'referrer-policy': 'no-referrer',
+    });
+    done();
+  });
 
   app.get('/health', () => ({ status: 'ok' }));
   app.register(

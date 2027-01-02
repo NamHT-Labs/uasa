@@ -21,7 +21,7 @@ A project that a tool reads may come from anybody: Git never reads the configura
 
 None of them uses the network, writes through links, or leaves the folder you name (`diagram.mjs` writes to exactly the file you give it). Names of files from a project are shown as data. Installing a new project downloads packages from the registry of its language, as always.
 
-- **One hook** in the plugin for Claude Code, `hooks/session-start.sh`. It looks at the names of the files in the folder and the age of `docs/radar.md`, and prints one line or nothing.
+- **Two hooks** in the plugin for Claude Code. `hooks/session-start.sh` looks at the names of the files in the folder and the age of `docs/radar.md`, and prints one line or nothing. The gate guard (`check-blueprint.mjs --hook`) runs before each edit and shell command: it reads the call, `uasa.yaml` and `status.yaml`, writes nothing and starts no program, and denies or asks. It is not a sandbox.
 - **Hooks in projects created from a starter.** They belong to the project: `.claude/hooks`. They run the checks of the project and refuse edits to `.env`, lock files and text with secrets.
 - `install.sh` makes links or copies, and removes only what it made.
 
@@ -32,8 +32,8 @@ None of them uses the network, writes through links, or leaves the folder you na
 From version 1.5.0, every release has two files: the archive, and a list with a checksum for each file of the skills. GitHub signs for both that they were built from this repository, by [this workflow](.github/workflows/release.yml), without a key that we could lose. With the [GitHub CLI](https://cli.github.com):
 
 ```sh
-gh release download v1.9.1 --repo NamHT-Labs/uasa
-gh attestation verify uasa-1.9.1.sha256 --repo NamHT-Labs/uasa
+gh release download v1.10.0 --repo NamHT-Labs/uasa
+gh attestation verify uasa-1.10.0.sha256 --repo NamHT-Labs/uasa
 ```
 
 Then compare a copy, wherever it is installed. `<skills>` is the folder in which `uasa` lies, such as `~/.agents/skills` or `.agents/skills`; `<list>` is the full path of the downloaded list:

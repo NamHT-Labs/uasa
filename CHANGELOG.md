@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.10.0
+
+**The gate before code is now enforced.** In the Claude Code plugin a `PreToolUse` hook denies code while gate G3 of a blueprint is closed, and asks the user before the gate opens, so that an agent cannot approve its own design. It is a guard, not a sandbox: a program the agent runs can still write files. Needs Node.js 22.
+
+Faults found by review agents over the whole source, each reproduced first:
+
+- **Tools.** `diagram` wrote through a link out of the project. `change-risk` saw nothing in folders named like build output and skipped new links. `migration-check` missed statements behind a comment, a backslash or a name in other letters, and passed several destructive ones. `hotspots` and `radar` read through links without end. `delivery-check` and `check-blueprint` passed things they should report, and crashed on three inputs. A starter name with `../` ran commands from any folder.
+- **Mobile.** `radar` and `check-blueprint --code` know the tests of iOS, Android, Flutter, Detox and Maestro; `uasa-e2e` says how a mobile app is walked.
+- **Method.** A waiver for one piece no longer reads as a waiver for all; every release is gate G5; the roles of the plugin find their files.
+- **Tests.** `npm run coverage` holds every file of code, the hooks of new projects included, to 90 % of lines, branches and functions, and CI runs it.
+- **Starters.** Errors of outside libraries no longer reach the client, completing twice at the same moment is refused, more architecture rules really fail, and the web starters have a browser test with an accessibility check.
+
 ## 1.9.1
 
 Measured: which skill is picked, and two questions with commands allowed ([results](tests/evaluation/RESULTS.md#e-which-skill-is-picked)).

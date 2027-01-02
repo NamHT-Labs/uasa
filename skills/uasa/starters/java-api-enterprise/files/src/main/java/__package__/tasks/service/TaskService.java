@@ -29,11 +29,8 @@ public class TaskService {
     }
 
     public Task complete(UUID id) {
-        Task completed = tasks.findById(id)
-                .orElseThrow(() -> new AppException(Kind.NOT_FOUND, TaskConstants.NOT_FOUND, "There is no such task."))
-                .complete(clock.instant());
-        tasks.save(completed);
-        return completed;
+        return tasks.update(id, task -> task.complete(clock.instant()))
+                .orElseThrow(() -> new AppException(Kind.NOT_FOUND, TaskConstants.NOT_FOUND, "There is no such task."));
     }
 
     public List<Task> list() {

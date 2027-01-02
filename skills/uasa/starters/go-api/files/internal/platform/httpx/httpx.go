@@ -4,8 +4,11 @@ package httpx
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"runtime/debug"
+	"strings"
 
 	"{{module}}/internal/platform/apperr"
 )
@@ -20,7 +23,7 @@ type Handler func(w http.ResponseWriter, r *http.Request) error
 // Handle is the only place where an error becomes an HTTP answer.
 func Handle(logger *slog.Logger, handler Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		err := handler(w, r)
+		err := call(handler, w, r)
 		if err == nil {
 			return
 		}
@@ -37,9 +40,38 @@ func Handle(logger *slog.Logger, handler Handler) http.Handler {
 	})
 }
 
-// NotFound answers requests that match no route.
-func NotFound(w http.ResponseWriter, _ *http.Request) {
-	writeError(w, http.StatusNotFound, "route_not_found", "There is no such address.")
+// call turns a panic into an error, so it is logged and answered like every other unexpected failure.
+func call(handler Handler, w http.ResponseWriter, r *http.Request) (err error) {
+	defer func() {
+		switch value := recover(); value {
+		case nil:
+		case http.ErrAbortHandler: // net/http's own way to drop a connection
+			panic(value)
+		default:
+			err = fmt.Errorf("panic: %v\n%s", value, debug.Stack())
+		}
+	}()
+	return handler(w, r)
+}
+
+// NoRoute answers what only the pattern "/" of mux matches: 405 if the path exists for another method, else 404.
+func NoRoute(mux *http.ServeMux) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var allowed []string
+		probe := r.Clone(r.Context())
+		for _, method := range []string{"DELETE", "GET", "HEAD", "PATCH", "POST", "PUT"} {
+			probe.Method = method
+			if _, pattern := mux.Handler(probe); pattern != "/" {
+				allowed = append(allowed, method)
+			}
+		}
+		if allowed == nil {
+			writeError(w, http.StatusNotFound, "route_not_found", "There is no such address.")
+			return
+		}
+		w.Header().Set("Allow", strings.Join(allowed, ", "))
+		writeError(w, http.StatusMethodNotAllowed, "invalid_request", "This address does not accept the method.")
+	}
 }
 
 // Read decodes a JSON body of at most 1 MiB.

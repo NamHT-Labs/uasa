@@ -4,8 +4,8 @@ from uuid import uuid4
 
 from fastapi import FastAPI
 
-from {{nameSnake}}.common.constants import HEALTH_PATH, TASKS_PATH
-from {{nameSnake}}.common.error_handlers import add_error_handlers
+from {{nameSnake}}.common.constants import HEALTH_PATH, MAX_BODY_BYTES, TASKS_PATH
+from {{nameSnake}}.common.error_handlers import BodyLimit, add_error_handlers
 from {{nameSnake}}.config import Config
 from {{nameSnake}}.modules.tasks import InMemoryTaskRepository, tasks_router
 
@@ -17,6 +17,7 @@ def create_app(config: Config | None = None) -> FastAPI:
 
     app = FastAPI(title="{{nameTitle}}")
     add_error_handlers(app)
+    app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
 
     @app.get(HEALTH_PATH)
     def health() -> dict[str, str]:

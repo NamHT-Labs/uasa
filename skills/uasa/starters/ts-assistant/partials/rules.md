@@ -7,4 +7,5 @@
 - Every complaint becomes a case in `evals/cases.ts`. Never weaken a case to make a model pass.
 - Logs name the person, the outcome and the tokens, never the question or the answer.
 - Expected failures are `AppError` with a stable `code`. Only the error handler turns them into HTTP.
+- A route parses a request with `parseInput`: only that is a 400. Every other surprise is a 500 that is logged and not told.
 - Relative imports end in `.ts`. No enums and no constructor shortcuts: Node.js runs the source directly.

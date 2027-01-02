@@ -9,7 +9,7 @@ The code is cut by feature first and by layer second. Inside a module all import
 ```text
 src/
   main.ts                start and clean stop
-  serve.ts               the port: only requests for our own host name pass
+  serve.ts               the port: only requests for our own host name pass, and /health for the platform
   app.ts                 checks the token, builds a server for this person, chooses adapters
   config/                environment variables, checked at the start
   shared/                tokens, AppError and its translation for a model; knows no module
@@ -27,19 +27,22 @@ test/                    tests; support/client.ts is a real MCP client without a
 
 | Layer | May import | Must not import |
 |---|---|---|
-| `domain` | `shared/app-error.ts` | every other layer, the MCP SDK, Zod, `node:*` |
+| `domain` | `shared/app-error.ts` | every other layer, the MCP SDK, Zod, Node.js |
 | `application` | `domain` | `infrastructure`, `mcp`, the MCP SDK |
 | `infrastructure` | `application`, `domain` | `mcp`, the MCP SDK |
 | `mcp` | `application`, `domain` | `infrastructure` |
 | another module | its `index.ts` | anything deeper |
 | `shared`, `config` | each other | `modules` |
 
+No layer imports its own `index.ts`, nor `app.ts`, `serve.ts`, `main.ts` or `config`. A new folder in `src` reaches a module
+through its `index.ts` only, and `import()` is not used, since no border rule sees it.
+
 `eslint.config.mjs` enforces this table, and two rules about tools: each names the scope it needs, and none takes the
 user, the owner or a role as an argument. Change table and rules together, with a decision record.
 
 ## A call, step by step
 
-`serve.ts` compares the host name → `app.ts` checks the token: signature, issuer, age, and that it was issued for *this*
+`serve.ts` compares the host name (not for `/health`, which a platform calls by an address) → `app.ts` checks the token: signature, issuer, age, and that it was issued for *this*
 address → a new server is built for this person, with nothing left from the request before → the SDK checks the scope of
 the tool and the form of the arguments → the tool calls the use case with the user from the token → the result, or the
 text of an `AppError`, goes back. An unexpected error is logged here and stays vague for the model.

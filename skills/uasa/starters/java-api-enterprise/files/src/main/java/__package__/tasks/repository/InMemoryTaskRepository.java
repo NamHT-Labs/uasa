@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 import org.springframework.stereotype.Repository;
 
 /** For tests and the first days of a project. The data is gone after a restart. */
@@ -21,8 +22,9 @@ public class InMemoryTaskRepository implements TaskRepository {
     }
 
     @Override
-    public Optional<Task> findById(UUID id) {
-        return Optional.ofNullable(tasks.get(id));
+    public Optional<Task> update(UUID id, UnaryOperator<Task> change) {
+        // The synchronized map holds its lock while the change runs.
+        return Optional.ofNullable(tasks.computeIfPresent(id, (key, task) -> change.apply(task)));
     }
 
     @Override

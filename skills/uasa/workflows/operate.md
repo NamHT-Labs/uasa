@@ -43,7 +43,7 @@ Within a few days, while people remember. No names and no blame: ask why it was 
 1. What is in it, for whom, and what is the riskiest part? See [handover.md](handover.md).
 2. **Order:** the schema first, fitting the old *and* the new version; then the code; what is old goes in a later release.
 3. **Decide before:** which two or three numbers you watch, one of them about the business (bookings an hour), for how long, and at which value it is taken back. Afterwards everybody finds reasons to wait.
-4. The way back was tried, not only described. If there is none, the release is gate G5.
+4. Every release is gate G5. The way back was tried, not only described; if there is none, say so in the question.
 5. Small part first, if the platform can do it. Not when nobody will be there afterwards.
 6. Look from the outside: do the most important thing as a user would.
 

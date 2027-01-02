@@ -1,3 +1,4 @@
+import { builtinModules } from 'node:module';
 import js from '@eslint/js';
 import next from '@next/eslint-plugin-next';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -8,17 +9,29 @@ const OTHER_FEATURE = {
   message: 'Use another feature only through its index.ts.',
 };
 
+/** Every module of Node.js, with or without `node:`. */
+const NODE_MODULES = String.raw`^(node:|(${builtinModules.join('|')})$)`;
+
 /** The import rules of docs/ARCHITECTURE.md: what files must not import. */
 function forbid(files, ...patterns) {
   return { files, rules: { 'no-restricted-imports': ['error', { patterns }] } };
 }
-const folder = (name, message, group) =>
-  forbid([`src/features/*/${name}/**`], OTHER_FEATURE, { group, message });
+const folder = (name, message, group, ...more) =>
+  forbid([`src/features/*/${name}/**`], OTHER_FEATURE, { group, message }, ...more);
 
 const UI = ['react', 'react-dom', 'next', 'next/**', '**/components/**', '**/hooks/**', '**/actions/**'];
 
 export default tseslint.config(
-  { ignores: ['.next/**', 'coverage/**', '.claude/**', 'next-env.d.ts'] },
+  {
+    ignores: [
+      '.next/**',
+      'coverage/**',
+      '.claude/**',
+      'next-env.d.ts',
+      'test-results/**',
+      'playwright-report/**',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -35,12 +48,14 @@ export default tseslint.config(
   },
   forbid(['src/features/**'], OTHER_FEATURE),
   ...['types', 'constants', 'validators', 'dto', 'mappers'].map((name) =>
-    folder(name, 'Types, rules and mappers are pure: no React, no Next.js, no data access.', [
-      ...UI,
-      'server-only',
-      '**/services/**',
-    ]),
+    folder(
+      name,
+      'Types, rules and mappers are pure: no React, no Next.js, no data access.',
+      [...UI, 'server-only', '**/services/**'],
+      { regex: NODE_MODULES, message: 'Types, rules and mappers are pure: no Node.js modules.' },
+    ),
   ),
+  folder('actions', 'Actions do not know the components.', ['**/components/**']),
   folder('services', 'Data access knows nothing about the interface.', UI),
   ...['components', 'hooks'].map((name) =>
     folder(name, 'Components and hooks get data and actions from their caller.', [

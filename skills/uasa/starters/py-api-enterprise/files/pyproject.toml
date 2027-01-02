@@ -52,7 +52,14 @@ include_external_packages = true
 name = "Layers depend one way"
 type = "layers"
 containers = ["{{nameSnake}}.modules.*"]
-layers = ["controllers", "mappers | services", "dto | repositories | validators", "entities", "constants"]
+# In parentheses: a module may leave that layer out.
+layers = [
+    "(controllers)",
+    "(mappers) | (services)",
+    "(dto) | (repositories) | (validators)",
+    "(entities)",
+    "(constants)",
+]
 
 [[tool.importlinter.contracts]]
 name = "Controllers call services, never a repository"
@@ -65,7 +72,11 @@ allow_indirect_imports = true
 name = "Services know the repository interface, not its implementation"
 type = "forbidden"
 source_modules = ["{{nameSnake}}.modules.*.services"]
-forbidden_modules = ["{{nameSnake}}.modules.*.repositories.memory"]
+forbidden_modules = ["{{nameSnake}}.modules.*.repositories"]
+# The interfaces, one line for each. Everything else in repositories/ is an implementation.
+ignored_imports = [
+    "{{nameSnake}}.modules.tasks.services.* -> {{nameSnake}}.modules.tasks.repositories.task_repository",
+]
 
 [[tool.importlinter.contracts]]
 name = "Business code knows no framework"

@@ -1,6 +1,6 @@
 # Testing like a user
 
-**Goal:** the few ways that must never break work in a real browser, app or terminal, and the tests stay quiet when nothing is wrong.
+**Goal:** the few ways that must never break work in a real browser, mobile app or terminal, and the tests stay quiet when nothing is wrong.
 
 ## 1. Which journeys?
 
@@ -8,7 +8,7 @@ Three to ten. Take those that bring money or trust, and those that failed before
 
 ## 2. Look first
 
-Start the application and go through the journey by hand, with the browser tools you have. Note what is really there: names of buttons, messages, waiting times, errors in the console. Faults you find now are results as well. Without a browser, say so; do not write tests for a page you have only imagined.
+Start the application and go through the journey by hand, with the browser, simulator or device tools you have. Note what is really there: names of buttons, messages, waiting times, errors in the console. Faults you find now are results as well. Without them, say so; do not write tests for a page or screen you have only imagined.
 
 ## 3. Write
 
@@ -22,9 +22,11 @@ Start the application and go through the journey by hand, with the browser tools
 
 Also worth it on the same pages: keyboard only, a small screen, slow network, and an automatic accessibility check. It finds perhaps a third of the barriers; that is a beginning.
 
+**A mobile app** is walked on a simulator, an emulator or a phone. Without one, report the journeys as *not run*; a unit test is not a journey. A simulator is not a phone: say which it was. Use the tool of the project; otherwise XCUITest (iOS), Espresso or Compose UI tests (Android), `integration_test` (Flutter), Maestro or Detox (React Native). Permissions, deep links, being offline and coming back from the background are the usual places that break.
+
 ## 4. Prove it
 
-Break the feature once: does the journey fail at the right place? Run the suite five times. One red without a reason means it is not finished. Under ten minutes in total, otherwise people stop running it.
+Break the feature once, on a copy or undone by hand: does the journey fail at the right place? Run the suite five times. One red without a reason means it is not finished. Under ten minutes in total, otherwise people stop running it.
 
 ## 5. Keep it
 

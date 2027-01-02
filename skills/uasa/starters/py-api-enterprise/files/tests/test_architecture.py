@@ -28,7 +28,10 @@ def test_modules_are_used_through_their_package_only() -> None:
         own = where[1] if where[0] == "modules" and len(where) > 2 else None
         for name in imports_of(path):
             part = name.split(".")
-            if part[:2] != [PACKAGE, "modules"] or len(part) < 5 or part[2] == own:
+            if part[:2] != [PACKAGE, "modules"] or len(part) < 4 or part[2] == own:
                 continue
-            wrong.append(f"{path.relative_to(SOURCE)} imports {name}")
+            # With four parts the last one is a folder or file of the module, or a name its package exports.
+            inner = SOURCE.joinpath(*part[1:4])
+            if len(part) > 4 or inner.is_dir() or inner.with_suffix(".py").is_file():
+                wrong.append(f"{path.relative_to(SOURCE)} imports {name}")
     assert not wrong, "Modules use each other only through their package: " + ", ".join(wrong)

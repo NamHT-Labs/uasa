@@ -10,7 +10,7 @@ import { hotspots } from './hotspots.mjs';
 import { asData, gitIn } from './shared.mjs';
 
 const LOCK = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|Gemfile\.lock|composer\.lock|Cargo\.lock|go\.sum)$/;
-const MADE_BY_TOOLS = /(^|\/)(node_modules|vendor|dist|build|generated|__snapshots__)\/|\.min\.(js|css)$|\.(generated|g|pb)\.[a-z]+$|\.(snap|map)$|_snapshot\.json$/;
+const MADE_BY_TOOLS = /^(?!\.github\/)(.*\/)?(node_modules|vendor|dist|build|generated|__snapshots__)\/|\.min\.(js|css)$|\.(generated|g|pb)\.[a-z]+$|\.(snap|map)$|_snapshot\.json$/;
 const TEST = /(^|\/)(tests?|specs?|__tests__|e2e)\/|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
 const DOCS = /\.(md|markdown|txt|rst|adoc)$|(^|\/)(LICENSE|NOTICE)$/i;
 const INSTRUCTIONS = /(^|\/)(AGENTS|CLAUDE|GEMINI|SKILL)\.md$|(^|\/)\.(claude|cursor|codex)\//; // agents obey them, so they count as code
@@ -20,6 +20,10 @@ const HARMLESS_BINARY = /\.(png|jpe?g|gif|webp|avif|ico|bmp|woff2?|ttf|otf|eot|m
 /** Written by a tool for certain; folders such as build/ or vendor/ also hold what somebody wrote. */
 const SURELY_MADE = /\.min\.(js|css)$|\.(map|snap)$|_snapshot\.json$|(^|\/)(__snapshots__|node_modules)\/|\.(generated|g|pb)\.[a-z]+$/;
 const WORTH_IT_ANYWHERE = /^(looks like a secret|runs something)/;
+const SECRET = /^looks like a secret/;
+const PACKED = /\.min\.(js|css)$|\.map$/; // packed code is full of "eval": only a secret says something there
+/** Below this weight a sign in such a folder is mostly noise of other people's code. */
+const HEAVY = 4;
 const MAX_LINE = 1000;
 const MAX_FILE = 1_000_000;
 
@@ -92,7 +96,7 @@ function blocksOf(lines) {
 }
 
 /** Signs in one file: what it is by its name, and what its lines add or take away. */
-function signs({ path, status, binary, blocks, moved }) {
+function signs({ path, status, binary, blocks, moved, special }) {
   const found = new Map();
   const note = (weight, why, line) => {
     const sign = found.get(why) ?? { weight, why, lines: [] };
@@ -103,6 +107,7 @@ function signs({ path, status, binary, blocks, moved }) {
   const isDocs = DOCS.test(path) && !INSTRUCTIONS.test(path);
   if (!isTest && !isDocs) for (const [weight, pattern, why] of PLACES) if (pattern.test(separated(path))) note(weight, why);
 
+  if (special) note(5, special);
   if (status === 'T') note(3, 'was a file and is a link now, or the other way round');
   if (binary && !HARMLESS_BINARY.test(path)) note(5, 'counts as binary: its content was NOT examined');
   const long = blocks.filter(({ added }) => added.some((line) => line.length > MAX_LINE)).map(({ line }) => line);
@@ -157,16 +162,18 @@ export function changeRisk(folder, { base } = {}) {
   if (!common.ok) throw new Error(`Not enough history to see where this branch began. Fetch more of it: git fetch --unshallow`);
   const start = common.out.trim();
 
-  const options = ['-c', 'diff.noprefix=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--no-relative', '--ignore-submodules=dirty', '--submodule=short', start];
+  const options = ['-c', 'diff.noprefix=false', '-c', 'diff.mnemonicPrefix=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--no-relative', '--ignore-submodules=dirty', '--submodule=short', start];
   const list = need(...options, '--name-status', '-z', '--').split('\0').filter(Boolean);
   const names = list.flatMap((status, i) => (i % 2 === 0 ? [{ status: status[0], path: list[i + 1] }] : []));
   const one = (path, ...more) => sectionsOf(need(...options, '-U0', ...more, '--', `:(top,literal)${path}`));
-  // One call for all files is quick, but its headers are only a hint which section belongs to which name: a file that
-  // became a link has two. If anything does not fit, each file is asked for by its name.
-  const sections = sectionsOf(need(...options, '-U0', '--'));
-  const fits = sections.length === names.length && names.every(({ path, status }, i) => status !== 'T' && sections[i].header.endsWith(` b/${path}`));
-  const files = names.map(({ path, status }, i) => {
-    let own = fits ? [sections[i]] : one(path);
+  // One call for all files is quick. A section belongs to a file when its header names it; a file that became a link
+  // has two. Only a name that Git writes in quotes is asked for by itself.
+  const byHeader = new Map();
+  for (const section of sectionsOf(need(...options, '-U0', '--'))) {
+    byHeader.set(section.header, [...(byHeader.get(section.header) ?? []), section]);
+  }
+  const files = names.map(({ path, status }) => {
+    let own = byHeader.get(`diff --git a/${path} b/${path}`) ?? one(path);
     let binary = own.some(({ lines }) => lines.some((line) => /^(Binary files |GIT binary patch)/.test(line)));
     if (binary && !HARMLESS_BINARY.test(path)) {
       // Attributes of the repository can call any file binary, and hide its content. The content decides.
@@ -176,8 +183,15 @@ export function changeRisk(folder, { base } = {}) {
     return { path, status, binary, blocks: binary ? [] : own.flatMap(({ lines }) => blocksOf(lines)) };
   });
   for (const path of need('ls-files', '-z', '--others', '--exclude-standard', '--full-name', '--', root).split('\0').filter(Boolean)) {
-    const stat = lstatSync(join(root, path), { throwIfNoEntry: false });
-    if (!stat?.isFile()) continue; // a link is not followed
+    const stat = lstatSync(join(root, path.replace(/\/$/, '')), { throwIfNoEntry: false });
+    // A link is not followed and a repository inside is not entered: both are named, so that somebody looks.
+    const special = stat?.isSymbolicLink()
+      ? 'is a link: what it points to was NOT examined'
+      : stat?.isDirectory()
+        ? 'is a repository of its own: its content was NOT examined'
+        : null;
+    if (special) files.push({ path, status: 'A', special, binary: false, blocks: [] });
+    if (!stat?.isFile()) continue;
     const text = stat.size > MAX_FILE ? '\0' : readFileSync(join(root, path), 'utf8');
     const binary = text.includes('\0'); // or too large to look at
     files.push({ path, status: 'A', binary, blocks: binary ? [] : [{ line: 1, removed: [], added: text.split('\n') }] });
@@ -206,11 +220,17 @@ export function changeRisk(folder, { base } = {}) {
   } catch { /* no history is no reason to fail */ }
 
   const size = ({ blocks }) => blocks.reduce((sum, { added, removed }) => [sum[0] + added.length, sum[1] + removed.length], [0, 0]);
-  const isMade = ({ path, signs: found }) => LOCK.test(path) || SURELY_MADE.test(path) || (MADE_BY_TOOLS.test(path) && found.length === 0);
+  const isMade = ({ path, signs: found }) => LOCK.test(path) || ((SURELY_MADE.test(path) || MADE_BY_TOOLS.test(path)) && found.length === 0);
   const described = files.map((file) => {
     const [added, removed] = size(file);
-    const unread = LOCK.test(file.path) || SURELY_MADE.test(file.path);
-    const found = unread ? [] : signs(file).filter(({ why }) => !MADE_BY_TOOLS.test(file.path) || WORTH_IT_ANYWHERE.test(why));
+    const found = LOCK.test(file.path)
+      ? []
+      : signs(file).filter(({ why, weight }) => {
+          // A secret or a command counts wherever it stands, also in what a tool is said to have written.
+          if (PACKED.test(file.path)) return SECRET.test(why);
+          if (SURELY_MADE.test(file.path)) return WORTH_IT_ANYWHERE.test(why);
+          return !MADE_BY_TOOLS.test(file.path) || weight >= HEAVY || WORTH_IT_ANYWHERE.test(why);
+        });
     if (often.has(file.path)) found.push({ weight: 2, why: 'changes often and is complicated', lines: [] });
     const score = found.reduce((sum, { weight }) => sum + weight, 0) + Math.log2(1 + added + removed) / 2;
     return { path: file.path, status: file.status, added, removed, score: Math.round(score * 10) / 10, signs: found.map(({ why, lines }) => ({ why, lines: lines.slice(0, 5) })) };

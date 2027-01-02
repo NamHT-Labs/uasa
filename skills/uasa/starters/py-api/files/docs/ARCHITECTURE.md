@@ -7,7 +7,7 @@ imports point inwards, towards the rules. That is why a rule can be tested witho
 src/{{nameSnake}}/
   main.py                create_app(): assembles modules and chooses adapters
   config.py              environment variables, checked at the start
-  shared/                AppError and its translation to HTTP; knows no module
+  shared/                AppError, its translation to HTTP, the size limit of a request; knows no module
   modules/<name>/
     __init__.py          the only thing other code may import
     _domain/             frozen dataclasses and pure rules
@@ -34,8 +34,10 @@ The contracts in `pyproject.toml` enforce this table, also for indirect imports.
 
 ## A request, step by step
 
-`POST /tasks/{id}/complete` → `_http/routes.py` → `TaskService.complete` loads the task through the port
-→ `complete_task` applies the rule → the port saves → the route maps the task to a response.
+`POST /tasks/{id}/complete` → `_http/routes.py` → `TaskService.complete` asks the port to update the task
+→ `complete_task` applies the rule, and the adapter saves in the same step → the route maps the task to a response.
+Reading first and saving later would let two requests complete one task. A database adapter needs a
+transaction with a row lock, or a version column.
 A failure is raised as `AppError`; `shared/http_errors.py` answers `{"error": {"code", "message"}}`.
 
 ## Where does it go?
@@ -43,7 +45,7 @@ A failure is raised as `AppError`; `shared/http_errors.py` answers `{"error": {"
 | You have | It belongs in |
 |---|---|
 | "A task can be completed once" | `_domain` |
-| "Load, apply the rule, save" | `_application` |
+| "Load, apply the rule, save" | `_application`, as one `update` of the port |
 | SQL, an HTTP client, a model file | `_infrastructure`, behind a port |
 | The shape of a request or response | `_http/schemas.py` |
 | A new environment variable | `config.py` and `.env.example` |
@@ -61,4 +63,5 @@ Tests may import private layers; other modules may not.
 
 ## Leave out what you do not need
 
-A module without rules of its own needs no `_domain`. Remove the layer from that module and mark it optional in the contract: `(_domain)`.
+A module without rules of its own needs no `_domain`. Every layer is optional in the contract, so leave the folder out.
+A folder with another name is not checked.

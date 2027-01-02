@@ -16,7 +16,7 @@ import (
 // New returns the handler of the whole API.
 func New(logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", httpx.NotFound)
+	mux.Handle("/", httpx.NoRoute(mux))
 	mux.Handle("GET /health", httpx.Handle(logger, func(w http.ResponseWriter, _ *http.Request) error {
 		return httpx.Write(w, http.StatusOK, map[string]string{"status": "ok"})
 	}))

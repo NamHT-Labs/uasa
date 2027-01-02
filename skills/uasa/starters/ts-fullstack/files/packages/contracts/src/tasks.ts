@@ -18,3 +18,4 @@ export const taskListResponse = z.object({ items: z.array(taskResponse) });
 
 export type CreateTaskBody = z.infer<typeof createTaskBody>;
 export type TaskResponse = z.infer<typeof taskResponse>;
+export type TaskListResponse = z.infer<typeof taskListResponse>;

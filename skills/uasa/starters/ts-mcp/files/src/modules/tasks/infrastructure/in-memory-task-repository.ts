@@ -10,9 +10,15 @@ export class InMemoryTaskRepository implements TaskRepository {
     return Promise.resolve();
   }
 
-  findById(owner: string, id: string): Promise<Task | null> {
-    const task = this.#tasks.get(id);
-    return Promise.resolve(task?.owner === owner ? task : null);
+  update(owner: string, id: string, change: (task: Task) => Task): Promise<Task | null> {
+    // Read and write without a pause between them. A `change` that throws rejects the promise.
+    return Promise.resolve().then(() => {
+      const task = this.#tasks.get(id);
+      if (task?.owner !== owner) return null;
+      const changed = change(task);
+      this.#tasks.set(id, changed);
+      return changed;
+    });
   }
 
   list(owner: string, limit: number): Promise<Task[]> {

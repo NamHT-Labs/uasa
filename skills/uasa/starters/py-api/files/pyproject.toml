@@ -52,7 +52,8 @@ include_external_packages = true
 name = "Imports inside a module point inwards"
 type = "layers"
 containers = ["{{nameSnake}}.modules.*"]
-layers = ["_http | _infrastructure", "_application", "_domain"]
+# In parentheses: a module may leave that layer out.
+layers = ["(_http) | (_infrastructure)", "(_application)", "(_domain)"]
 
 [[tool.importlinter.contracts]]
 name = "Modules use each other only through their __init__"

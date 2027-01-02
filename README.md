@@ -138,6 +138,16 @@ language: en
 
 `strict` stops after requirements, after architecture, before code and after each milestone; `balanced`, the default, before code and after each milestone; `autonomous` only before steps that are hard to undo. More: [configuration](docs/configuration.md).
 
+## The gate hook (Claude Code)
+
+With the plugin, "no code before approval" is more than a sentence the agent reads. While `project-blueprint/status.yaml` exists and gate G3 is closed:
+
+- writing or editing code is **denied**; documents and the blueprint folder stay open;
+- the change that opens the gate becomes a **question to you**, so the agent cannot approve its own design;
+- the plain ways round it through the shell (`>`, `tee`, `sed -i`, `cp`, `mv`, `git apply`) are denied too.
+
+A project without a blueprint is not affected. To switch it off, set `UASA_GUARD=off` in the environment Claude Code runs in, or waive G3. It is a guard, not a sandbox: a program the agent runs can still write files. It needs Node.js 22.
+
 ## Documentation
 
 | Read | For |
@@ -163,7 +173,7 @@ docs/               this documentation
 tests/              tests, compatibility, evaluation with real agents
 evals/              cases that measure the skills with and without UASA
 src/checker/        source of the blueprint checker
-hooks/              a hint for Claude Code in folders without code, and a monthly reminder of the radar
+hooks/              for Claude Code: the gate before code, a hint in folders without code, a radar reminder
 install.sh          installer for all agents
 ```
 

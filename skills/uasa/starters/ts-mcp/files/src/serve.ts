@@ -14,7 +14,10 @@ export async function serve(
     maxRequestBodySize: 1_000_000,
   });
   const server = createServer({ requestTimeout: 30_000 }, (request, response) => {
-    if (!hostIsOurs(request, response) || !originIsOurs(request, response)) return;
+    // A platform checks the health by the address of a machine, not by our name. The name it sent is replaced,
+    // so that it cannot choose which address answers.
+    if (request.url === '/health') request.headers.host = 'localhost';
+    else if (!hostIsOurs(request, response) || !originIsOurs(request, response)) return;
     void handle(request as Parameters<typeof handle>[0], response); // Node allows undefined where the SDK does not
   });
   await new Promise<void>((resolve, reject) => {

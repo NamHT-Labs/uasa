@@ -27,12 +27,11 @@ export class TaskService {
 
   /** The task of somebody else is answered like one that does not exist, so that nobody can search for ids. */
   async complete(user: string, id: string): Promise<Task> {
-    const task = await this.#tasks.findById(user, id);
-    if (!task) {
+    const now = this.#now();
+    const completed = await this.#tasks.update(user, id, (task) => completeTask(task, now));
+    if (!completed) {
       throw new AppError('not_found', 'task_not_found', 'There is no such task. Use list-tasks for the ids.');
     }
-    const completed = completeTask(task, this.#now());
-    await this.#tasks.save(completed);
     return completed;
   }
 

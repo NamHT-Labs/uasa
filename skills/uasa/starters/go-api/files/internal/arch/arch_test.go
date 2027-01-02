@@ -29,14 +29,25 @@ func feature(pkg string) (name, adapter string) {
 	return name, adapter
 }
 
+// What the top package of a feature may import from this module, besides the top packages of other features.
+const shared = "internal/platform/apperr"
+
 // broken returns the rule that the import breaks, or nothing. Change it together with docs/ARCHITECTURE.md.
 func broken(from, imported string) string {
 	name, adapter := feature(from)
 	target, isLocal := strings.CutPrefix(imported, module)
+	rules := name != "" && adapter == ""
+	const onlyThese = "rules use only the standard library, platform/apperr and other features"
 	if !isLocal {
-		outside := imported == "net/http" || strings.HasPrefix(imported, "net/http/") || strings.HasPrefix(imported, "database/")
-		if name != "" && adapter == "" && outside {
+		// Only the path of a module outside the standard library starts with a domain.
+		domain, _, _ := strings.Cut(imported, "/")
+		switch {
+		case !rules:
+			return ""
+		case imported == "net/http" || strings.HasPrefix(imported, "net/http/") || strings.HasPrefix(imported, "database/"):
 			return "rules know no HTTP and no database"
+		case strings.Contains(domain, "."):
+			return onlyThese
 		}
 		return ""
 	}
@@ -46,6 +57,9 @@ func broken(from, imported string) string {
 	case other == "":
 		if name != "" && target == "internal/app" {
 			return "features do not know the application"
+		}
+		if rules && target != shared {
+			return onlyThese
 		}
 		return ""
 	case strings.HasPrefix(from, "internal/platform") || from == "internal/config":

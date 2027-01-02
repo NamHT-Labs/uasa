@@ -19,7 +19,7 @@ dependencies point inwards, towards the rules. That is why a rule can be tested 
 | Layer | May use | Must not use |
 |---|---|---|
 | `domain` | the JDK, `shared` | every other layer, Spring, Jackson, JPA |
-| `application` | `domain`, `@Service`, `@Transactional` | `infrastructure`, `web`, HTTP and database types |
+| `application` | `domain`, `@Service`, `@Transactional` | `infrastructure`, `web`, the rest of Spring, Jackson, HTTP and database types |
 | `infrastructure` | `application`, `domain`, Spring Data, clients | `web` |
 | `web` | `application`, `domain`, Spring MVC | `infrastructure` |
 | another module | the types in its top package | any package below it |
@@ -29,8 +29,8 @@ dependencies point inwards, towards the rules. That is why a rule can be tested 
 
 ## A request, step by step
 
-`POST /tasks/{id}/complete` → `TaskController` → `TaskService.complete` loads the task through the port
-→ `Task.complete` applies the rule → the port saves → the controller maps the task to a response.
+`POST /tasks/{id}/complete` → `TaskController` → `TaskService.complete` asks the port to update the task
+→ `Task.complete` applies the rule inside that one atomic step → the controller maps the task to a response.
 A failure is thrown as `AppException`; `ApiExceptionHandler` answers `{ "error": { "code", "message", "details" } }`.
 
 ## Where does it go?

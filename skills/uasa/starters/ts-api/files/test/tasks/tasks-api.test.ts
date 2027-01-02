@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../../src/app.ts';
-import { taskResponse } from '../../src/modules/tasks/http/task.schemas.ts';
+import { taskListResponse, taskResponse } from '../../src/modules/tasks/http/task.schemas.ts';
+import { errorResponse } from '../../src/shared/http/error-response.ts';
 
 const post = (app: ReturnType<typeof buildApp>, url: string, payload?: object) =>
   app.inject({ method: 'POST', url, ...(payload && { payload }) });
@@ -16,7 +17,7 @@ describe('/tasks', () => {
     expect(taskResponse.parse(completed.json()).completedAt).not.toBeNull();
 
     const list = await app.inject('/tasks');
-    expect(list.json()).toEqual({ items: [completed.json()] });
+    expect(taskListResponse.parse(list.json())).toEqual({ items: [completed.json()] });
   });
 
   it.each([
@@ -28,7 +29,7 @@ describe('/tasks', () => {
   ])('answers %s with a stable error code', async (_case, url, payload, status, code) => {
     const response = await post(buildApp(), url, payload);
     expect(response.statusCode).toBe(status);
-    expect(response.json()).toMatchObject({ error: { code } });
+    expect(errorResponse.parse(response.json())).toMatchObject({ error: { code } });
   });
 
   it('does not complete a task twice', async () => {

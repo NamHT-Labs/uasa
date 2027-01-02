@@ -1,6 +1,9 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { chmod, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { run } from '../src/cli.ts';
 import { JsonFileStore } from '../src/store/json-file-store.ts';
@@ -41,10 +44,35 @@ it('shows the help', async () => {
   expect((await call()).out).toContain('add <title>');
 });
 
-it('does not overwrite a damaged file', async () => {
-  await writeFile(join(folder, 'tasks.json'), '{');
-  expect(await call('add', 'x')).toMatchObject({
-    code: 1,
-    error: expect.stringContaining('damaged') as string,
-  });
+it.each(['{', '[null]', '[{"foo":1}]'])('does not overwrite a damaged file: %s', async (content) => {
+  const file = join(folder, 'tasks.json');
+  await writeFile(file, content);
+  const damaged = { code: 1, out: '', error: expect.stringContaining('damaged') as string };
+  expect(await call('add', 'x')).toMatchObject(damaged);
+  expect(await call('list')).toMatchObject(damaged);
+  expect(await readFile(file, 'utf8')).toBe(content);
+});
+
+// Windows has no permission bits of this kind.
+it.skipIf(process.platform === 'win32')('keeps the permissions of the file', async () => {
+  const file = join(folder, 'tasks.json');
+  await call('add', 'a');
+  await chmod(file, 0o600);
+  await call('add', 'b');
+  expect((await stat(file)).mode & 0o777).toBe(0o600);
+});
+
+it('stops quietly when the reader of a pipe goes away, as with `list | head -1`', async () => {
+  const file = join(folder, 'tasks.json');
+  const task = { title: 'x'.repeat(100), createdAt: '2026-01-02T00:00:00.000Z', completedAt: null };
+  await writeFile(file, JSON.stringify(Array.from({ length: 5000 }, (_, i) => ({ id: i + 1, ...task }))));
+
+  const main = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+  const child = spawn(process.execPath, [main, 'list'], { env: { ...process.env, TASKS_FILE: file } });
+  let error = '';
+  child.stderr.on('data', (chunk: Buffer) => (error += chunk.toString()));
+  child.stdout.once('data', () => child.stdout.destroy());
+  const [code] = (await once(child, 'close')) as [number];
+
+  expect({ code, error }).toEqual({ code: 0, error: '' });
 });

@@ -2,7 +2,7 @@
 // Where does change hurt? Files that change often AND are complicated, and files that always change together.
 // Reads only Git and the files themselves. A hint where to look, no verdict.
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { asData, gitIn } from './shared.mjs';
@@ -33,7 +33,7 @@ export function hotspots(folder, { since = '12 months ago', limit = 12 } = {}) {
   const root = top.stdout.trim();
   const log = git('log', '--no-merges', `--since=${since}`, '--name-only', '--format=%x00', '--relative', '--', '.');
   const commits = log.stdout.split('\0').map((block) => [...new Set(block.split('\n').map((line) => line.trim()).filter(Boolean))]).filter((files) => files.length > 0);
-  const wanted = (file) => CODE.has(extname(file).toLowerCase()) && !IGNORED.test(file) && existsSync(join(folder, file));
+  const wanted = (file) => CODE.has(extname(file).toLowerCase()) && !IGNORED.test(file) && lstatSync(join(folder, file), { throwIfNoEntry: false })?.isFile(); // a link is not read
 
   const changes = new Map();
   const together = new Map();
@@ -56,7 +56,7 @@ export function hotspots(folder, { since = '12 months ago', limit = 12 } = {}) {
   };
   const files = [...changes].filter(([file]) => !TEST.test(file)).map(([file, count]) => {
     const path = join(folder, file);
-    if (statSync(path).size > 2_000_000) return null;
+    if (lstatSync(path).size > 2_000_000) return null;
     const text = readFileSync(path, 'utf8');
     const weight = complexity(text);
     return { file, changes: count, lines: text.split('\n').length, complexity: Math.round(weight), score: count * Math.sqrt(weight + 1), tested: tests.some((test) => test.includes(stem(file))) };

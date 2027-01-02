@@ -9,5 +9,5 @@ export default defineConfig({
       'server-only': fileURLToPath(new URL('./test/server-only.ts', import.meta.url)),
     },
   },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', include: ['test/**/*.test.{ts,tsx}'] },
 });

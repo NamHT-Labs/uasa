@@ -80,6 +80,56 @@
       "path": "src/common/probe.ts",
       "content": "export { tasksModule } from '../modules/tasks/index.ts';\n",
       "expect": "Common code does not know the modules"
+    },
+    {
+      "path": "src/modules/tasks/entities/probe.ts",
+      "content": "import 'fs';\n",
+      "expect": "Entities are pure"
+    },
+    {
+      "path": "src/modules/tasks/entities/probe.ts",
+      "content": "export { readConfig } from '../../../config/config.ts';\n",
+      "expect": "Entities are pure"
+    },
+    {
+      "path": "src/modules/tasks/entities/probe.ts",
+      "content": "export { buildApp } from '../../../app.ts';\n",
+      "expect": "Entities are pure"
+    },
+    {
+      "path": "src/modules/tasks/entities/probe.ts",
+      "content": "export { validTitle } from '../validators/task.validator.ts';\n",
+      "expect": "Entities are pure"
+    },
+    {
+      "path": "src/modules/tasks/validators/probe.ts",
+      "content": "export { createTask } from '../entities/task.entity.ts';\n",
+      "expect": "Validators know rules"
+    },
+    {
+      "path": "src/modules/tasks/services/probe.ts",
+      "content": "export { PostgresTaskRepository } from '../repositories/postgres-task.repository.ts';\n",
+      "expect": "not its implementation"
+    },
+    {
+      "path": "src/modules/tasks/services/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../index.ts';\n",
+      "expect": "not its implementation"
+    },
+    {
+      "path": "src/modules/tasks/controllers/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../index.ts';\n",
+      "expect": "Controllers call services"
+    },
+    {
+      "path": "src/modules/tasks/services/probe.ts",
+      "content": "export const load = () => import('../repositories/in-memory-task.repository.ts');\n",
+      "expect": "the border rules do not see import()"
+    },
+    {
+      "path": "src/jobs/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../modules/tasks/repositories/in-memory-task.repository.ts';\n",
+      "expect": "Use a module only through its index.ts"
     }
   ]
 }

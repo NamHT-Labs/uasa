@@ -1,7 +1,8 @@
 import type { FastifyPluginCallback } from 'fastify';
+import { parseInput } from '../../../shared/http/parse-input.ts';
 import { TaskService, type TaskServiceDependencies } from '../application/task-service.ts';
 import type { Task } from '../domain/task.ts';
-import { createTaskBody, taskParams, type TaskResponse } from './task.schemas.ts';
+import { createTaskBody, taskParams, type TaskListResponse, type TaskResponse } from './task.schemas.ts';
 
 const toResponse = (task: Task): TaskResponse => ({
   id: task.id,
@@ -14,15 +15,16 @@ export function tasksModule(dependencies: TaskServiceDependencies): FastifyPlugi
   const service = new TaskService(dependencies);
 
   return (app, _options, done) => {
-    app.get('/', async () => ({ items: (await service.list()).map(toResponse) }));
+    // Nobody is asked who they are. With a login, check here what this person may do, before the service is called.
+    app.get('/', async (): Promise<TaskListResponse> => ({ items: (await service.list()).map(toResponse) }));
 
     app.post('/', async (request, reply) => {
-      const { title } = createTaskBody.parse(request.body);
+      const { title } = parseInput(createTaskBody, request.body);
       return reply.status(201).send(toResponse(await service.create(title)));
     });
 
     app.post('/:id/complete', async (request) => {
-      const { id } = taskParams.parse(request.params);
+      const { id } = parseInput(taskParams, request.params);
       return toResponse(await service.complete(id));
     });
 

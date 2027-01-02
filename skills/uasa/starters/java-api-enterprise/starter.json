@@ -77,6 +77,11 @@
       "path": "src/main/java/__package__/common/Probe.java",
       "content": "package {{package}}.common;\n\nclass Probe {\n    {{package}}.tasks.entity.Task task;\n}\n",
       "expect": "Common code does not know the modules"
+    },
+    {
+      "path": "src/main/java/__package__/tasks/controller/Probe.java",
+      "content": "package {{package}}.tasks.controller;\n\nclass Probe {\n    java.util.List<{{package}}.tasks.entity.Task> tasks() {\n        return null;\n    }\n}\n",
+      "expect": "Controllers answer with DTOs"
     }
   ]
 }

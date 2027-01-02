@@ -48,7 +48,7 @@ var require_identity = __commonJS({
     var SEQ = /* @__PURE__ */ Symbol.for("yaml.seq");
     var NODE_TYPE = /* @__PURE__ */ Symbol.for("yaml.node.type");
     var isAlias = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === ALIAS;
-    var isDocument = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === DOC;
+    var isDocument2 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === DOC;
     var isMap = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === MAP;
     var isPair = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === PAIR;
     var isScalar = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === SCALAR;
@@ -84,7 +84,7 @@ var require_identity = __commonJS({
     exports.hasAnchor = hasAnchor;
     exports.isAlias = isAlias;
     exports.isCollection = isCollection;
-    exports.isDocument = isDocument;
+    exports.isDocument = isDocument2;
     exports.isMap = isMap;
     exports.isNode = isNode;
     exports.isPair = isPair;
@@ -267,10 +267,10 @@ var require_directives = __commonJS({
     };
     var escapeTagName = (tn) => tn.replace(/[!,[\]{}]/g, (ch) => escapeChars[ch]);
     var Directives = class _Directives {
-      constructor(yaml, tags) {
+      constructor(yaml2, tags) {
         this.docStart = null;
         this.docEnd = false;
-        this.yaml = Object.assign({}, _Directives.defaultYaml, yaml);
+        this.yaml = Object.assign({}, _Directives.defaultYaml, yaml2);
         this.tags = Object.assign({}, _Directives.defaultTags, tags);
       }
       clone() {
@@ -3999,10 +3999,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start, key, sep: sep2, value } = collItem;
+        const { start, key, sep: sep3, value } = collItem;
         const keyProps = resolveProps.resolveProps(start, {
           indicator: "explicit-key-ind",
-          next: key ?? sep2?.[0],
+          next: key ?? sep3?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -4016,7 +4016,7 @@ var require_resolve_block_map = __commonJS({
             else if ("indent" in key && key.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
-          if (!keyProps.anchor && !keyProps.tag && !sep2) {
+          if (!keyProps.anchor && !keyProps.tag && !sep3) {
             commentEnd = keyProps.end;
             if (keyProps.comment) {
               if (map.comment)
@@ -4040,7 +4040,7 @@ var require_resolve_block_map = __commonJS({
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-        const valueProps = resolveProps.resolveProps(sep2 ?? [], {
+        const valueProps = resolveProps.resolveProps(sep3 ?? [], {
           indicator: "map-value-ind",
           next: value,
           offset: keyNode.range[2],
@@ -4056,7 +4056,7 @@ var require_resolve_block_map = __commonJS({
             if (ctx.options.strict && keyProps.start < valueProps.found.offset - 1024)
               onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key");
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep2, null, valueProps, onError);
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep3, null, valueProps, onError);
           if (ctx.schema.compat)
             utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError);
           offset = valueNode.range[2];
@@ -4147,7 +4147,7 @@ var require_resolve_end = __commonJS({
       let comment = "";
       if (end) {
         let hasSpace = false;
-        let sep2 = "";
+        let sep3 = "";
         for (const token of end) {
           const { source, type } = token;
           switch (type) {
@@ -4161,13 +4161,13 @@ var require_resolve_end = __commonJS({
               if (!comment)
                 comment = cb;
               else
-                comment += sep2 + cb;
-              sep2 = "";
+                comment += sep3 + cb;
+              sep3 = "";
               break;
             }
             case "newline":
               if (comment)
-                sep2 += source;
+                sep3 += source;
               hasSpace = true;
               break;
             default:
@@ -4210,18 +4210,18 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc.offset + fc.start.source.length;
       for (let i = 0; i < fc.items.length; ++i) {
         const collItem = fc.items[i];
-        const { start, key, sep: sep2, value } = collItem;
+        const { start, key, sep: sep3, value } = collItem;
         const props = resolveProps.resolveProps(start, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep2?.[0],
+          next: key ?? sep3?.[0],
           offset,
           onError,
           parentIndent: fc.indent,
           startOnNewline: false
         });
         if (!props.found) {
-          if (!props.anchor && !props.tag && !sep2 && !value) {
+          if (!props.anchor && !props.tag && !sep3 && !value) {
             if (i === 0 && props.comma)
               onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`);
             else if (i < fc.items.length - 1)
@@ -4275,8 +4275,8 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap && !sep2 && !props.found) {
-          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep2, null, props, onError);
+        if (!isMap && !sep3 && !props.found) {
+          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep3, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
           if (isBlock(value))
@@ -4288,7 +4288,7 @@ var require_resolve_flow_collection = __commonJS({
           if (isBlock(key))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
-          const valueProps = resolveProps.resolveProps(sep2 ?? [], {
+          const valueProps = resolveProps.resolveProps(sep3 ?? [], {
             flow: fcName,
             indicator: "map-value-ind",
             next: value,
@@ -4299,8 +4299,8 @@ var require_resolve_flow_collection = __commonJS({
           });
           if (valueProps.found) {
             if (!isMap && !props.found && ctx.options.strict) {
-              if (sep2)
-                for (const st of sep2) {
+              if (sep3)
+                for (const st of sep3) {
                   if (st === valueProps.found)
                     break;
                   if (st.type === "newline") {
@@ -4317,7 +4317,7 @@ var require_resolve_flow_collection = __commonJS({
             else
               onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`);
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep2, null, valueProps, onError) : null;
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep3, null, valueProps, onError) : null;
           if (valueNode) {
             if (isBlock(value))
               onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
@@ -4497,7 +4497,7 @@ var require_resolve_block_scalar = __commonJS({
           chompStart = i + 1;
       }
       let value = "";
-      let sep2 = "";
+      let sep3 = "";
       let prevMoreIndented = false;
       for (let i = 0; i < contentStart; ++i)
         value += lines[i][0].slice(trimIndent) + "\n";
@@ -4514,24 +4514,24 @@ var require_resolve_block_scalar = __commonJS({
           indent = "";
         }
         if (type === Scalar.Scalar.BLOCK_LITERAL) {
-          value += sep2 + indent.slice(trimIndent) + content;
-          sep2 = "\n";
+          value += sep3 + indent.slice(trimIndent) + content;
+          sep3 = "\n";
         } else if (indent.length > trimIndent || content[0] === "	") {
-          if (sep2 === " ")
-            sep2 = "\n";
-          else if (!prevMoreIndented && sep2 === "\n")
-            sep2 = "\n\n";
-          value += sep2 + indent.slice(trimIndent) + content;
-          sep2 = "\n";
+          if (sep3 === " ")
+            sep3 = "\n";
+          else if (!prevMoreIndented && sep3 === "\n")
+            sep3 = "\n\n";
+          value += sep3 + indent.slice(trimIndent) + content;
+          sep3 = "\n";
           prevMoreIndented = true;
         } else if (content === "") {
-          if (sep2 === "\n")
+          if (sep3 === "\n")
             value += "\n";
           else
-            sep2 = "\n";
+            sep3 = "\n";
         } else {
-          value += sep2 + content;
-          sep2 = " ";
+          value += sep3 + content;
+          sep3 = " ";
           prevMoreIndented = false;
         }
       }
@@ -4714,25 +4714,25 @@ var require_resolve_flow_scalar = __commonJS({
         trimBoth = /^[ \t]+|[ \t]+$/g;
       }
       let res = match[1].replace(trimEnd, "");
-      let sep2 = " ";
+      let sep3 = " ";
       let pos = line.lastIndex;
       while (match = line.exec(source)) {
         const lm = match[1].replace(trimBoth, "");
         if (lm === "") {
-          if (sep2 === "\n")
-            res += sep2;
+          if (sep3 === "\n")
+            res += sep3;
           else
-            sep2 = "\n";
+            sep3 = "\n";
         } else {
-          res += sep2 + lm;
-          sep2 = " ";
+          res += sep3 + lm;
+          sep3 = " ";
         }
         pos = line.lastIndex;
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
       match = last.exec(source);
-      return res + sep2 + (match?.[1] ?? "");
+      return res + sep3 + (match?.[1] ?? "");
     }
     function doubleQuotedValue(source, onError) {
       let res = "";
@@ -5542,14 +5542,14 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start, key, sep: sep2, value }) {
+    function stringifyItem({ start, key, sep: sep3, value }) {
       let res = "";
       for (const st of start)
         res += st.source;
       if (key)
         res += stringifyToken(key);
-      if (sep2)
-        for (const st of sep2)
+      if (sep3)
+        for (const st of sep3)
           res += st.source;
       if (value)
         res += stringifyToken(value);
@@ -6716,18 +6716,18 @@ var require_parser = __commonJS({
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start = getFirstKeyStartProps(prev);
-          let sep2;
+          let sep3;
           if (scalar.end) {
-            sep2 = scalar.end;
-            sep2.push(this.sourceToken);
+            sep3 = scalar.end;
+            sep3.push(this.sourceToken);
             delete scalar.end;
           } else
-            sep2 = [this.sourceToken];
+            sep3 = [this.sourceToken];
           const map = {
             type: "block-map",
             offset: scalar.offset,
             indent: scalar.indent,
-            items: [{ start, key: scalar, sep: sep2 }]
+            items: [{ start, key: scalar, sep: sep3 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map;
@@ -6880,15 +6880,15 @@ var require_parser = __commonJS({
                 } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                   const start2 = getFirstKeyStartProps(it.start);
                   const key = it.key;
-                  const sep2 = it.sep;
-                  sep2.push(this.sourceToken);
+                  const sep3 = it.sep;
+                  sep3.push(this.sourceToken);
                   delete it.key;
                   delete it.sep;
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start2, key, sep: sep2 }]
+                    items: [{ start: start2, key, sep: sep3 }]
                   });
                 } else if (start.length > 0) {
                   it.sep = it.sep.concat(start, this.sourceToken);
@@ -7082,13 +7082,13 @@ var require_parser = __commonJS({
             const prev = getPrevProps(parent);
             const start = getFirstKeyStartProps(prev);
             fixFlowSeqItems(fc);
-            const sep2 = fc.end.splice(1, fc.end.length);
-            sep2.push(this.sourceToken);
+            const sep3 = fc.end.splice(1, fc.end.length);
+            sep3.push(this.sourceToken);
             const map = {
               type: "block-map",
               offset: fc.offset,
               indent: fc.indent,
-              items: [{ start, key: fc, sep: sep2 }]
+              items: [{ start, key: fc, sep: sep3 }]
             };
             this.onKeyLine = true;
             this.stack[this.stack.length - 1] = map;
@@ -7266,7 +7266,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse4(src, reviver, options) {
+    function parse5(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -7307,7 +7307,7 @@ var require_public_api = __commonJS({
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
-    exports.parse = parse4;
+    exports.parse = parse5;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
     exports.stringify = stringify;
@@ -10345,7 +10345,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve4.call(this, root, ref);
+      let _sch = resolve5.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
@@ -10372,7 +10372,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve4(root, ref) {
+    function resolve5(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -11232,11 +11232,11 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse4(serialize(uri, options), options);
+        parse5(serialize(uri, options), options);
       }
       return uri;
     }
-    function resolve4(baseURI, relativeURI, options) {
+    function resolve5(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -11272,50 +11272,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative2, options, skipNormalization) {
+    function resolveComponent(base, relative3, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse4(serialize(base, options), options);
-        relative2 = parse4(serialize(relative2, options), options);
+        base = parse5(serialize(base, options), options);
+        relative3 = parse5(serialize(relative3, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative2.scheme) {
-        target.scheme = relative2.scheme;
-        target.userinfo = relative2.userinfo;
-        target.host = relative2.host;
-        target.port = relative2.port;
-        target.path = removeDotSegments(relative2.path || "");
-        target.query = relative2.query;
+      if (!options.tolerant && relative3.scheme) {
+        target.scheme = relative3.scheme;
+        target.userinfo = relative3.userinfo;
+        target.host = relative3.host;
+        target.port = relative3.port;
+        target.path = removeDotSegments(relative3.path || "");
+        target.query = relative3.query;
       } else {
-        if (relative2.userinfo !== void 0 || relative2.host !== void 0 || relative2.port !== void 0) {
-          target.userinfo = relative2.userinfo;
-          target.host = relative2.host;
-          target.port = relative2.port;
-          target.path = removeDotSegments(relative2.path || "");
-          target.query = relative2.query;
+        if (relative3.userinfo !== void 0 || relative3.host !== void 0 || relative3.port !== void 0) {
+          target.userinfo = relative3.userinfo;
+          target.host = relative3.host;
+          target.port = relative3.port;
+          target.path = removeDotSegments(relative3.path || "");
+          target.query = relative3.query;
         } else {
-          if (!relative2.path) {
+          if (!relative3.path) {
             target.path = base.path;
-            if (relative2.query !== void 0) {
-              target.query = relative2.query;
+            if (relative3.query !== void 0) {
+              target.query = relative3.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative2.path[0] === "/") {
-              target.path = removeDotSegments(relative2.path);
+            if (relative3.path[0] === "/") {
+              target.path = removeDotSegments(relative3.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative2.path;
+                target.path = "/" + relative3.path;
               } else if (!base.path) {
-                target.path = relative2.path;
+                target.path = relative3.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative2.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative3.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative2.query;
+            target.query = relative3.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -11323,7 +11323,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative2.fragment;
+      target.fragment = relative3.fragment;
       return target;
     }
     function equal(uriA, uriB, options) {
@@ -11594,7 +11594,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
-    function parse4(uri, opts) {
+    function parse5(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -11627,11 +11627,11 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize2,
-      resolve: resolve4,
+      resolve: resolve5,
       resolveComponent,
       equal,
       serialize,
-      parse: parse4
+      parse: parse5
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -14902,7 +14902,8 @@ var require__ = __commonJS({
 });
 
 // src/checker/cli.mjs
-import { resolve as resolve3 } from "node:path";
+import { readFileSync as readFileSync5 } from "node:fs";
+import { resolve as resolve4 } from "node:path";
 
 // src/checker/check-code.mjs
 var import_yaml2 = __toESM(require_dist(), 1);
@@ -15028,9 +15029,9 @@ function tokenize(sql) {
     word.lastIndex = dollar.lastIndex = i;
     if (sql.startsWith("/*", i)) i = after("*/", i + 2);
     else if (`'"\``.includes(char)) {
-      const isBackslash = sql.startsWith(`'\\'`, i);
       let end = i + 1;
-      while (end < sql.length && sql[end] !== char) end += sql[end] === "\\" && !isBackslash ? 2 : 1;
+      const escapes = () => sql[end] === "\\" && !(sql[end + 1] === char && /^([\s,);]|$)/.test(sql[end + 2] ?? ""));
+      while (end < sql.length && sql[end] !== char) end += escapes() ? 2 : 1;
       tokens.push({ kind: char === "'" ? "text" : "name", value: sql.slice(i + 1, end) });
       i = end + 1;
     } else if (dollar.test(sql)) i = after(sql.slice(i, dollar.lastIndex), dollar.lastIndex);
@@ -15091,8 +15092,8 @@ function isConstraint(item) {
   if (isWord(first, "exclude")) return isWord(second, "using") || isSign(second, "(");
   if (isWord(first, "period")) return isWord(second, "for");
   if (!isWord(first, "key", "index", "fulltext", "spatial")) return false;
-  const inside = item[item.findIndex((token) => isSign(token, "(")) + 1];
-  return item.some((token) => isSign(token, "(")) && inside?.kind !== "text" && !/^\d/.test(inside?.value ?? "");
+  const inside2 = item[item.findIndex((token) => isSign(token, "(")) + 1];
+  return item.some((token) => isSign(token, "(")) && inside2?.kind !== "text" && !/^\d/.test(inside2?.value ?? "");
 }
 function schemaAfter(files) {
   const tables = /* @__PURE__ */ new Map();
@@ -15109,48 +15110,51 @@ function schemaAfter(files) {
     });
   };
   const addColumn = (columns, item) => {
-    const read = reader(item);
-    const name = read.name();
-    const [type, next] = read.rest();
-    columns.set(name, { type: read.name(), values: isWord(type, "enum") && isSign(next, "(") ? new Set(texts(bracket(read.rest(), 0))) : null });
+    const read2 = reader(item);
+    const name = read2.name();
+    const [type, next] = read2.rest();
+    columns.set(name, { type: read2.name(), values: isWord(type, "enum") && isSign(next, "(") ? new Set(texts(bracket(read2.rest(), 0))) : null });
     applyChecks(columns, item);
   };
   const addItems = (columns, items) => {
     for (const item of items) if (!isConstraint(item)) addColumn(columns, item);
     for (const item of items) if (isConstraint(item)) applyChecks(columns, item);
   };
-  function create(read) {
-    if (isWord(read.peek(), "temp", "temporary")) return;
-    read.skip("unlogged", "global", "local");
-    if (isWord(read.peek(), "temp", "temporary")) return;
-    if (isWord(read.peek(), "type")) {
-      read.skip("type");
-      const name2 = read.name();
-      const values = texts(read.rest());
-      if (read.rest().some((token) => isWord(token, "enum"))) types.set(name2, new Set(values));
+  function create(read2) {
+    if (isWord(read2.peek(), "temp", "temporary")) return;
+    read2.skip("unlogged", "global", "local");
+    if (isWord(read2.peek(), "temp", "temporary")) return;
+    if (isWord(read2.peek(), "type")) {
+      read2.skip("type");
+      const name2 = read2.name();
+      const values = texts(read2.rest());
+      if (read2.rest().some((token) => isWord(token, "enum"))) types.set(name2, new Set(values));
       return;
     }
-    if (!isWord(read.peek(), "table")) return;
-    read.skip("table", "if", "not", "exists");
-    const name = read.name();
-    if (!isSign(read.peek(), "(")) return;
+    if (!isWord(read2.peek(), "table")) return;
+    read2.skip("table");
+    const onlyIfNew = isWord(read2.peek(), "if");
+    read2.skip("if", "not", "exists");
+    const name = read2.name();
+    if (onlyIfNew && tables.has(name)) return;
+    if (!isSign(read2.peek(), "(")) return;
     const columns = /* @__PURE__ */ new Map();
-    addItems(columns, split(bracket(read.rest(), 0), ","));
+    addItems(columns, split(bracket(read2.rest(), 0), ","));
     tables.set(name, columns);
   }
-  function alter(read) {
-    if (isWord(read.peek(), "type")) {
-      read.skip("type");
-      const values = types.get(read.name());
-      if (isWord(read.peek(), "add")) texts(read.rest()).slice(0, 1).forEach((value) => values?.add(value));
+  function alter(read2) {
+    if (isWord(read2.peek(), "type")) {
+      read2.skip("type");
+      const values = types.get(read2.name());
+      if (isWord(read2.peek(), "add")) texts(read2.rest()).slice(0, 1).forEach((value) => values?.add(value));
       return;
     }
-    if (!isWord(read.peek(), "table")) return;
-    read.skip("table", "if", "exists", "only");
-    const name = read.name();
+    if (!isWord(read2.peek(), "table")) return;
+    read2.skip("table", "if", "exists", "only");
+    const name = read2.name();
     const columns = tables.get(name);
     if (!columns) return;
-    for (const [verb, ...item] of split(read.rest(), ",")) {
+    for (const [verb, ...item] of split(read2.rest(), ",")) {
       const part = reader(item);
       if (isWord(verb, "add")) {
         if (isConstraint(item)) applyChecks(columns, item);
@@ -15192,14 +15196,14 @@ function schemaAfter(files) {
   }
   for (const sql of files) {
     for (const statement of split(tokenize(sql), ";")) {
-      const read = reader(statement);
-      const verb = read.name();
+      const read2 = reader(statement);
+      const verb = read2.name();
       if (statement[0].kind !== "word") continue;
-      if (verb === "create") create(read);
-      else if (verb === "alter") alter(read);
-      else if (["drop", "rename"].includes(verb) && isWord(read.peek(), "table")) {
-        read.skip("table", "if", "exists");
-        for (const item of split(read.rest(), ",")) {
+      if (verb === "create") create(read2);
+      else if (verb === "alter") alter(read2);
+      else if (["drop", "rename"].includes(verb) && isWord(read2.peek(), "table")) {
+        read2.skip("table", "if", "exists");
+        for (const item of split(read2.rest(), ",")) {
           const part = reader(item);
           const name = part.name();
           part.skip("to");
@@ -15378,21 +15382,23 @@ function compareCalls(markdown, files) {
 // src/checker/check-code.mjs
 var IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|__pycache__)\//;
 var CODE = new Set(".c .cc .cpp .cs .dart .ex .exs .feature .go .java .js .jsx .kt .kts .mjs .cjs .php .py .rb .rs .scala .sql .swift .ts .tsx .vue .svelte".split(" "));
-var IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|features\/(step_definitions|support))\/|\.feature$|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+var IS_TEST = /(^|\/)(tests?|specs?|__tests__|e2e|\.maestro|integration_test|androidTest|\w+Tests|features\/(step_definitions|support))\/|\.feature$|[._-](test|spec|tests)\.[a-z]+$|(^|\/)test_[^/]+$|(Test|Tests|Spec|IT)\.[a-z]+$/;
+var IS_FLOW = /(^|\/)\.maestro\/.+\.ya?ml$/;
 var IS_CONTRACT = /^(openapi|swagger)([._-].*)?\.(ya?ml|json)$|[._-](openapi|swagger)\.(ya?ml|json)$/i;
 var TEST_FOLDER = /^(__tests__|__mocks__|tests?|specs?|fixtures)$/;
 var MAX_BYTES = 1e6;
+var isSource = (path) => CODE.has(extname(path).toLowerCase()) || IS_FLOW.test(path);
 function projectFiles(project, blueprint) {
   const git = gitIn(project, ["ls-files", "-z", "-co", "--exclude-standard"], { must: true });
-  const walk = (dir) => readdirSync2(join2(project, dir), { withFileTypes: true }).flatMap((entry) => {
-    const path = posix2.join(dir, entry.name);
+  const walk = (dir) => readdirSync2(join2(project, dir), { withFileTypes: true }).flatMap((entry2) => {
+    const path = posix2.join(dir, entry2.name);
     if (IGNORED.test(`${path}/`)) return [];
-    return entry.isDirectory() ? walk(path) : [path];
+    return entry2.isDirectory() ? walk(path) : [path];
   });
   const all = git.status === 0 ? git.stdout.split("\0").filter(Boolean) : walk(".");
   return all.filter((path) => {
     if (path.startsWith(`${blueprint}/`) || IGNORED.test(path)) return false;
-    if (!CODE.has(extname(path).toLowerCase()) && !IS_CONTRACT.test(basename(path))) return false;
+    if (!isSource(path) && !IS_CONTRACT.test(basename(path))) return false;
     const stat = statSync(join2(project, path), { throwIfNoEntry: false });
     return stat?.isFile() && stat.size <= MAX_BYTES;
   });
@@ -15415,13 +15421,22 @@ function checkCode(project) {
   const errors = [];
   const warnings = [];
   const notes = [];
-  const settings = existsSync2(join2(project, "uasa.yaml")) ? (0, import_yaml2.parse)(readFileSync2(join2(project, "uasa.yaml"), "utf8")) : {};
+  const load = (path, name) => {
+    try {
+      return (0, import_yaml2.parse)(readFileSync2(path, "utf8"));
+    } catch (error) {
+      errors.push(`${name} cannot be read: ${error.message.split("\n")[0]}`);
+      return null;
+    }
+  };
+  const settings = existsSync2(join2(project, "uasa.yaml")) ? load(join2(project, "uasa.yaml"), "uasa.yaml") : {};
   const folder = settings?.output ?? "project-blueprint";
-  const read = (name) => existsSync2(join2(project, folder, name)) ? readFileSync2(join2(project, folder, name), "utf8") : "";
-  if (!read("traceability.yaml")) return { errors: [`${folder}/traceability.yaml is missing, so there is nothing to compare`], warnings, notes };
-  const trace = (0, import_yaml2.parse)(read("traceability.yaml"));
+  const read2 = (name) => existsSync2(join2(project, folder, name)) ? readFileSync2(join2(project, folder, name), "utf8") : "";
+  if (!read2("traceability.yaml")) return { errors: [`${folder}/traceability.yaml is missing, so there is nothing to compare`], warnings, notes };
+  const trace = load(join2(project, folder, "traceability.yaml"), "traceability.yaml");
+  if (!Array.isArray(trace?.requirements)) return { errors: errors.length ? errors : ["traceability.yaml has no list of requirements"], warnings, notes };
   const found = projectFiles(project, folder);
-  const files = found.filter((path) => CODE.has(extname(path).toLowerCase()));
+  const files = found.filter(isSource);
   const code = files.map((path) => ({ path, isTest: IS_TEST.test(path), text: readFileSync2(join2(project, path), "utf8") }));
   const tests = code.filter((file) => file.isTest);
   notes.push(`${files.length} code files, ${tests.length} of them tests`);
@@ -15434,7 +15449,7 @@ ${text}`));
   checkContracts();
   return { errors, warnings, notes };
   function checkTests() {
-    const finished = new Set(finishedTasks(read("plan.md") + read("blueprint.md")));
+    const finished = new Set(finishedTasks(read2("plan.md") + read2("blueprint.md")));
     const waiting = [];
     for (const { id, priority, tasks = [], tests: promised = [], verified } of trace.requirements) {
       if (priority === "wont") continue;
@@ -15476,9 +15491,9 @@ ${text}`));
   }
   function checkContracts() {
     const contracts = found.filter((path) => IS_CONTRACT.test(basename(path)) && !/(^|\/)(tests?|__tests__|fixtures)\//.test(path)).map((path) => ({ path, text: readFileSync2(join2(project, path), "utf8") }));
-    const small = read("blueprint.md");
+    const small = read2("blueprint.md");
     const schema = code.filter((file) => !file.isTest);
-    for (const result of [compareTables(read("data.md") || small, schema), compareCalls(read("api.md") || small, contracts)]) {
+    for (const result of [compareTables(read2("data.md") || small, schema), compareCalls(read2("api.md") || small, contracts)]) {
       errors.push(...result.errors);
       warnings.push(...result.warnings);
       notes.push(...result.notes);
@@ -15490,7 +15505,7 @@ ${text}`));
 var import__ = __toESM(require__(), 1);
 var import_yaml3 = __toESM(require_dist(), 1);
 import { existsSync as existsSync3, readFileSync as readFileSync3, readdirSync as readdirSync3 } from "node:fs";
-import { dirname as dirname3, extname as extname2, join as join3, relative, resolve as resolve2 } from "node:path";
+import { dirname as dirname3, extname as extname2, isAbsolute, join as join3, relative, resolve as resolve2 } from "node:path";
 
 // skills/uasa/schemas/uasa.schema.json
 var uasa_schema_default = {
@@ -15664,17 +15679,19 @@ function normalize(text) {
 }
 function containsQuote(source, quote) {
   let from = 0;
-  return normalize(quote).split(/\s*(?:\[?\.\.\.\]?|\[?…\]?)\s*/).map((part) => part.replace(/[.,;:]+$/, "")).filter(Boolean).every((part) => {
+  const parts = normalize(quote).split(/\s*(?:\[?\.\.\.\]?|\[?…\]?)\s*/).map((part) => part.replace(/[.,;:]+$/, "")).filter(Boolean);
+  if (parts.join("").replace(/[^\p{L}\p{N}]/gu, "").length < 2) return false;
+  return parts.every((part) => {
     const at = source.indexOf(part, from);
     from = at + part.length;
     return at >= 0;
   });
 }
 function markdownFiles(dir) {
-  return readdirSync3(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join3(dir, entry.name);
-    if (entry.isDirectory()) return markdownFiles(path);
-    return entry.name.endsWith(".md") ? [path] : [];
+  return readdirSync3(dir, { withFileTypes: true }).flatMap((entry2) => {
+    const path = join3(dir, entry2.name);
+    if (entry2.isDirectory()) return markdownFiles(path);
+    return entry2.name.endsWith(".md") ? [path] : [];
   });
 }
 function caseWalkRows(markdown) {
@@ -15728,8 +15745,8 @@ function checkBlueprint(project) {
   const trace = fastLane ? { requirements: [] } : load(tracePath, "traceability.yaml");
   if (!trace) return { errors, warnings, notes };
   const reached = (phase) => PHASES.indexOf(status.phase) >= PHASES.indexOf(phase);
-  const read = (name) => existsSync3(join3(output, name)) ? readFileSync3(join3(output, name), "utf8") : "";
-  const text = (name) => read(name) + read("blueprint.md");
+  const read2 = (name) => existsSync3(join3(output, name)) ? readFileSync3(join3(output, name), "utf8") : "";
+  const text = (name) => read2(name) + read2("blueprint.md");
   checkSources();
   const questions = checkIdentifiers();
   checkEvidence(questions);
@@ -15768,7 +15785,8 @@ function checkBlueprint(project) {
       if (requirement.source) {
         const { file, quote } = requirement.source;
         const content = source(file);
-        if (content === null) uncheckable++;
+        if (isAbsolute(file) || relative(project, resolve2(project, file)).startsWith("..")) errors.push(`${requirement.id} quotes ${file}, which is outside the project`);
+        else if (content === null) uncheckable++;
         else if (!containsQuote(content, quote)) errors.push(`${requirement.id} quotes words that are not in ${file}: "${quote}"`);
         if (!status.sources.some((known) => known.file === file)) errors.push(`${requirement.id} quotes ${file}, which is not listed under sources in status.yaml`);
       }
@@ -15820,7 +15838,12 @@ function checkBlueprint(project) {
       }
       for (const [, target] of content.replace(/```[\s\S]*?```/g, "").matchAll(/\]\(([^)\s]+)\)/g)) {
         if (/^([a-z]+:|#)/i.test(target)) continue;
-        if (!existsSync3(resolve2(dirname3(path), decodeURI(target.split("#")[0])))) errors.push(`${name} links to ${target}, which does not exist`);
+        let file = target.split("#")[0];
+        try {
+          file = decodeURI(file);
+        } catch {
+        }
+        if (!existsSync3(resolve2(dirname3(path), file))) errors.push(`${name} links to ${target}, which does not exist`);
       }
     }
   }
@@ -15858,21 +15881,327 @@ function checkBlueprint(project) {
   }
 }
 
+// src/checker/gate.mjs
+var import_yaml4 = __toESM(require_dist(), 1);
+import { existsSync as existsSync4, lstatSync as lstatSync2, readFileSync as readFileSync4, readlinkSync, realpathSync as realpathSync2, statSync as statSync2 } from "node:fs";
+import { homedir, tmpdir as tmpdir2 } from "node:os";
+import { basename as basename2, dirname as dirname4, extname as extname3, isAbsolute as isAbsolute2, join as join4, relative as relative2, resolve as resolve3, sep as sep2 } from "node:path";
+var DEFAULT_OUTPUT = "project-blueprint";
+var DOCUMENTS = /* @__PURE__ */ new Set([".md", ".markdown", ".txt", ".mmd", ".adoc", ".rst"]);
+var CODE2 = new Set(
+  "js mjs cjs ts mts cts tsx jsx py ipynb java kt kts scala groovy go rs rb php cs fs fsx vb swift m c h cc cpp dart ex exs erl clj hs lua r jl zig nim elm pl pm sql prisma proto graphql sh bash zsh ps1 bat vue svelte astro html css scss less tf gradle csproj".split(" ").map((extension) => `.${extension}`)
+);
+var CODE_NAMES = /^(package\.json|pom\.xml|go\.mod|cargo\.toml|gemfile|pyproject\.toml|requirements.*\.txt|dockerfile.*|(docker-)?compose.*\.ya?ml|makefile|tsconfig.*\.json|settings\.gradle)$/i;
+var REASON_CLOSED = 'Code waits for the owner. Show the decisions, set G3 to "waiting" and stop. When the owner says yes, or says to start without the blueprint, record that in status.yaml with their words; they are asked to confirm. Do not write the code or the gate another way.';
+var inside = (folder, path) => {
+  const way = relative2(folder, path);
+  return way === "" || way !== ".." && !way.startsWith(`..${sep2}`) && !isAbsolute2(way);
+};
+var entry = (path) => {
+  try {
+    return lstatSync2(path);
+  } catch {
+    return null;
+  }
+};
+function real(path, links = 0) {
+  let head = path;
+  const tail = [];
+  while (!entry(head) && dirname4(head) !== head) {
+    tail.unshift(basename2(head));
+    head = dirname4(head);
+  }
+  if (!existsSync4(head) && entry(head)?.isSymbolicLink() && links < 10) {
+    return real(join4(resolve3(dirname4(head), readlinkSync(head)), ...tail), links + 1);
+  }
+  return join4(realpathSync2(head), ...tail);
+}
+function yaml(text) {
+  try {
+    const value = (0, import_yaml4.parse)(text);
+    return value && typeof value === "object" ? value : null;
+  } catch {
+    return null;
+  }
+}
+function read(path) {
+  try {
+    return readFileSync4(path, "utf8");
+  } catch (error) {
+    return error.code === "ENOENT" || error.code === "ENOTDIR" ? null : void 0;
+  }
+}
+var stateOf = (text) => text ? yaml(text)?.gates?.G3?.state : void 0;
+var opens = (state, policy) => state === "approved" || state === "waived" || state === "not-required" && policy === "autonomous";
+function gateOf(path) {
+  const home = homedir();
+  for (let root = path; root !== home; root = dirname4(root)) {
+    const settings = read(join4(root, "uasa.yaml"));
+    const config = settings === null ? {} : settings === void 0 ? null : yaml(settings);
+    const output = resolve3(root, typeof config?.output === "string" ? config.output : DEFAULT_OUTPUT);
+    const status = join4(output, "status.yaml");
+    if (existsSync4(status) || settings !== null && config === null) {
+      const state = config === null ? void 0 : stateOf(read(status));
+      return { root, output, state, open: opens(state, config?.policy) };
+    }
+    if (dirname4(root) === root) break;
+  }
+  return null;
+}
+function isCode(path) {
+  return CODE2.has(extname3(path).toLowerCase()) || CODE_NAMES.test(basename2(path)) || /[\\/]\.github[\\/]workflows[\\/]/.test(path);
+}
+function isDocument(path, gate) {
+  if (gate.output !== gate.root && inside(gate.output, path)) return true;
+  if (CODE_NAMES.test(basename2(path))) return false;
+  return DOCUMENTS.has(extname3(path).toLowerCase()) || inside(join4(gate.root, "docs"), path) && !isCode(path);
+}
+var named = (path, name) => basename2(path).toLowerCase() === name;
+var same = (a, b) => a.toLowerCase() === b.toLowerCase();
+var isStatus = (path) => {
+  if (!named(path, "status.yaml")) return false;
+  const folder = dirname4(path);
+  if (named(folder, DEFAULT_OUTPUT)) return true;
+  const gate = gateOf(folder);
+  return gate !== null && same(gate.output, folder);
+};
+var closedBecause = (gate) => `UASA gate G3 is "${gate.state ?? "unreadable"}" in ${gate.root}. ${REASON_CLOSED}`;
+function resultOf(tool, input, path) {
+  if (tool === "Write") return String(input.content ?? "");
+  const edits = tool === "MultiEdit" ? input.edits ?? [] : [input];
+  const plain = (text) => text.replace(/\r\n/g, "\n");
+  return edits.reduce(
+    (text, { old_string: from = "", new_string: to = "", replace_all: all }) => all ? text.split(plain(from)).join(plain(to)) : text.replace(plain(from), () => plain(to)),
+    plain(read(path) || "")
+  );
+}
+var ask = (reason) => ({ decision: "ask", reason });
+var deny = (reason) => ({ decision: "deny", reason });
+function settingsChange(tool, input, path) {
+  if (named(path, "uasa.yaml")) {
+    const before = yaml(read(path) || "") ?? {};
+    const after = yaml(resultOf(tool, input, path)) ?? {};
+    const moved = gateOf(dirname4(path)) !== null && (before.output ?? DEFAULT_OUTPUT) !== (after.output ?? DEFAULT_OUTPUT);
+    if (after.policy === "autonomous" && before.policy !== "autonomous") return ask('This lets the work pass gate G3 without an approval ("policy: autonomous"). Only the owner chooses that.');
+    return moved ? ask("This moves the folder that holds gate G3, which would leave the present gate behind.") : null;
+  }
+  const policy = yaml(read(join4(dirname4(dirname4(path)), "uasa.yaml")) || "")?.policy ?? gateOf(dirname4(path))?.policy;
+  const state = stateOf(resultOf(tool, input, path));
+  if (!opens(state, policy) || opens(stateOf(read(path)), policy)) return null;
+  return ask(`This opens gate G3 ("${state}"): code may be written afterwards. Confirm only if you approved the design, or said to start without it.`);
+}
+function editing(tool, input, cwd) {
+  const given = input.file_path ?? input.notebook_path;
+  if (typeof given !== "string") return null;
+  const written = resolve3(cwd, given);
+  for (const path of /* @__PURE__ */ new Set([written, real(written)])) {
+    if (named(path, "uasa.yaml") || isStatus(path)) return settingsChange(tool, input, path);
+    const gate = gateOf(dirname4(path));
+    if (gate && !gate.open && !isDocument(path, gate)) return deny(closedBecause(gate));
+  }
+  return null;
+}
+function commands(text) {
+  const all = [];
+  let words = [];
+  let targets = [];
+  let word = null;
+  let quote = null;
+  let expect = null;
+  const waiting = [];
+  const endWord = () => {
+    if (word === null) return;
+    if (expect === "target") targets.push(word);
+    else if (expect === "heredoc") waiting.push(word);
+    else if (expect !== "input") words.push(word);
+    word = null;
+    expect = null;
+  };
+  const endCommand = () => {
+    endWord();
+    if (words.length || targets.length) all.push({ words, targets });
+    words = [];
+    targets = [];
+  };
+  for (let i = 0; i < text.length; i++) {
+    const sign = text[i];
+    if (quote) {
+      if (sign === quote) quote = null;
+      else if (sign === "\\" && quote === '"' && '"\\$`'.includes(text[i + 1])) word += text[++i];
+      else word += sign;
+    } else if (sign === '"' || sign === "'") {
+      quote = sign;
+      word ??= "";
+    } else if (sign === "\\") {
+      if (text[++i] !== "\n") word = (word ?? "") + (text[i] ?? "");
+    } else if (sign === "\n") {
+      endCommand();
+      while (waiting.length) {
+        const end = text.indexOf("\n", i + 1);
+        const line = text.slice(i + 1, end < 0 ? text.length : end);
+        i = end < 0 ? text.length : end;
+        if (line.replace(/^\t+/, "") === waiting[0]) waiting.shift();
+        if (end < 0) break;
+      }
+    } else if (sign === ">") {
+      if (word !== null && /^\d+$/.test(word)) word = null;
+      else endWord();
+      if (text[i + 1] === ">" || text[i + 1] === "|") i++;
+      if (text[i + 1] === "&") {
+        i++;
+        if (/[\d-]/.test(text[i + 1] ?? "")) {
+          i++;
+          continue;
+        }
+      }
+      expect = "target";
+    } else if (sign === "<") {
+      endWord();
+      if (text[i + 1] === "<" && text[i + 2] !== "<") {
+        i++;
+        if (text[i + 1] === "-") i++;
+        expect = "heredoc";
+      } else {
+        while (text[i + 1] === "<") i++;
+        expect = "input";
+      }
+    } else if (";&|()".includes(sign)) {
+      if (sign === "&" && text[i + 1] === ">") endWord();
+      else endCommand();
+      if (sign === "(" || sign === ")") all.push({ words: [], targets: [], group: sign });
+    } else if (sign === "#" && word === null) {
+      while (i + 1 < text.length && text[i + 1] !== "\n") i++;
+    } else if (/\s/.test(sign)) endWord();
+    else word = (word ?? "") + sign;
+  }
+  endCommand();
+  return all;
+}
+function effects(text, start) {
+  const found = [];
+  let cwd = start;
+  let before = start;
+  const outer = [];
+  const expand = (path) => path.replace(/^~(?=\/|$)/, homedir()).replace(/\$\{?(PWD|HOME|TMPDIR)\}?/g, (_, name) => ({ PWD: cwd, HOME: homedir(), TMPDIR: tmpdir2() })[name]);
+  const add = (path, kind) => path && !/[$`]/.test(expand(path)) && found.push({ path: resolve3(cwd, expand(path)), kind });
+  const go = (to) => {
+    [before, cwd] = [cwd, to];
+  };
+  for (const { words, targets, group } of commands(text)) {
+    if (group === "(") outer.push(cwd);
+    if (group === ")") cwd = outer.pop() ?? cwd;
+    const first = words.findIndex((word) => !/^([A-Za-z_]\w*=.*|sudo|env|command|nohup|time|if|then|elif|else|while|until|do|\{|\}|!)$/.test(word));
+    const [program = "", ...args2] = first < 0 ? [] : words.slice(first);
+    const name = basename2(program);
+    const plain = args2.filter((arg) => arg !== "" && !arg.startsWith("-"));
+    targets.forEach((target) => add(target, "write"));
+    let git = 0;
+    if (name === "git") while (args2[git]?.startsWith("-")) git += /^-[Cc]$/.test(args2[git]) ? 2 : 1;
+    if (name === "cd" && args2[0] === "-") go(before);
+    else if (name === "cd" && plain[0]) go(resolve3(cwd, expand(plain[0])));
+    else if (name === "tee") plain.forEach((path) => add(path, "write"));
+    else if (name === "sed" && args2.some((arg) => /^(-[a-zE]*i|--in-place)/.test(arg)) || name === "perl" && args2.some((arg) => /^-[a-z]*i/.test(arg))) {
+      const scripted = args2.some((arg) => /^-[a-z]*[ef]$/.test(arg));
+      const files = args2.filter((arg, i) => arg !== "" && !arg.startsWith("-") && !/^-[a-z]*[ef]$/.test(args2[i - 1] ?? ""));
+      (scripted ? files : files.slice(1)).forEach((path) => add(path, "write"));
+    } else if (["cp", "mv", "ln", "install", "rsync"].includes(name) && plain.length > 1) {
+      const to = plain.at(-1);
+      const sources = plain.slice(0, -1);
+      const folder = to.endsWith("/") || existsSync4(resolve3(cwd, to)) && statSync2(resolve3(cwd, to)).isDirectory();
+      if (folder) sources.forEach((source) => add(join4(to, basename2(source)), "write"));
+      else add(to, "write");
+      if (name === "mv") sources.forEach((source) => add(source, "remove"));
+    } else if (["rm", "truncate", "shred"].includes(name)) plain.forEach((path) => add(path, "remove"));
+    else if (/^(ba|z|da)?sh$/.test(name)) {
+      const flag = args2.findIndex((arg) => /^-[a-z]*c$/.test(arg));
+      if (flag >= 0) found.push(...effects(args2[flag + 1] ?? "", cwd));
+    } else if (name === "patch" ? !args2.includes("--dry-run") : name === "git" && args2[git] === "apply" && !args2.some((arg) => ["--check", "--stat", "--numstat"].includes(arg))) {
+      const folder = args2.flatMap((arg, i) => arg === "-C" && i < git ? [args2[i + 1]] : []);
+      add(resolve3(cwd, ...folder.map(expand), "patched.js"), "write");
+    }
+    const scaffold = words.findIndex((word) => basename2(word) === "scaffold.mjs");
+    if (scaffold >= 0 && words[scaffold + 1] === "new" && !words.includes("--dry-run")) {
+      add(join4(words[scaffold + 3] ?? ".", "package.json"), "write");
+    }
+  }
+  return found;
+}
+function shell(input, cwd) {
+  const text = String(input.command ?? "");
+  for (const { path: written, kind } of effects(text, cwd)) {
+    for (const path of /* @__PURE__ */ new Set([written, real(written)])) {
+      const gate = gateOf(path) ?? gateOf(dirname4(path));
+      const holdsGate = isStatus(path) || named(path, "uasa.yaml") || named(dirname4(path), ".claude") && /^settings.*\.json$/i.test(basename2(path));
+      if (gate && !gate.open) {
+        const sweeps = kind === "remove" && (inside(path, gate.output) || /[*?[]/.test(basename2(path)) && same(dirname4(path), gate.output));
+        if (holdsGate || sweeps) {
+          return deny(`This command changes what holds gate G3 in ${gate.root}. Use the editing tool on the file, so that the owner can be asked.`);
+        }
+        if (kind === "write" && isCode(path) && !(gate.output !== gate.root && inside(gate.output, path))) return deny(closedBecause(gate));
+      } else if (!gate && kind === "write" && isStatus(path) && /\b(approved|waived)\b/.test(text)) {
+        return deny("A status with an open gate is written with the editing tool, so that the owner can be asked.");
+      }
+    }
+  }
+  return null;
+}
+function gateDecision(call) {
+  const { tool_name: tool, tool_input: input, cwd = process.cwd(), permission_mode: mode } = call ?? {};
+  if (typeof tool !== "string" || !input || typeof input !== "object") return null;
+  let result = null;
+  try {
+    if (tool === "Bash") result = shell(input, real(resolve3(cwd)));
+    else if (["Write", "Edit", "MultiEdit", "NotebookEdit"].includes(tool)) result = editing(tool, input, real(resolve3(cwd)));
+  } catch (error) {
+    const gate = gateOf(resolve3(cwd));
+    return gate && !gate.open ? deny(`The gate guard failed (${error.message}). ${closedBecause(gate)}`) : null;
+  }
+  if (result?.decision === "ask" && (mode === "bypassPermissions" || mode === "dontAsk")) {
+    return deny(`${result.reason} In this permission mode nobody would be asked: the owner makes this change themselves.`);
+  }
+  return result;
+}
+
 // src/checker/cli.mjs
 var HELP = `Usage: node check-blueprint.mjs [project folder] [--code]
 
 Checks the blueprint of a project: evidence, links, cases, gates.
 With --code it also compares the blueprint with the code: tests, identifiers, components.
-Exit code 1 means that something has to be fixed.`;
+Exit code 1 means that something has to be fixed.
+
+With --hook it is the guard of gate G3 for a PreToolUse hook: it reads the call from standard input and denies
+code while the gate is closed. The owner switches it off with UASA_GUARD=off in the environment of the agent.`;
+function hook() {
+  if (process.env.UASA_GUARD === "off") return;
+  let call;
+  try {
+    call = JSON.parse(readFileSync5(0, "utf8"));
+  } catch {
+    return;
+  }
+  let result;
+  try {
+    result = gateDecision(call);
+  } catch (error) {
+    console.error(`UASA gate guard failed: ${error.message}`);
+    process.exitCode = 2;
+    return;
+  }
+  if (!result) return;
+  const output = { hookEventName: "PreToolUse", permissionDecision: result.decision, permissionDecisionReason: result.reason };
+  console.log(JSON.stringify({ hookSpecificOutput: output }));
+}
 var args = process.argv.slice(2);
 var unknown = args.filter((arg) => arg.startsWith("-") && !["--code", "--help", "-h"].includes(arg));
-if (args.includes("--help") || args.includes("-h") || unknown.length > 0) {
+if (args.includes("--hook")) {
+  hook();
+} else if (args.includes("--help") || args.includes("-h") || unknown.length > 0) {
   console.log(unknown.length > 0 ? `Unknown option ${unknown.join(", ")}
 
 ${HELP}` : HELP);
   process.exitCode = unknown.length > 0 ? 2 : 0;
 } else {
-  const project = resolve3(args.find((arg) => !arg.startsWith("-")) ?? ".");
+  const project = resolve4(args.find((arg) => !arg.startsWith("-")) ?? ".");
   const results = [checkBlueprint(project), ...args.includes("--code") ? [checkCode(project)] : []];
   const [errors, warnings, notes] = ["errors", "warnings", "notes"].map((kind) => results.flatMap((result) => result[kind]));
   const show = (kind, lines) => lines.forEach((line) => console.log(`${kind.padEnd(8)} ${line.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ")}`));

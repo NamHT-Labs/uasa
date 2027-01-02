@@ -22,27 +22,31 @@ test/<name>/             tests of that module
 
 | Layer | May import | Must not import |
 |---|---|---|
-| `domain` | `shared/app-error.ts` | every other layer, Fastify, Zod, `node:*` |
+| `domain` | `shared/app-error.ts` | every other layer, Fastify, Zod, Node.js |
 | `application` | `domain` | `infrastructure`, `http`, Fastify |
 | `infrastructure` | `application`, `domain` | `http`, Fastify |
 | `http` | `application`, `domain` | `infrastructure` |
 | another module | its `index.ts` | anything deeper |
 | `shared`, `config` | each other | `modules` |
 
-`eslint.config.mjs` enforces this table. Change both together, with a decision record.
+No layer imports its own `index.ts`, which has the adapters, nor `app.ts`, `main.ts` or `config`: what it needs is handed
+to it. A new folder in `src` reaches a module through its `index.ts` only. `import()` is not used, since no border rule sees it.
+
+`eslint.config.mjs` enforces this. Change both together, with a decision record.
 
 ## A request, step by step
 
-`POST /tasks/:id/complete` → `http/task.routes.ts` parses the id → `TaskService.complete` loads the task through the port
-→ `completeTask` applies the rule → the port saves → the route maps the task to a response.
-A failure is thrown as `AppError`; `shared/http/error-handler.ts` answers `{ error: { code, message } }`.
+`POST /tasks/:id/complete` → `http/task.routes.ts` parses the id → `TaskService.complete` → the port changes the task in one
+step, with `completeTask` as the rule, so that two requests at once cannot both complete it → the route maps the task to a response.
+A failure is thrown as `AppError`; `shared/http/error-handler.ts` answers `{ error: { code, message } }`. Anything else that
+goes wrong is logged and answered with 500, without its message.
 
 ## Where does it go?
 
 | You have | It belongs in |
 |---|---|
 | "A task can be completed once" | `domain` |
-| "Load, apply the rule, save" | `application` |
+| "Change it by the rule, or say it is not there" | `application` |
 | SQL, an HTTP client, a file | `infrastructure`, behind a port |
 | The shape of a request or response | `http/*.schemas.ts` |
 | A new environment variable | `config/config.ts` and `.env.example` |
@@ -55,6 +59,13 @@ A failure is thrown as `AppError`; `shared/http/error-handler.ts` answers `{ err
 | `domain` | every rule and its limits | nothing |
 | `application` | order of steps, missing data | in-memory adapters |
 | `http` | status, error code, response shape | `app.inject` |
+
+## Not included
+
+- **Login and rights.** Nobody is asked who they are: everybody who reaches the API may read and change everything. Decide
+  this before anyone else can reach it. The check belongs in `http`, before the service is called.
+- **A limit on the number of requests.** Put it into `app.ts`, or into the gateway in front.
+- **A database.** Tasks are gone after a restart. Skill `/add-adapter`.
 
 ## Leave out what you do not need
 

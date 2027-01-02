@@ -29,14 +29,17 @@ test/                    tests; they use a fake model, cost nothing and need no 
 
 | Layer | May import | Must not import |
 |---|---|---|
-| `domain` | `shared/app-error.ts` | every other layer, the SDK of the model, Fastify, Zod, `node:*` |
+| `domain` | `shared/app-error.ts` | every other layer, the SDK of the model, Fastify, Zod, Node.js |
 | `application` | `domain` | `infrastructure`, `prompts`, `http`, the SDK, Fastify |
 | `infrastructure` | `application`, `domain`, `prompts` | `http`, Fastify |
 | `http` | `application`, `domain` | `infrastructure`, `prompts`, the SDK |
 | another module, `evals` | its `index.ts` | anything deeper |
 | `shared`, `config` | each other | `modules` |
 
-`eslint.config.mjs` enforces this table. Change both together, with a decision record.
+No layer imports its own `index.ts`, which has the adapters, nor `app.ts`, `main.ts` or `config`. A new folder in `src`
+reaches a module through its `index.ts` only, and `import()` is not used, since no border rule sees it.
+
+`eslint.config.mjs` enforces this. Change both together, with a decision record.
 
 ## A question, step by step
 

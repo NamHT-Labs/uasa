@@ -1,2 +1,3 @@
 HEALTH_PATH = "/health"
 TASKS_PATH = "/tasks"
+MAX_BODY_BYTES = 1024 * 1024

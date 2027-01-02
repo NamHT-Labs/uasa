@@ -18,8 +18,8 @@ test/                    the core directly, the commands through run()
 
 | Folder | May import | Must not import |
 |---|---|---|
-| `core` | itself | `node:*`, every other folder |
-| `commands` | `core`, `node:util` | `store`, `node:fs`, `cli.ts` |
+| `core` | itself | Node.js modules, every other folder |
+| `commands` | `core`, `node:util` | `store`, `fs`, `cli.ts` |
 | `store` | `core`, `commands/command.ts` | the commands |
 | `cli.ts` | `commands`, `core` | |
 | `main.ts` | everything | |

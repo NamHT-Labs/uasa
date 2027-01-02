@@ -1,12 +1,14 @@
 package {{package}}.common.exception;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -18,6 +20,11 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 class ApiExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    /** Spring Security turns these into 401 or 403. Named by text, as it is not a dependency. */
+    private static final Set<String> FOR_SECURITY = Set.of(
+            "org.springframework.security.access.AccessDeniedException",
+            "org.springframework.security.core.AuthenticationException");
 
     @ExceptionHandler
     ResponseEntity<ErrorResponse> expected(AppException exception) {
@@ -51,15 +58,38 @@ class ApiExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<ErrorResponse> unexpected(Exception exception) {
-        // Spring's own failures (wrong method, wrong media type) already know their status.
-        if (exception instanceof org.springframework.web.ErrorResponse known && !(exception instanceof ErrorResponseException)) {
-            return ResponseEntity.status(known.getStatusCode())
+    ResponseEntity<ErrorResponse> unexpected(Exception exception) throws Exception {
+        if (isForSecurity(exception.getClass())) {
+            throw exception;
+        }
+        // Spring's own failures (wrong method, ResponseStatusException and so on) already know their status.
+        if (exception instanceof org.springframework.web.ErrorResponse known) {
+            HttpStatusCode status = known.getStatusCode();
+            if (status.is5xxServerError()) {
+                log.error("server error", exception);
+            }
+            String message = Objects.toString(known.getBody().getDetail(), "The request failed.");
+            return ResponseEntity.status(status)
                     .headers(known.getHeaders())
-                    .body(ErrorResponse.of("invalid_request", exception.getMessage()));
+                    .body(ErrorResponse.of(codeOf(status.value()), message));
         }
         log.error("unexpected error", exception);
         return ResponseEntity.internalServerError()
                 .body(ErrorResponse.of("internal_error", "Something went wrong."));
+    }
+
+    private static boolean isForSecurity(Class<?> type) {
+        return type != null && (FOR_SECURITY.contains(type.getName()) || isForSecurity(type.getSuperclass()));
+    }
+
+    private static String codeOf(int status) {
+        return switch (status) {
+            case 401 -> "unauthenticated";
+            case 403 -> "forbidden";
+            case 404 -> "not_found";
+            case 409 -> "conflict";
+            case 429 -> "too_many_requests";
+            default -> status < 500 ? "invalid_request" : "internal_error";
+        };
     }
 }

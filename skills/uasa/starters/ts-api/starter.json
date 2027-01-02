@@ -80,6 +80,41 @@
       "path": "src/modules/tasks/infrastructure/probe.ts",
       "content": "export { taskParams } from '../http/task.schemas.ts';\n",
       "expect": "Adapters do not know HTTP"
+    },
+    {
+      "path": "src/modules/tasks/domain/probe.ts",
+      "content": "import 'fs';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/tasks/domain/probe.ts",
+      "content": "export { readConfig } from '../../../config/config.ts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/tasks/domain/probe.ts",
+      "content": "export { buildApp } from '../../../app.ts';\n",
+      "expect": "Domain code is pure"
+    },
+    {
+      "path": "src/modules/tasks/application/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../index.ts';\n",
+      "expect": "Application code knows ports"
+    },
+    {
+      "path": "src/modules/tasks/http/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../index.ts';\n",
+      "expect": "Routes call the application layer"
+    },
+    {
+      "path": "src/modules/tasks/application/probe.ts",
+      "content": "export const load = () => import('../infrastructure/in-memory-task-repository.ts');\n",
+      "expect": "the border rules do not see import()"
+    },
+    {
+      "path": "src/jobs/probe.ts",
+      "content": "export { InMemoryTaskRepository } from '../modules/tasks/infrastructure/in-memory-task-repository.ts';\n",
+      "expect": "Use a module only through its index.ts"
     }
   ]
 }

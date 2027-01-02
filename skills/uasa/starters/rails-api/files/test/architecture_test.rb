@@ -18,14 +18,32 @@ class ArchitectureTest < Minitest::Test
     "models"      => []
   }.freeze
 
-  QUERIES = %i[where joins includes left_joins order group having find_by_sql execute transaction with_lock].freeze
-  WRITES = %i[save save! create create! update update! update_all destroy destroy! destroy_all delete_all insert_all].freeze
+  # Methods are known by name, so those that Array and Hash have too (find, select, count) are not listed.
+  QUERIES = %i[
+    where rewhere joins left_joins left_outer_joins includes preload eager_load references
+    order reorder reselect group having distinct limit offset from lock lock! unscope unscoped
+    pluck pick ids exists? find_by find_by! sole find_sole_by find_each find_in_batches in_batches
+    find_or_create_by find_or_create_by! create_or_find_by create_or_find_by! find_or_initialize_by
+    average minimum maximum calculate find_by_sql count_by_sql
+    update_all delete_all destroy_all delete_by destroy_by insert_all insert_all! upsert_all
+    connection lease_connection with_connection select_all select_one select_value select_values select_rows
+    exec_query execute transaction with_lock
+  ].freeze
+  WRITES = %i[
+    save save! create create! update update! update_attribute update_column update_columns touch
+    destroy destroy! delete insert insert! upsert increment! decrement! toggle!
+    increment_counter decrement_counter update_counters
+  ].freeze
+  REACHES_OUT = %i[perform_now perform_later perform_all_later deliver_now deliver_now! deliver_later deliver_later!].freeze
+
+  # HTTP libraries and sockets. Only app/clients names them.
+  OUTSIDE = %w[Net HTTP HTTParty Faraday RestClient Excon Typhoeus TCPSocket].freeze
 
   MUST_NOT_CALL = {
     "controllers" => [ QUERIES, "a query belongs in a scope, a transaction in a service" ],
     "serializers" => [ QUERIES + WRITES, "a serializer only reads what it is given" ],
     "services"    => [ %i[params render redirect_to head], "a service knows nothing about HTTP" ],
-    "models"      => [ %i[params render perform_later deliver_later], "a model does not reach outside its record" ]
+    "models"      => [ %i[params render] + REACHES_OUT, "a model does not reach outside its record" ]
   }.freeze
 
   # Collects constants with their possible full names, and calls, each with its line.
@@ -94,6 +112,19 @@ class ArchitectureTest < Minitest::Test
         end
       end
     end)
+  end
+
+  def test_only_clients_talk_to_outside_systems
+    assert_none((files - files_in("clients")).flat_map do |path|
+      read(path).constants.filter_map do |names, line|
+        "#{path}:#{line} uses #{names.last}: an outside system belongs in app/clients" if OUTSIDE.include?(names.last[/\A\w+/])
+      end
+    end)
+  end
+
+  def test_every_folder_of_app_has_a_rule
+    unknown = Dir.glob("app/**/*.rb", base: ROOT).map { |path| folder_of(path) }.uniq - MAY_USE.keys - [ "errors" ]
+    assert_none(unknown.map { |folder| "app/#{folder} has no rule: add it to MAY_USE and to docs/ARCHITECTURE.md" })
   end
 
   private

@@ -18,6 +18,7 @@ Then `/uasa:uasa`, `/uasa:uasa-review` and so on, or simply describe the task. *
 
   Copies in the project at `.claude/skills/` need no permission.
 - **Roles:** with the plugin they are subagents such as `uasa:principal-reviewer`. As a plain skill, give a general subagent the role file, as described in [core/orchestration.md](../core/orchestration.md).
+- **Gate hook:** the plugin denies code while G3 is closed and asks the user before the gate opens. With plain skills, add it to `.claude/settings.json` yourself: a `PreToolUse` hook, matcher `Write|Edit|MultiEdit|NotebookEdit|Bash`, command `node <UASA home>/tools/check-blueprint.mjs --hook` with the full path. Where it denies, do what it says; do not look for another way to write.
 - **Questions at a gate:** `AskUserQuestion`, at most four questions at once.
 - **PDF:** the Read tool, with `pages` for long files. **DOCX:** a docx skill if there is one, otherwise the commands in phase 1.
 - **claude.ai and Cowork:** upload the folder as a skill. There are no subagents from the plugin there.

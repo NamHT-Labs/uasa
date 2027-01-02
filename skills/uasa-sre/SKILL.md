@@ -3,7 +3,7 @@ name: uasa-sre
 description: Use when somebody has to decide how reliable a service must be and how that is measured - SLI, SLO, SLA, error budget, "how many nines", alerts that wake people, too many alerts, dashboards, monitoring, on-call, repeated manual work, capacity and load, an SRE review. Not for an outage that runs now.
 license: MIT
 metadata:
-  version: "1.9.1"
+  version: "1.10.0"
   requires: uasa
 ---
 

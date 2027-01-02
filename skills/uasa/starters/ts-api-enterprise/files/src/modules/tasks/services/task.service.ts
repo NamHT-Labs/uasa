@@ -24,10 +24,9 @@ export class TaskService {
   }
 
   async complete(id: string): Promise<Task> {
-    const task = await this.#tasks.findById(id);
-    if (!task) throw new AppError('not_found', TASK_ERRORS.notFound, 'There is no such task.');
-    const completed = completeTask(task, this.#now());
-    await this.#tasks.save(completed);
+    const now = this.#now();
+    const completed = await this.#tasks.update(id, (task) => completeTask(task, now));
+    if (!completed) throw new AppError('not_found', TASK_ERRORS.notFound, 'There is no such task.');
     return completed;
   }
 

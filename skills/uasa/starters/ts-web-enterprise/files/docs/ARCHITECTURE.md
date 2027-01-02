@@ -27,12 +27,38 @@ test/<name>/
 | `components`, `hooks` | each other, `types`, `constants`, `common` | `services`, `actions`, `dto` |
 | `actions` | `services`, `validators`, `types` | components |
 | `services` | `dto` | React, `components`, `hooks`, `actions` |
-| `types`, `constants`, `validators`, `dto`, `mappers` | each other, `common/utils` | React, Next.js, `services`, the interface |
+| `types`, `constants`, `validators`, `dto`, `mappers` | each other, `common/utils` | React, Next.js, Node.js modules, `services`, the interface |
 | `app` | `index.ts` of a feature, `common` | anything deeper in a feature |
 | another feature | its `index.ts` | anything deeper |
 | `common` | libraries | `features`, `app` |
 
 `eslint.config.mjs` enforces this table. Change both together, with a decision record.
+
+## Tests
+
+| What | Test | Uses |
+|---|---|---|
+| validators, mappers | every rule and its limits | nothing |
+| client components | what the user sees and does | Testing Library, a fake action |
+| server actions | what they check and what they pass on | Vitest, a fake service |
+| server components, a whole flow | one journey in a browser: headers, accessibility | Playwright and axe, in `e2e/` |
+
+The browser test runs against the production build. It is not part of `check`, so that `check` needs no browser; CI runs it after the build.
+
+```sh
+npx playwright install chromium   # once
+npm run build && npm run e2e
+```
+
+It starts its own server on port 3100; set `E2E_PORT` when that port is taken.
+
+## Not included
+
+Add these before real people or real data use the application.
+
+- **Login and rights.** Everybody who reaches the application sees and changes every task. The server actions mark where the check goes.
+- **Rate limits.** Nothing stops a script from sending the forms in a loop.
+- **Persistence.** Tasks are kept in memory: a restart loses them, and two instances show different lists.
 
 ## Choices you may want to change
 

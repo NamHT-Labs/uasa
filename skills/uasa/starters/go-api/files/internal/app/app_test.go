@@ -62,3 +62,19 @@ func TestFailuresHaveAStableCode(t *testing.T) {
 		}
 	}
 }
+
+func TestWrongMethodNamesTheRightOnes(t *testing.T) {
+	api := New(slog.New(slog.DiscardHandler))
+	tests := []struct{ method, path, allow string }{
+		{"DELETE", "/tasks", "GET, HEAD, POST"},
+		{"GET", "/tasks/a/complete", "POST"},
+	}
+	for _, test := range tests {
+		recorder := httptest.NewRecorder()
+		api.ServeHTTP(recorder, httptest.NewRequest(test.method, test.path, nil))
+		allow := recorder.Header().Get("Allow")
+		if recorder.Code != 405 || allow != test.allow || !strings.Contains(recorder.Body.String(), `"invalid_request"`) {
+			t.Errorf("%s %s: got %d, Allow %q, %s", test.method, test.path, recorder.Code, allow, recorder.Body)
+		}
+	}
+}

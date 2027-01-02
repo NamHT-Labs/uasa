@@ -6,7 +6,11 @@ from fastapi import FastAPI
 
 from {{nameSnake}}.config import Config
 from {{nameSnake}}.modules.tasks import InMemoryTaskRepository, tasks_router
-from {{nameSnake}}.shared.http_errors import add_error_handlers
+from {{nameSnake}}.shared.http_errors import (
+    MAX_BODY_BYTES,
+    BodyLimit,
+    add_error_handlers,
+)
 
 
 def create_app(config: Config | None = None) -> FastAPI:
@@ -16,6 +20,7 @@ def create_app(config: Config | None = None) -> FastAPI:
 
     app = FastAPI(title="{{nameTitle}}")
     add_error_handlers(app)
+    app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
 
     @app.get("/health")
     def health() -> dict[str, str]:

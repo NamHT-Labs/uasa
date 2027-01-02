@@ -68,6 +68,16 @@
       "path": "src/store/probe.ts",
       "content": "export { list } from '../commands/list.ts';\n",
       "expect": "The store does not know the commands"
+    },
+    {
+      "path": "src/core/probe3.ts",
+      "content": "import 'fs';\n",
+      "expect": "The core is pure"
+    },
+    {
+      "path": "src/commands/probe3.ts",
+      "content": "export { readFileSync } from 'fs';\n",
+      "expect": "Commands get the store"
     }
   ]
 }

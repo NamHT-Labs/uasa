@@ -255,7 +255,7 @@
     },
     {
       "id": "e2e",
-      "title": "Test the ways that must never break in a real browser",
+      "title": "Test the ways that must never break the way a user walks them",
       "when": [
         "ui",
         "tests"

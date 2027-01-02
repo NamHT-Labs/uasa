@@ -56,6 +56,26 @@
     },
     {
       "path": "internal/tasks/probe.go",
+      "content": "package tasks\n\nimport _ \"{{module}}/internal/platform/httpx\"\n",
+      "expect": "rules use only the standard library, platform/apperr and other features"
+    },
+    {
+      "path": "internal/tasks/probe.go",
+      "content": "package tasks\n\nimport _ \"{{module}}/internal/config\"\n",
+      "expect": "rules use only the standard library, platform/apperr and other features"
+    },
+    {
+      "path": "internal/tasks/probe.go",
+      "content": "package tasks\n\nimport _ \"github.com/jackc/pgx/v5\"\n",
+      "expect": "rules use only the standard library, platform/apperr and other features"
+    },
+    {
+      "path": "internal/tasks/probe.go",
+      "content": "package tasks\n\nimport _ \"gorm.io/gorm\"\n",
+      "expect": "rules use only the standard library, platform/apperr and other features"
+    },
+    {
+      "path": "internal/tasks/probe.go",
       "content": "package tasks\n\nimport _ \"{{module}}/internal/tasks/memory\"\n",
       "expect": "rules know no adapter"
     },

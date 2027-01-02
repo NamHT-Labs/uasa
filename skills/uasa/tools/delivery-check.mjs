@@ -10,10 +10,10 @@ import { asData, gitIn } from './shared.mjs';
 
 const IGNORED = /(^|\/)(node_modules|vendor|dist|build|target|coverage|\.git|\.venv|\.next|\.terraform)\//;
 const WORKFLOW = /(^|\/)\.github\/workflows\/[^/]+\.ya?ml$/;
-const ACTION = /(^|\/)\.github\/actions\/.+\/action\.ya?ml$/;
-const KIND = /^kind:\s*(Deployment|StatefulSet|DaemonSet|Job|CronJob|Pod)\s*(#.*)?$/m;
+const ACTION = /(^|\/)\.github\/actions\/.+\/action\.ya?ml$|^action\.ya?ml$/;
+const KIND = /^kind:\s*['"]?(Deployment|StatefulSet|DaemonSet|Job|CronJob|Pod)['"]?\s*(#.*)?$/m;
 const CONTAINER = /(^|\/)((Dockerfile|Containerfile)(\.[\w-]+)?|[\w-]+\.Dockerfile)$/i;
-const ENV_FILE = /^\.env(\.(?!example$|sample$|template$|dist$)[\w-]+)?$/;
+const ENV_FILE = /^\.env(\.[\w-]+)*(?<!\.(example|sample|template|dist))$/;
 const MAX_BYTES = 1_000_000;
 const DEPENDS = /(^|\/)(package\.json|requirements[\w.-]*\.txt|pyproject\.toml|go\.mod|Gemfile|pom\.xml|build\.gradle(\.kts)?|Cargo\.toml|composer\.json)$/;
 const UPDATE_BOT = /^(\.github\/dependabot\.ya?ml|(\.github\/)?renovate\.json5?|\.renovaterc(\.json)?)$/;
@@ -27,7 +27,8 @@ function isForeign(line) {
   // An expression ends at "}}", not at a brace inside one of its strings.
   return [...line.matchAll(/\$\{\{((?:'[^']*'|(?!\}\})[^'])*)\}\}/g)].some(([, expression]) => {
     if (/github\.head_ref\b|toJSON\(\s*github\.event\b/i.test(expression)) return true;
-    return (expression.match(/github\.event\.[\w.[\]*]+/g) ?? []).some(
+    const dotted = expression.replace(/\[\s*'([\w-]+)'\s*\]/g, '.$1'); // event['title'] is event.title
+    return (dotted.match(/github\.event\.[\w.[\]*]+/g) ?? []).some(
       (path) =>
         /\.(title|body|message|name|ref|label|email|page_name|default_branch)$/.test(path) &&
         !/^github\.event\.(repository\.|pull_request\.base\.)/.test(path),
@@ -61,6 +62,8 @@ function workflow(text, note, isAction = false) {
   lines.forEach((line, i) => {
     const code = line.trim();
     if (script >= 0 && code && indent(line) <= script) script = -1;
+    // The runner fills expressions in before the shell sees the script, in its comments too.
+    if (script >= 0 && code.startsWith('#') && isForeign(line)) note('fix', i + 1, 'text from outside becomes part of a script; pass it through "env" and quote it');
     if (!code || code.startsWith('#')) return;
     const run = line.match(/^(\s*(?:-\s+)?)(run|script):\s*(.*)$/);
     if (run) script = run[1].length;
@@ -129,7 +132,7 @@ function container(text, note) {
     else return;
     const current = instructions.at(-1);
     if (current.open) return;
-    const [, name, rest] = current.text.match(/^(\S+)\s*(.*)$/s);
+    const [, name = '', rest = ''] = current.text.match(/^(\S+)\s*(.*)$/s) ?? [];
     if (!/^(RUN|COPY|ADD)$/i.test(name) || rest.startsWith('[')) return;
     for (const word of shellWords(rest)) {
       const end = word.match(/^\d*<<-?([^<]+)$/)?.[1].replace(/["'\\]/g, '');
@@ -226,7 +229,11 @@ export function checkDelivery(folder) {
     const kind = WORKFLOW.test(file) || ACTION.test(file) ? workflow : CONTAINER.test(file) ? container : /\.ya?ml$/.test(file) ? manifest : null;
     if (!kind) continue;
     const text = readSmall(folder, file);
-    if (text === null) continue;
+    if (text === null) {
+      const stat = lstatSync(join(folder, file), { throwIfNoEntry: false });
+      if (kind !== manifest && stat?.isFile()) note('fix', 0, 'too large: NOT read. Read it by hand');
+      continue;
+    }
     if (kind === manifest && !KIND.test(text)) continue;
     seen.push(file);
     kind(text, note, ACTION.test(file));

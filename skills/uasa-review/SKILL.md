@@ -3,7 +3,7 @@ name: uasa-review
 description: Use when somebody asks whether something is safe or good - "is this safe to merge?", "review this pull request", "which of these migrations are dangerous?", "is the design sound?" - for a change, design, module, codebase or database migrations, before a merge, release or deploy, or when a second opinion is wanted.
 license: MIT
 metadata:
-  version: "1.9.1"
+  version: "1.10.0"
   requires: uasa
 ---
 

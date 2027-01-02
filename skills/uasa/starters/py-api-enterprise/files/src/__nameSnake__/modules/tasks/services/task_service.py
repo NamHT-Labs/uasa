@@ -24,11 +24,9 @@ class TaskService:
         return task
 
     def complete(self, task_id: UUID) -> Task:
-        task = self._tasks.find_by_id(task_id)
-        if task is None:
+        completed = self._tasks.update(task_id, lambda task: complete_task(task, self._now()))
+        if completed is None:
             raise AppError("not_found", NOT_FOUND, "There is no such task.")
-        completed = complete_task(task, self._now())
-        self._tasks.save(completed)
         return completed
 
     def list(self) -> list[Task]:

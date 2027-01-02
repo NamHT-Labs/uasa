@@ -3,7 +3,7 @@ name: uasa-e2e
 description: Use when an application has to be tested like a user would use it - end-to-end or browser tests with Playwright or Cypress, the most important journeys, checking a change in the running app, small screens, keyboard, accessibility - or when end-to-end tests are flaky, slow or missing.
 license: MIT
 metadata:
-  version: "1.9.1"
+  version: "1.10.0"
   requires: uasa
 ---
 
@@ -15,7 +15,7 @@ First read [operating-principles.md](../uasa/core/operating-principles.md), if y
 
 ## Do
 
-1. Start the application and walk the journey yourself first. Without a browser, say so; never write tests for a page you have only imagined.
+1. Start the application and walk the journey yourself first. Without a browser, simulator or device, say so; never write tests for a page or screen you have only imagined.
 2. Follow [e2e.md](../uasa/workflows/e2e.md).
 3. Three to ten journeys. Everything else goes to a lower level: skill `uasa-test`.
 4. Never against production, never with data of real people.

@@ -3,7 +3,7 @@ name: uasa-devops
 description: Use when the way to production has to be built or checked - CI/CD pipeline, GitHub Actions, Dockerfile, containers, Kubernetes, Terraform or other infrastructure as code, environments, secrets in pipelines, "set up CI", "make deployments safer or faster", a DevOps review. Not for an outage that runs now.
 license: MIT
 metadata:
-  version: "1.9.1"
+  version: "1.10.0"
   requires: uasa
 ---
 

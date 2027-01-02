@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { Library } from '../application/ports.ts';
 import type { Passage } from '../domain/answer.ts';
 import { wordsOf } from './words.ts';
@@ -17,6 +17,7 @@ export class FolderLibrary implements Library {
   readonly #own = new Map<string, Entry[]>();
 
   constructor(folder: string) {
+    if (!existsSync(folder)) throw new Error(`There are no documents: ${resolve(folder)} does not exist.`);
     this.#everyone = read(folder, 'everyone');
     const only = join(folder, 'only');
     if (!existsSync(only)) return;

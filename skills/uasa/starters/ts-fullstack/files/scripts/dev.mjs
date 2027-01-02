@@ -18,7 +18,7 @@ const start = (cwd, args, env = {}) =>
 const children = [
   start('packages/contracts', [...contracts, '--watch', '--preserveWatchOutput']),
   start('apps/api', ['--watch', '--env-file-if-exists=.env', 'src/main.ts'], { PORT: API_PORT }),
-  start('apps/web', [tool('apps/web', 'next/dist/bin/next'), 'dev', '-p', WEB_PORT], {
+  start('apps/web', [tool('apps/web', 'next/dist/bin/next'), 'dev', '-H', '127.0.0.1', '-p', WEB_PORT], {
     API_URL: `http://127.0.0.1:${API_PORT}`,
   }),
 ];

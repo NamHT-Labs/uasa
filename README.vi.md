@@ -103,6 +103,10 @@ Vẽ bằng công cụ có sẵn từ một đoạn mô tả ngắn, tự đổi
 
 Các loại khác: [kiến trúc](examples/clinic-booking/diagrams/architecture.svg), [trình tự](examples/clinic-booking/diagrams/same-time.svg), [trạng thái](examples/clinic-booking/diagrams/appointment-states.svg), [bảng dữ liệu](examples/clinic-booking/diagrams/data.svg), [luồng dữ liệu cá nhân](examples/clinic-booking/diagrams/personal-data.svg), [kế hoạch](examples/clinic-booking/diagrams/plan.svg).
 
+## Hook chặn code khi chưa duyệt (Claude Code)
+
+Khi cài dạng plugin: nếu có `project-blueprint/status.yaml` mà cổng G3 chưa duyệt thì AI **không ghi được code** (tài liệu và thư mục blueprint vẫn ghi được), và việc mở cổng sẽ **hỏi lại bạn**, nên AI không tự duyệt được. Project không có blueprint thì không bị ảnh hưởng. Tắt bằng biến môi trường `UASA_GUARD=off`, hoặc miễn cổng G3. Đây là rào chắn chứ không phải sandbox: chương trình do AI chạy vẫn ghi được file.
+
 ## Giới hạn
 
 - UASA hướng dẫn AI chứ không ép được AI. Bộ kiểm tra tìm phần còn thiếu, không tìm được ý tưởng dở. Hãy tự đọc các quyết định.

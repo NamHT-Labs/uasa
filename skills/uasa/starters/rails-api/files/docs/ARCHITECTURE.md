@@ -27,12 +27,17 @@ test/architecture_test.rb   checks the rules below
 | `serializers` | models | query or write |
 | `models`, `clients` | only themselves | start jobs, send mail, call services |
 
-`errors` may be used everywhere. The test reads the code, not its behaviour: it does not see `send` or a constant built from a string.
+`errors` may be used everywhere. Only `clients` talks to an outside system (`Net::HTTP`, Faraday and the like).
+A folder of `app` that is not in this table fails the test until it gets a rule.
+
+The test reads the code, not its behaviour: it does not see `send` or a constant built from a string. It knows queries
+and writes by the name of the method, so `find`, `select` and `count`, which `Array` has too, pass in a controller.
 
 ## A request, step by step
 
 `POST /tasks/:id/complete` → `TasksController#complete` → `Tasks::Complete` locks the row → `Task#complete!` applies the rule and saves
 → `TaskSerializer` shapes the answer. A failure is raised; `ApplicationController` answers `{ "error": { "code", "message", "details" } }`.
+In production, `config/initializers/api.rb` answers an unknown address or an unexpected exception in the same shape.
 
 ## Where does it go?
 

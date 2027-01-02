@@ -21,7 +21,7 @@ test/<name>/             tests of that feature
 
 | Part | May import | Must not import |
 |---|---|---|
-| `domain` | nothing | React, Next.js, every other part |
+| `domain` | nothing | React, Next.js, Node.js modules, every other part |
 | `data` | `domain`, `shared` | React, `components`, `actions.ts` |
 | `components` | `domain`, `shared` | `data`, `actions.ts` |
 | `actions.ts`, `*-board.tsx` | everything of the feature | |
@@ -53,7 +53,25 @@ The user submits `TaskForm` → `createTask` in `actions.ts` checks the title wi
 |---|---|---|
 | `domain` | every rule and its limits | nothing |
 | client components | what the user sees and does | Testing Library, a fake action |
-| server components, actions | the running page | a browser test, for example Playwright, once there is a flow worth protecting |
+| server actions | what they check and what they pass on | Vitest, a fake data source |
+| server components, a whole flow | one journey in a browser: headers, accessibility | Playwright and axe, in `e2e/` |
+
+The browser test runs against the production build. It is not part of `check`, so that `check` needs no browser; CI runs it after the build.
+
+```sh
+npx playwright install chromium   # once
+npm run build && npm run e2e
+```
+
+It starts its own server on port 3100; set `E2E_PORT` when that port is taken.
+
+## Not included
+
+Add these before real people or real data use the application.
+
+- **Login and rights.** Everybody who reaches the application sees and changes every task. The server actions mark where the check goes.
+- **Rate limits.** Nothing stops a script from sending the forms in a loop.
+- **Persistence.** Tasks are kept in memory: a restart loses them, and two instances show different lists.
 
 ## Leave out what you do not need
 

@@ -146,7 +146,7 @@ test('unusual files: spaces, accents, binary, links, deleted tests, texts that l
   assert.match(found['src/tricky.ts'].join(), /3: runs something/);
   assert.match(found['test/cancel.test.ts'].join(), /a whole file of tests is gone/);
   assert.deepEqual(found['src/bin.ts'], ['counts as binary: its content was NOT examined']);
-  assert.equal(found['src/link.ts'], undefined);
+  assert.deepEqual(found['src/link.ts'], ['is a link: what it points to was NOT examined']); // named, never followed
 });
 
 test('nothing in the change can hide its content', () => {
